@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learning paths · Code Everest</title>
+
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body data-role="admin">
+
+  <div class="admin-overlay" id="adminOverlay"></div>
+
+  <div class="admin-layout">
+
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+      <a href="admin-dashboard.html" class="logo">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M2 27 12 9l5 9 3-5 10 14z" fill="currentColor" />
+        </svg>
+        <span class="logo-text">Code Everest <span>Admin</span></span>
+      </a>
+
+      <nav class="admin-nav">
+        <div class="admin-nav-group">
+          <h2>Overview</h2>
+          <ul>
+            <li class="admin-only">
+              <a class="admin-link" href="admin-dashboard.html">
+                <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>Dashboard
+              </a>
+            </li>
+            <li class="admin-only">
+              <a class="admin-link" href="reports.html">
+                <span class="material-symbols-outlined" aria-hidden="true">summarize</span>Reports
+              </a>
+            </li>
+            <li class="admin-only">
+              <a class="admin-link" href="activity.html">
+                <span class="material-symbols-outlined" aria-hidden="true">history</span>Platform activity
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="admin-nav-group">
+          <h2>Management</h2>
+          <ul>
+            <li class="admin-only">
+              <a class="admin-link" href="users-management.html">
+                <span class="material-symbols-outlined" aria-hidden="true">group</span>Users &amp; permissions
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="content-management.html">
+                <span class="material-symbols-outlined" aria-hidden="true">library_books</span>Content
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="learning-paths.html" aria-current="page">
+                <span class="material-symbols-outlined" aria-hidden="true">route</span>Learning paths
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="approvals.html">
+                <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Review queue
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="content-editor.html">
+                <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Content editor
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="admin-nav-group">
+          <h2>Account</h2>
+          <ul>
+            <li>
+              <a class="admin-link" href="dashboard.html">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Student site
+              </a>
+            </li>
+            <li>
+              <button class="admin-link" type="button" id="resetDemo">
+                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>Reset demo data
+              </button>
+            </li>
+            <li>
+              <a class="admin-link" href="login.html">
+                <span class="material-symbols-outlined" aria-hidden="true">logout</span>Log out
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="admin-main" id="main">
+
+      <header class="admin-topbar">
+        <button class="ic admin-menu-btn" id="menuBtn" type="button"
+                aria-controls="adminSidebar" aria-expanded="false"
+                aria-label="Open navigation">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+
+        
+
+        <div class="admin-topbar-actions">
+          <div class="role-select-wrap">
+            <label class="sr-only" for="roleSwitch">Demo role</label>
+            <select class="select select-role" id="roleSwitch">
+              <option value="admin">Demo: Administrator</option>
+              <option value="author">Demo: Content Author</option>
+            </select>
+          </div>
+
+          <button class="ic" type="button" aria-label="Notifications">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+            <span class="notif-dot" aria-hidden="true"></span>
+          </button>
+
+          <div class="avatar" aria-label="Signed in as Karim Fathy">KF</div>
+        </div>
+      </header>
+
+      <div class="admin-content">
+
+        <div class="notice admin-only" id="adminReadonlyNote">
+          <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+          <p>Administrators can see how paths are organized but cannot change them. Authors organize paths.</p>
+        </div>
+
+        <div class="page-header">
+          <div>
+            <h1 class="h2">Learning paths</h1>
+            <p class="text-muted fs">Choose a path and set the order of its steps. Learners follow this order on the roadmap.</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn btn-primary btn-sm author-only" type="button" id="newPathBtn">
+              <span class="material-symbols-outlined" aria-hidden="true">add</span>New path
+            </button>
+          </div>
+        </div>
+
+        <div class="path-layout">
+
+          <article class="card" aria-labelledby="pathsTitle">
+            <div>
+              <h2 class="card-title" id="pathsTitle">Paths</h2>
+              <p class="panel-sub">Select a path to edit it.</p>
+            </div>
+            <div class="path-options" id="pathOptions"></div>
+          </article>
+
+          <div class="card path-editor" id="pathEditor" hidden aria-labelledby="pathFormTitle">
+            <div>
+              <h2 class="card-title" id="pathFormTitle">Path details</h2>
+            </div>
+            <div class="form-grid two">
+              <div class="field span-2">
+                <label for="pathName">Path name</label>
+                <input class="input input-field" id="pathName" type="text" />
+              </div>
+              <div class="field">
+                <span>Status</span>
+                <span class="status draft" id="pathStatus">Draft</span>
+              </div>
+            </div>
+
+            <div>
+              <h2 class="card-title" id="stepsTitle">Steps in order</h2>
+              <p class="panel-sub" id="stepCount"></p>
+            </div>
+            <ol class="step-list" id="stepList" aria-labelledby="stepsTitle"></ol>
+
+            <div class="add-row author-only">
+              <label class="sr-only" for="addStep">Content to add</label>
+              <select class="select" id="addStep"></select>
+              <button class="btn btn-secondary btn-sm" type="button" id="addStepBtn">
+                <span class="material-symbols-outlined" aria-hidden="true">add</span>Add step
+              </button>
+              <a class="btn btn-secondary btn-sm" href="content-editor.html">
+                <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>New lesson or challenge
+              </a>
+            </div>
+
+            <div class="step-footer">
+              <p>Saved in this browser (demo).</p>
+              <button class="btn btn-primary btn-sm author-only" type="button" id="savePath">
+                <span class="material-symbols-outlined" aria-hidden="true">save</span>Save order
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../js/admin.js" defer></script>
+</body>
+</html>

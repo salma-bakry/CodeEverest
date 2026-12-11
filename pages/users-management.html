@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Users and permissions · Code Everest</title>
+
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body data-role="admin">
+
+  <div class="admin-overlay" id="adminOverlay"></div>
+
+  <div class="admin-layout">
+
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+      <a href="admin-dashboard.html" class="logo">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M2 27 12 9l5 9 3-5 10 14z" fill="currentColor" />
+        </svg>
+        <span class="logo-text">Code Everest <span>Admin</span></span>
+      </a>
+
+      <nav class="admin-nav">
+        <div class="admin-nav-group">
+          <h2>Overview</h2>
+          <ul>
+            <li class="admin-only">
+              <a class="admin-link" href="admin-dashboard.html">
+                <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>Dashboard
+              </a>
+            </li>
+            <li class="admin-only">
+              <a class="admin-link" href="reports.html">
+                <span class="material-symbols-outlined" aria-hidden="true">summarize</span>Reports
+              </a>
+            </li>
+            <li class="admin-only">
+              <a class="admin-link" href="activity.html">
+                <span class="material-symbols-outlined" aria-hidden="true">history</span>Platform activity
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="admin-nav-group">
+          <h2>Management</h2>
+          <ul>
+            <li class="admin-only">
+              <a class="admin-link" href="users-management.html" aria-current="page">
+                <span class="material-symbols-outlined" aria-hidden="true">group</span>Users &amp; permissions
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="content-management.html">
+                <span class="material-symbols-outlined" aria-hidden="true">library_books</span>Content
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="learning-paths.html">
+                <span class="material-symbols-outlined" aria-hidden="true">route</span>Learning paths
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="approvals.html">
+                <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Review queue
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="content-editor.html">
+                <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Content editor
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="admin-nav-group">
+          <h2>Account</h2>
+          <ul>
+            <li>
+              <a class="admin-link" href="dashboard.html">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Student site
+              </a>
+            </li>
+            <li>
+              <button class="admin-link" type="button" id="resetDemo">
+                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>Reset demo data
+              </button>
+            </li>
+            <li>
+              <a class="admin-link" href="login.html">
+                <span class="material-symbols-outlined" aria-hidden="true">logout</span>Log out
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="admin-main" id="main">
+
+      <header class="admin-topbar">
+        <button class="ic admin-menu-btn" id="menuBtn" type="button"
+                aria-controls="adminSidebar" aria-expanded="false"
+                aria-label="Open navigation">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+
+        <label class="admin-search">
+          <span class="sr-only">Search users</span>
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input class="input" type="search" id="globalSearch" placeholder="Search users by name or email" />
+        </label>
+
+        <div class="admin-topbar-actions">
+          <div class="role-select-wrap">
+            <label class="sr-only" for="roleSwitch">Demo role</label>
+            <select class="select select-role" id="roleSwitch">
+              <option value="admin">Demo: Administrator</option>
+              <option value="author">Demo: Content Author</option>
+            </select>
+          </div>
+
+          <button class="ic" type="button" aria-label="Notifications">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+            <span class="notif-dot" aria-hidden="true"></span>
+          </button>
+
+          <div class="avatar" aria-label="Signed in as Karim Fathy">KF</div>
+        </div>
+      </header>
+
+      <div class="admin-content">
+
+        <div class="notice author-only" role="note">
+          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+          <p>Users and permissions are only available to Administrators. Switch the demo role to Administrator to view this page.</p>
+        </div>
+
+        <section class="page-stack admin-only" aria-label="Users and permissions">
+
+          <div class="page-header">
+            <div>
+              <h1 class="h2">Users and permissions</h1>
+              <p class="text-muted fs">Manage accounts and roles, and decide what each role can do.</p>
+            </div>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Users and permissions sections">
+            <button class="tab active" type="button" role="tab" id="tabAccounts"
+                    data-user-tab="accounts" aria-selected="true" aria-controls="panelAccounts">Accounts</button>
+            <button class="tab" type="button" role="tab" id="tabPermissions"
+                    data-user-tab="permissions" aria-selected="false" aria-controls="panelPermissions">Permissions</button>
+          </div>
+
+          <!-- ============ ACCOUNTS TAB ============ -->
+          <section class="page-stack" id="panelAccounts" data-user-panel="accounts"
+                   role="tabpanel" aria-labelledby="tabAccounts">
+
+            <section class="admin-grid-stats" aria-label="Accounts per role">
+              <article class="card stat-card">
+                <div class="stat-top">
+                  <span class="stat-label">Administrators</span>
+                  <span class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span></span>
+                </div>
+                <p class="stat-value" data-role-count="Administrator">0</p>
+              </article>
+              <article class="card stat-card">
+                <div class="stat-top">
+                  <span class="stat-label">Content Authors</span>
+                  <span class="icon-tile info"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span></span>
+                </div>
+                <p class="stat-value" data-role-count="Content Author">0</p>
+              </article>
+              <article class="card stat-card">
+                <div class="stat-top">
+                  <span class="stat-label">Students</span>
+                  <span class="icon-tile success"><span class="material-symbols-outlined" aria-hidden="true">school</span></span>
+                </div>
+                <p class="stat-value" data-role-count="Student">0</p>
+              </article>
+            </section>
+
+            <article class="card" aria-labelledby="allUsersTitle">
+              <div class="panel-head">
+                <div>
+                  <h2 class="card-title" id="allUsersTitle">All accounts</h2>
+                  <p class="panel-sub" id="userCount"></p>
+                </div>
+                <div class="filter-row">
+                  <label class="sr-only" for="statusFilter">Filter by status</label>
+                  <select class="select" id="statusFilter">
+                    <option value="all">All statuses</option>
+                    <option value="active">Active</option>
+                    <option value="pending">Pending</option>
+                    <option value="suspended">Suspended</option>
+                  </select>
+                  <label class="sr-only" for="roleFilter">Filter by role</label>
+                  <select class="select" id="roleFilter">
+                    <option value="all">All roles</option>
+                    <option value="Student">Student</option>
+                    <option value="Content Author">Content Author</option>
+                    <option value="Administrator">Administrator</option>
+                  </select>
+                  <button class="btn btn-secondary btn-sm" type="button" data-report="users" data-format="CSV">
+                    <span class="material-symbols-outlined" aria-hidden="true">download</span>CSV
+                  </button>
+                  <button class="btn btn-primary btn-sm" type="button" id="newUserBtn">
+                    <span class="material-symbols-outlined" aria-hidden="true">person_add</span>New account
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">User</th>
+                      <th scope="col">Role</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Joined</th>
+                      <th scope="col"><span class="sr-only">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="usersBody"></tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+
+          <!-- ============ PERMISSIONS TAB ============ -->
+          <section class="page-stack" id="panelPermissions" data-user-panel="permissions"
+                   role="tabpanel" aria-labelledby="tabPermissions" hidden>
+            <article class="card" aria-labelledby="permTitle">
+              <div class="panel-head">
+                <div>
+                  <h2 class="card-title" id="permTitle">Access permissions</h2>
+                  <p class="panel-sub">Tick what each role can do. Rights marked “Required” cannot be removed. Saved in this browser (demo).</p>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Permission</th>
+                      <th scope="col" class="center-cell">Administrator</th>
+                      <th scope="col" class="center-cell">Content Author</th>
+                    </tr>
+                  </thead>
+                  <tbody id="permBody"></tbody>
+                </table>
+              </div>
+
+              <div class="perm-bar" id="permBar" hidden>
+                <p role="status">You have unsaved permission changes.</p>
+                <div class="action-row">
+                  <button class="btn btn-secondary btn-sm" type="button" id="permDiscard">Discard</button>
+                  <button class="btn btn-primary btn-sm" type="button" id="permSave">Save permissions</button>
+                </div>
+              </div>
+            </article>
+          </section>
+
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+
+  <!-- ============ NEW / EDIT ACCOUNT MODAL ============ -->
+  <div class="modal-backdrop" id="userModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+
+      <div class="modal-head">
+        <h2 class="card-title" id="userModalTitle">New account</h2>
+        <button class="ic" type="button" data-close-modal aria-label="Close">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form id="userForm" class="form-grid" novalidate>
+        <div class="field" id="fNameField">
+          <label for="fName">Full name</label>
+          <input class="input input-field" id="fName" type="text" autocomplete="off" />
+          <span class="field-error"></span>
+        </div>
+
+        <div class="field" id="fEmailField">
+          <label for="fEmail">Email</label>
+          <input class="input input-field" id="fEmail" type="email" autocomplete="off" />
+          <span class="field-error"></span>
+        </div>
+
+        <div class="form-grid two">
+          <div class="field" id="fRoleField">
+            <label for="fRole">Role</label>
+            <select class="select" id="fRole">
+              <option value="Student">Student</option>
+              <option value="Content Author">Content Author</option>
+              <option value="Administrator">Administrator</option>
+            </select>
+            <span class="field-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="fStatus">Status</label>
+            <select class="select" id="fStatus">
+              <option value="active">Active</option>
+              <option value="pending">Pending</option>
+              <option value="suspended">Suspended</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button class="btn btn-secondary btn-sm" type="button" data-close-modal>Cancel</button>
+          <button class="btn btn-primary btn-sm" type="submit">Save account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../js/admin.js" defer></script>
+</body>
+</html>

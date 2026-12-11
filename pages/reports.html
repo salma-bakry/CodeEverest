@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports · Code Everest</title>
+
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body data-role="admin">
+
+  <div class="admin-overlay" id="adminOverlay"></div>
+
+  <div class="admin-layout">
+
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+      <a href="admin-dashboard.html" class="logo">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M2 27 12 9l5 9 3-5 10 14z" fill="currentColor" />
+        </svg>
+        <span class="logo-text">Code Everest <span>Admin</span></span>
+      </a>
+
+      <nav class="admin-nav">
+        <div class="admin-nav-group">
+          <h2>Overview</h2>
+          <ul>
+            <li class="admin-only">
+              <a class="admin-link" href="admin-dashboard.html">
+                <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>Dashboard
+              </a>
+            </li>
+            <li class="admin-only">
+              <a class="admin-link" href="reports.html" aria-current="page">
+                <span class="material-symbols-outlined" aria-hidden="true">summarize</span>Reports
+              </a>
+            </li>
+            <li class="admin-only">
+              <a class="admin-link" href="activity.html">
+                <span class="material-symbols-outlined" aria-hidden="true">history</span>Platform activity
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="admin-nav-group">
+          <h2>Management</h2>
+          <ul>
+            <li class="admin-only">
+              <a class="admin-link" href="users-management.html">
+                <span class="material-symbols-outlined" aria-hidden="true">group</span>Users &amp; permissions
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="content-management.html">
+                <span class="material-symbols-outlined" aria-hidden="true">library_books</span>Content
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="learning-paths.html">
+                <span class="material-symbols-outlined" aria-hidden="true">route</span>Learning paths
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="approvals.html">
+                <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Review queue
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="content-editor.html">
+                <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Content editor
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="admin-nav-group">
+          <h2>Account</h2>
+          <ul>
+            <li>
+              <a class="admin-link" href="dashboard.html">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Student site
+              </a>
+            </li>
+            <li>
+              <button class="admin-link" type="button" id="resetDemo">
+                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>Reset demo data
+              </button>
+            </li>
+            <li>
+              <a class="admin-link" href="login.html">
+                <span class="material-symbols-outlined" aria-hidden="true">logout</span>Log out
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="admin-main" id="main">
+
+      <header class="admin-topbar">
+        <button class="ic admin-menu-btn" id="menuBtn" type="button"
+                aria-controls="adminSidebar" aria-expanded="false"
+                aria-label="Open navigation">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+
+        
+
+        <div class="admin-topbar-actions">
+          <div class="role-select-wrap">
+            <label class="sr-only" for="roleSwitch">Demo role</label>
+            <select class="select select-role" id="roleSwitch">
+              <option value="admin">Demo: Administrator</option>
+              <option value="author">Demo: Content Author</option>
+            </select>
+          </div>
+
+          <button class="ic" type="button" aria-label="Notifications">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+            <span class="notif-dot" aria-hidden="true"></span>
+          </button>
+
+          <div class="avatar" aria-label="Signed in as Karim Fathy">KF</div>
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <div class="notice author-only" role="note">
+          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+          <p>Reports is only available to Administrators. Switch the demo role to Administrator to view this page.</p>
+        </div>
+
+        <section class="page-stack admin-only" aria-label="Reports">
+
+          <div class="page-header">
+            <div>
+              <h1 class="h2">Reports</h1>
+              <p class="text-muted fs">Export authorized reports as CSV or PDF.</p>
+            </div>
+          </div>
+
+          <section aria-labelledby="catTitle">
+            <h2 class="section-title" id="catTitle">Report catalog</h2>
+            <div class="grid grid-auto gap-4" id="reportCards"></div>
+          </section>
+
+          <div class="admin-grid-split">
+
+            <article class="card" aria-labelledby="genTitle">
+              <div>
+                <h2 class="card-title" id="genTitle">Generate a report</h2>
+                <p class="panel-sub">Choose the report, the period and the format.</p>
+              </div>
+              <form id="reportForm" class="report-form">
+                <div class="field">
+                  <label for="repType">Report</label>
+                  <select class="select" id="repType"></select>
+                </div>
+                <div class="field">
+                  <label for="repRange">Period</label>
+                  <select class="select" id="repRange"></select>
+                </div>
+                <div class="field">
+                  <label for="repFormat">Format</label>
+                  <select class="select" id="repFormat"></select>
+                </div>
+                <button class="btn btn-primary btn-sm" type="submit">
+                  <span class="material-symbols-outlined" aria-hidden="true">download</span>Generate export
+                </button>
+              </form>
+            </article>
+
+            <article class="card" aria-labelledby="histTitle">
+              <div>
+                <h2 class="card-title" id="histTitle">Export history</h2>
+                <p class="panel-sub">Demo: exports are listed here but no file is created.</p>
+              </div>
+              <div class="table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Report</th>
+                      <th scope="col">Period</th>
+                      <th scope="col">Format</th>
+                      <th scope="col">Requested by</th>
+                      <th scope="col">Created</th>
+                      <th scope="col">Status</th>
+                      <th scope="col"><span class="sr-only">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="exportBody"></tbody>
+                </table>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../js/admin.js" defer></script>
+</body>
+</html>
