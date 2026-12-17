@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Content Editor · Code Everest</title>
+
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+
+<body data-role="admin">
+
+  <div class="admin-overlay" id="adminOverlay"></div>
+
+  <div class="admin-layout">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+      <a href="admin-dashboard.html" class="logo">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M2 27 12 9l5 9 3-5 10 14z" fill="currentColor" />
+        </svg>
+        <span class="logo-text">Code Everest <span>Admin</span></span>
+      </a>
+
+      <nav class="admin-nav">
+        <div class="admin-nav-group">
+          <h2>Overview</h2>
+          <ul>
+            <li class="admin-only">
+              <a class="admin-link" href="admin-dashboard.html">
+                <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>Dashboard
+              </a>
+            </li>
+            <li class="admin-only">
+              <a class="admin-link" href="reports.html">
+                <span class="material-symbols-outlined" aria-hidden="true">summarize</span>Reports
+              </a>
+            </li>
+            <li class="admin-only">
+              <a class="admin-link" href="activity.html">
+                <span class="material-symbols-outlined" aria-hidden="true">history</span>Platform activity
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="admin-nav-group">
+          <h2>Management</h2>
+          <ul>
+            <li class="admin-only">
+              <a class="admin-link" href="users-management.html">
+                <span class="material-symbols-outlined" aria-hidden="true">group</span>Users &amp; permissions
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="content-management.html">
+                <span class="material-symbols-outlined" aria-hidden="true">library_books</span>Content
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="learning-paths.html">
+                <span class="material-symbols-outlined" aria-hidden="true">route</span>Learning paths
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="approvals.html">
+                <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Review queue
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="content-editor.html" aria-current="page">
+                <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Content editor
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="admin-nav-group">
+          <h2>Account</h2>
+          <ul>
+            <li>
+              <a class="admin-link" href="dashboard.html">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Student site
+              </a>
+            </li>
+            <li>
+              <button class="admin-link" type="button" id="resetDemo">
+                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>Reset demo data
+              </button>
+            </li>
+            <li>
+              <a class="admin-link" href="login.html">
+                <span class="material-symbols-outlined" aria-hidden="true">logout</span>Log out
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ============ MAIN AREA ============ -->
+    <main class="admin-main" id="main">
+
+      <header class="admin-topbar">
+        <button class="ic admin-menu-btn" id="menuBtn" type="button"
+                aria-controls="adminSidebar" aria-expanded="false"
+                aria-label="Open navigation">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+
+        <label class="admin-search">
+          <span class="sr-only">Search</span>
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input class="input" type="search" id="globalSearch" placeholder="Search content" />
+        </label>
+
+        <div class="admin-topbar-actions">
+          <div class="role-select-wrap">
+            <label class="sr-only" for="roleSwitch">Demo role</label>
+            <select class="select select-role" id="roleSwitch">
+              <option value="admin">Demo: Administrator</option>
+              <option value="author">Demo: Content Author</option>
+            </select>
+          </div>
+
+          <button class="ic" type="button" aria-label="Notifications">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+            <span class="notif-dot" aria-hidden="true"></span>
+          </button>
+
+          <div class="avatar" aria-label="Signed in as Nour Khaled">NK</div>
+        </div>
+      </header>
+
+      <div class="admin-content">
+
+        <div class="notice admin-only" id="adminReadonlyNote">
+          <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+          <p>Administrators review content but do not write or publish it. Use the buttons at the bottom of the page to approve or reject.</p>
+        </div>
+
+        <!-- Page header -->
+        <div class="page-header">
+          <div>
+            <a class="crumb" href="content-management.html">
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Content management
+            </a>
+            <div class="header-title">
+              <h1 class="h2" id="editorTitle">New content</h1>
+              <span class="status draft" id="statusTag">Draft</span>
+            </div>
+            <p class="text-muted fs">Write the material, run the AI check, then send it through approval.</p>
+          </div>
+        </div>
+
+        <div class="editor-layout">
+
+          <!-- ===== LEFT: the form ===== -->
+          <article class="card" aria-labelledby="detailsTitle">
+            <h2 class="card-title" id="detailsTitle">Details</h2>
+
+            <form id="contentForm" class="form-grid two" novalidate>
+
+              <div class="field span-2" id="titleField">
+                <label for="cTitle">Title</label>
+                <input class="input input-field" id="cTitle" type="text" placeholder="For example: Python Loops" />
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field">
+                <label for="cType">Content type</label>
+                <select class="select" id="cType">
+                  <option value="path">Learning path</option>
+                  <option value="lesson" selected>Lesson</option>
+                  <option value="quiz">Quiz</option>
+                  <option value="exercise">Exercise</option>
+                  <option value="boss">Boss Fight</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="cPath">Learning path</label>
+                <select class="select" id="cPath">
+                  <option value="—">None (this is a path)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="cDifficulty">Difficulty</label>
+                <select class="select" id="cDifficulty">
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+              </div>
+
+              <div class="field span-2" id="summaryField">
+                <label for="cSummary">Summary <span class="text-muted">(required to submit)</span></label>
+                <textarea class="textarea" id="cSummary" rows="2" maxlength="160"
+                          placeholder="One or two sentences shown on the lesson card"></textarea>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field span-2">
+                <label for="cBody">Lesson text</label>
+                <textarea class="textarea" id="cBody" rows="7"
+                          placeholder="Explain the idea in plain language. Use short paragraphs."></textarea>
+              </div>
+
+              <div class="field span-2">
+                <label for="cCode">Code example</label>
+                <textarea class="textarea code" id="cCode" rows="6" spellcheck="false"
+                          placeholder="for number in range(3):&#10;    print(number)"></textarea>
+                <span class="field-hint">The preview on the right updates as you type.</span>
+              </div>
+
+            </form>
+          </article>
+
+          <!-- ===== RIGHT: workflow, AI, preview ===== -->
+          <div class="side-stack">
+
+            <!-- Approval workflow -->
+            <article class="card" aria-labelledby="workflowTitle">
+              <h2 class="card-title" id="workflowTitle">Approval workflow</h2>
+
+              <ol class="stepper" id="stepper" aria-label="Approval steps">
+                <li class="step" data-step="draft">Draft</li>
+                <li class="step" data-step="review">Review</li>
+                <li class="step" data-step="approved">Approved</li>
+                <li class="step" data-step="published">Published</li>
+              </ol>
+
+              <p class="workflow-hint" id="workflowHint" aria-live="polite"></p>
+
+              <div class="action-row">
+                <button class="btn btn-secondary btn-sm author-only" type="button" id="saveBtn">
+                  <span class="material-symbols-outlined" aria-hidden="true">save</span>Save draft
+                </button>
+                <button class="btn btn-primary btn-sm author-only" type="button" id="submitBtn">
+                  <span class="material-symbols-outlined" aria-hidden="true">send</span>Submit for review
+                </button>
+                <button class="btn btn-primary btn-sm admin-only" type="button" id="approveBtn">
+                  <span class="material-symbols-outlined" aria-hidden="true">check</span>Approve
+                </button>
+                <button class="btn btn-secondary btn-sm admin-only" type="button" id="rejectBtn">
+                  <span class="material-symbols-outlined" aria-hidden="true">close</span>Reject
+                </button>
+                <button class="btn btn-primary btn-sm author-only" type="button" id="publishBtn">
+                  <span class="material-symbols-outlined" aria-hidden="true">publish</span>Publish
+                </button>
+              </div>
+
+              <p class="panel-sub">Only Administrators can approve or reject. Content Authors submit and publish.</p>
+            </article>
+
+            <!-- AI review -->
+            <article class="card" aria-labelledby="aiTitle">
+              <div class="panel-head">
+                <div>
+                  <h2 class="card-title" id="aiTitle">AI review</h2>
+                  <p class="panel-sub">Checks clarity, code and accessibility</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" type="button" id="aiBtn">
+                  <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>Run review
+                </button>
+              </div>
+
+              <p class="ai-status" id="aiStatus" aria-live="polite"></p>
+              <ul class="ai-list" id="aiList"></ul>
+              <p class="panel-sub">Demo: these are sample suggestions. A real AI review will come from the backend.</p>
+            </article>
+
+            <!-- Code preview -->
+            <article class="card" aria-labelledby="previewTitle">
+              <h2 class="card-title" id="previewTitle">Code preview</h2>
+              <pre class="code-block" id="codePreview" aria-label="Code preview"></pre>
+            </article>
+
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../js/admin.js" defer></script>
+</body>
+</html>

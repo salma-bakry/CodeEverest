@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Review queue · Code Everest</title>
+
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body data-role="admin">
+
+  <div class="admin-overlay" id="adminOverlay"></div>
+
+  <div class="admin-layout">
+
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+      <a href="admin-dashboard.html" class="logo">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M2 27 12 9l5 9 3-5 10 14z" fill="currentColor" />
+        </svg>
+        <span class="logo-text">Code Everest <span>Admin</span></span>
+      </a>
+
+      <nav class="admin-nav">
+        <div class="admin-nav-group">
+          <h2>Overview</h2>
+          <ul>
+            <li class="admin-only">
+              <a class="admin-link" href="admin-dashboard.html">
+                <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>Dashboard
+              </a>
+            </li>
+            <li class="admin-only">
+              <a class="admin-link" href="reports.html">
+                <span class="material-symbols-outlined" aria-hidden="true">summarize</span>Reports
+              </a>
+            </li>
+            <li class="admin-only">
+              <a class="admin-link" href="activity.html">
+                <span class="material-symbols-outlined" aria-hidden="true">history</span>Platform activity
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="admin-nav-group">
+          <h2>Management</h2>
+          <ul>
+            <li class="admin-only">
+              <a class="admin-link" href="users-management.html">
+                <span class="material-symbols-outlined" aria-hidden="true">group</span>Users &amp; permissions
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="content-management.html">
+                <span class="material-symbols-outlined" aria-hidden="true">library_books</span>Content
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="learning-paths.html">
+                <span class="material-symbols-outlined" aria-hidden="true">route</span>Learning paths
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="approvals.html" aria-current="page">
+                <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Review queue
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="content-editor.html">
+                <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Content editor
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="admin-nav-group">
+          <h2>Account</h2>
+          <ul>
+            <li>
+              <a class="admin-link" href="dashboard.html">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Student site
+              </a>
+            </li>
+            <li>
+              <button class="admin-link" type="button" id="resetDemo">
+                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>Reset demo data
+              </button>
+            </li>
+            <li>
+              <a class="admin-link" href="login.html">
+                <span class="material-symbols-outlined" aria-hidden="true">logout</span>Log out
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="admin-main" id="main">
+
+      <header class="admin-topbar">
+        <button class="ic admin-menu-btn" id="menuBtn" type="button"
+                aria-controls="adminSidebar" aria-expanded="false"
+                aria-label="Open navigation">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+
+        <label class="admin-search">
+          <span class="sr-only">Search content</span>
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input class="input" type="search" id="globalSearch" placeholder="Search content by title, path or author" />
+        </label>
+
+        <div class="admin-topbar-actions">
+          <div class="role-select-wrap">
+            <label class="sr-only" for="roleSwitch">Demo role</label>
+            <select class="select select-role" id="roleSwitch">
+              <option value="admin">Demo: Administrator</option>
+              <option value="author">Demo: Content Author</option>
+            </select>
+          </div>
+
+          <button class="ic" type="button" aria-label="Notifications">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+            <span class="notif-dot" aria-hidden="true"></span>
+          </button>
+
+          <div class="avatar" aria-label="Signed in as Karim Fathy">KF</div>
+        </div>
+      </header>
+
+      <div class="admin-content">
+
+        <div class="page-header">
+          <div>
+            <h1 class="h2">Review queue</h1>
+            <p class="text-muted fs">Content waiting for approval. Administrators approve or reject. Authors can see where each submission stands.</p>
+          </div>
+        </div>
+
+        <section class="admin-grid-stats" aria-label="Review summary">
+          <article class="card stat-card">
+            <div class="stat-top"><span class="stat-label">Waiting for review</span>
+              <span class="icon-tile info"><span class="material-symbols-outlined" aria-hidden="true">rate_review</span></span></div>
+            <p class="stat-value" data-count="review">0</p>
+          </article>
+          <article class="card stat-card">
+            <div class="stat-top"><span class="stat-label">Approved</span>
+              <span class="icon-tile success"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span></span></div>
+            <p class="stat-value" data-count="approved">0</p>
+          </article>
+          <article class="card stat-card">
+            <div class="stat-top"><span class="stat-label">Published</span>
+              <span class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">publish</span></span></div>
+            <p class="stat-value" data-count="published">0</p>
+          </article>
+          <article class="card stat-card">
+            <div class="stat-top"><span class="stat-label">Rejected</span>
+              <span class="icon-tile danger"><span class="material-symbols-outlined" aria-hidden="true">block</span></span></div>
+            <p class="stat-value" data-count="rejected">0</p>
+          </article>
+        </section>
+
+        <article class="card" aria-labelledby="queueTitle">
+          <div class="panel-head">
+            <div>
+              <h2 class="card-title" id="queueTitle">Waiting for review</h2>
+              <p class="panel-sub">Open an item in the editor to read it before you decide.</p>
+            </div>
+            <p class="panel-sub" id="queueCount"></p>
+          </div>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th scope="col">Title</th>
+                  <th scope="col">Author</th>
+                  <th scope="col">Learning path</th>
+                  <th scope="col">Submitted</th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="queueBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card" aria-labelledby="decidedTitle">
+          <div class="panel-head">
+            <div>
+              <h2 class="card-title" id="decidedTitle">Recent decisions</h2>
+              <p class="panel-sub">Approved, rejected and published items.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th scope="col">Title</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Updated</th>
+                </tr>
+              </thead>
+              <tbody id="decidedBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../js/admin.js" defer></script>
+</body>
+</html>

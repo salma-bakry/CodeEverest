@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard · Code Everest</title>
+
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+
+<body data-role="admin">
+
+  <div class="admin-overlay" id="adminOverlay"></div>
+
+  <div class="admin-layout">
+
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
+      <a href="admin-dashboard.html" class="logo">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M2 27 12 9l5 9 3-5 10 14z" fill="currentColor" />
+        </svg>
+        <span class="logo-text">Code Everest <span>Admin</span></span>
+      </a>
+
+      <nav class="admin-nav">
+        <div class="admin-nav-group">
+          <h2>Overview</h2>
+          <ul>
+            <li class="admin-only">
+              <a class="admin-link" href="admin-dashboard.html" aria-current="page">
+                <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>Dashboard
+              </a>
+            </li>
+            <li class="admin-only">
+              <a class="admin-link" href="reports.html">
+                <span class="material-symbols-outlined" aria-hidden="true">summarize</span>Reports
+              </a>
+            </li>
+            <li class="admin-only">
+              <a class="admin-link" href="activity.html">
+                <span class="material-symbols-outlined" aria-hidden="true">history</span>Platform activity
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="admin-nav-group">
+          <h2>Management</h2>
+          <ul>
+            <li class="admin-only">
+              <a class="admin-link" href="users-management.html">
+                <span class="material-symbols-outlined" aria-hidden="true">group</span>Users &amp; permissions
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="content-management.html">
+                <span class="material-symbols-outlined" aria-hidden="true">library_books</span>Content
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="learning-paths.html">
+                <span class="material-symbols-outlined" aria-hidden="true">route</span>Learning paths
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="approvals.html">
+                <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Review queue
+              </a>
+            </li>
+            <li>
+              <a class="admin-link" href="content-editor.html">
+                <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Content editor
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="admin-nav-group">
+          <h2>Account</h2>
+          <ul>
+            <li>
+              <a class="admin-link" href="dashboard.html">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Student site
+              </a>
+            </li>
+            <li>
+              <button class="admin-link" type="button" id="resetDemo">
+                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>Reset demo data
+              </button>
+            </li>
+            <li>
+              <a class="admin-link" href="login.html">
+                <span class="material-symbols-outlined" aria-hidden="true">logout</span>Log out
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="admin-main" id="main">
+
+      <header class="admin-topbar">
+        <button class="ic admin-menu-btn" id="menuBtn" type="button"
+                aria-controls="adminSidebar" aria-expanded="false"
+                aria-label="Open navigation">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+
+        <label class="admin-search">
+          <span class="sr-only">Search users</span>
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input class="input" type="search" id="globalSearch"
+                 placeholder="Search users by name or email" />
+        </label>
+
+        <div class="admin-topbar-actions">
+          <div class="role-select-wrap">
+            <label class="sr-only" for="roleSwitch">Demo role</label>
+            <select class="select select-role" id="roleSwitch">
+              <option value="admin">Demo: Administrator</option>
+              <option value="author">Demo: Content Author</option>
+            </select>
+          </div>
+
+          <button class="ic" type="button" aria-label="Notifications">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+            <span class="notif-dot" aria-hidden="true"></span>
+          </button>
+
+          <div class="avatar" aria-label="Signed in as Karim Fathy">KF</div>
+        </div>
+      </header>
+
+      <div class="admin-content">
+
+        <div class="page-header">
+          <div>
+            <h1 class="h2">Dashboard</h1>
+            <p class="text-muted fs">Platform overview, learner activity and reports.</p>
+          </div>
+
+          <div class="page-header-actions">
+            <div class="tabs" role="group" aria-label="Time range">
+              <button class="tab active" type="button" data-range="7" aria-pressed="true">7 days</button>
+              <button class="tab" type="button" data-range="30" aria-pressed="false">30 days</button>
+              <button class="tab" type="button" data-range="90" aria-pressed="false">90 days</button>
+            </div>
+            <button class="btn btn-secondary btn-sm admin-only" type="button"
+                    data-report="platform-summary" data-format="PDF">
+              <span class="material-symbols-outlined" aria-hidden="true">download</span>Export
+            </button>
+          </div>
+        </div>
+
+        <section class="admin-grid-stats admin-only" aria-label="Key statistics">
+          <article class="card stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Total users</span>
+              <span class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">group</span></span>
+            </div>
+            <p class="stat-value">2,486</p>
+            <span class="delta up">
+              <span class="material-symbols-outlined" aria-hidden="true">trending_up</span>+12% this month
+            </span>
+          </article>
+
+          <article class="card stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Active today</span>
+              <span class="icon-tile info"><span class="material-symbols-outlined" aria-hidden="true">bolt</span></span>
+            </div>
+            <p class="stat-value">318</p>
+            <span class="delta up">
+              <span class="material-symbols-outlined" aria-hidden="true">trending_up</span>+4% vs yesterday
+            </span>
+          </article>
+
+          <article class="card stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Lessons completed</span>
+              <span class="icon-tile success"><span class="material-symbols-outlined" aria-hidden="true">school</span></span>
+            </div>
+            <p class="stat-value">14,902</p>
+            <span class="delta up">
+              <span class="material-symbols-outlined" aria-hidden="true">trending_up</span>+9% this month
+            </span>
+          </article>
+
+          <article class="card stat-card">
+            <div class="stat-top">
+              <span class="stat-label">Quiz pass rate</span>
+              <span class="icon-tile warn"><span class="material-symbols-outlined" aria-hidden="true">quiz</span></span>
+            </div>
+            <p class="stat-value">74%</p>
+            <span class="delta down">
+              <span class="material-symbols-outlined" aria-hidden="true">trending_down</span>-2% this month
+            </span>
+          </article>
+        </section>
+
+        <section class="admin-grid-split">
+          <article class="card" aria-labelledby="activityTitle">
+            <div class="panel-head">
+              <div>
+                <h2 class="card-title" id="activityTitle">Daily active learners</h2>
+                <p class="panel-sub">Students active each day this week</p>
+              </div>
+              <span class="pill">This week</span>
+            </div>
+            <div class="bar-chart" id="activityChart" role="img"
+                 aria-label="Bar chart of daily active learners this week"></div>
+            <div class="bar-labels" id="activityLabels" aria-hidden="true"></div>
+          </article>
+
+          <article class="card" aria-labelledby="pathsTitle">
+            <div class="panel-head">
+              <div>
+                <h2 class="card-title" id="pathsTitle">Learning progress</h2>
+                <p class="panel-sub">Average completion per learning path</p>
+              </div>
+            </div>
+            <div class="path-list" id="pathList"></div>
+          </article>
+        </section>
+
+        <section class="card admin-only" aria-labelledby="usersTitle">
+          <div class="panel-head">
+            <div>
+              <h2 class="card-title" id="usersTitle">Recent users</h2>
+              <p class="panel-sub">Newest accounts. Use the search bar at the top to filter.</p>
+            </div>
+            <div class="filter-row">
+              <label class="sr-only" for="statusFilter">Filter by status</label>
+              <select class="select" id="statusFilter">
+                <option value="all">All statuses</option>
+                <option value="active">Active</option>
+                <option value="pending">Pending</option>
+                <option value="suspended">Suspended</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th scope="col">User</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Joined</th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="userRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="admin-grid-split">
+          <article class="card" aria-labelledby="feedTitle">
+            <div class="panel-head">
+              <div>
+                <h2 class="card-title" id="feedTitle">Recent content activity</h2>
+                <p class="panel-sub">Edits, reviews and publishes</p>
+              </div>
+            </div>
+            <ol class="feed" id="feedList"></ol>
+          </article>
+
+          <article class="card admin-only" aria-labelledby="reportsTitle">
+            <div class="panel-head">
+              <div>
+                <h2 class="card-title" id="reportsTitle">Reports</h2>
+                <p class="panel-sub">Export authorized reports</p>
+              </div>
+            </div>
+
+            <div class="report-list">
+              <div class="report-item">
+                <span class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">insights</span></span>
+                <div class="report-text">
+                  <h3>Learner progress summary</h3>
+                  <p>XP, streaks and completed lessons per student</p>
+                </div>
+                <div class="report-actions">
+                  <button class="btn btn-secondary btn-sm" type="button"
+                          data-report="learner-progress" data-format="CSV">CSV</button>
+                  <button class="btn btn-secondary btn-sm" type="button"
+                          data-report="learner-progress" data-format="PDF">PDF</button>
+                </div>
+              </div>
+
+              <div class="report-item">
+                <span class="icon-tile info"><span class="material-symbols-outlined" aria-hidden="true">quiz</span></span>
+                <div class="report-text">
+                  <h3>Quiz results</h3>
+                  <p>Scores and pass rates for each quiz</p>
+                </div>
+                <div class="report-actions">
+                  <button class="btn btn-secondary btn-sm" type="button"
+                          data-report="quiz-results" data-format="CSV">CSV</button>
+                  <button class="btn btn-secondary btn-sm" type="button"
+                          data-report="quiz-results" data-format="PDF">PDF</button>
+                </div>
+              </div>
+
+              <div class="report-item">
+                <span class="icon-tile warn"><span class="material-symbols-outlined" aria-hidden="true">fact_check</span></span>
+                <div class="report-text">
+                  <h3>Content approval status</h3>
+                  <p>Drafts, reviews and published materials</p>
+                </div>
+                <div class="report-actions">
+                  <button class="btn btn-secondary btn-sm" type="button"
+                          data-report="content-status" data-format="CSV">CSV</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../js/admin.js" defer></script>
+</body>
+</html>
