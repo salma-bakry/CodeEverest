@@ -1,3 +1,4 @@
+
 {
   "name": "code-everest",
   "version": "1.0.0",
@@ -5,6 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "db:check": "node scripts/check-db.js",
+    "db:schema": "node scripts/run-sql.js schema.sql",
+    "db:seed": "node scripts/run-sql.js seed.sql",
     "test": "jest --passWithNoTests"
   },
   "dependencies": {
