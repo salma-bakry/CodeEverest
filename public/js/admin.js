@@ -1,15 +1,3 @@
-/* =========================================================
-   admin.js
-   Demo behavior for every admin and content author page.
-   Starting data is hard-coded below. Changes made on the pages
-   (users, roles, approvals, paths, reports) are saved in this
-   browser's localStorage so they carry across pages.
-   "Reset demo data" in the sidebar returns to the starting data.
-   A backend will replace this later.
-   Each feature checks that its element exists first, so this one
-   file runs on every admin page.
-   ========================================================= */
-
 (function () {
   'use strict';
 
