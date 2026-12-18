@@ -11,6 +11,13 @@
      7. Progress & step indicators
      8. Status dot & typing dots
      9. Footer 
+     10. Tables
+     11. Status badges
+     12. Modal
+     13. Form fields
+     14. Icon tile & notice
+     15. Account menu
+     16. Level badge
      */
 
 
@@ -180,15 +187,18 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-6);
+  height: 2.5rem;                     /* one size everywhere, same as login */
+  padding: 0 var(--space-5);
   border-radius: var(--radius-md);
   font-family: var(--font-heading);
+  font-size: var(--fs-body);
   font-weight: 600;
   letter-spacing: var(--ls-heading);
-  line-height: 1.4;
+  line-height: 1;
+  white-space: nowrap;
   transition: transform var(--t-fast), filter var(--t-fast), background-color var(--t-fast), color var(--t-fast);
 }
-.btn:active { transform: scale(0.95); }
+.btn:active { transform: scale(0.97); }
 .btn:disabled,
 .btn[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
 
@@ -214,16 +224,12 @@
 
 .btn-soft {                          /* full-width soft button (cards) */
   width: 100%;
-  padding-block: var(--space-3);
-  border-radius: var(--radius-lg);
   background: rgb(var(--c-primary) / 0.15);
   color: rgb(var(--c-primary));
-  font-size: var(--fs-body);
 }
 .btn-soft:hover { background: rgb(var(--c-primary)); color: rgb(var(--c-on-primary)); transform: none; }
 
-.btn-sm { height: 36px; padding: 0 var(--space-4); font-size: var(--fs-body-sm); }
-.btn-lg { padding: var(--space-3) var(--space-8); }
+.btn-lg { height: 3rem; padding: 0 var(--space-8); font-size: var(--fs-lead); }
 .btn .material-symbols-outlined { font-size: 18px; }
 .rotate-hover { transition: transform var(--t-base); }
 .btn-secondary:hover .rotate-hover { transform: rotate(45deg); }
@@ -237,10 +243,10 @@
   padding: var(--space-6);
   border-radius: var(--radius-xl);
   background: rgb(var(--c-surface-container-low));
-  border: 1px solid rgb(var(--c-outline-variant) / 0.5);
+  border: 1px solid rgb(var(--c-outline-variant) / 0.4);
 }
 .card-lowest { background: rgb(var(--c-surface-container-lowest)); }
-.card-flat   { border-radius: var(--radius-lg); border: 0; }
+.card-flat   { border: 0; }
 
 .card-icon {
   width: 40px;
@@ -307,24 +313,18 @@
 /* 5. Inputs ----------------------------------*/
 .input {
   width: 100%;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-full);
+  height: 2.75rem;                    /* one size everywhere, same as login */
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
   background: rgb(var(--c-surface-container));
-  border: 1px solid rgb(var(--c-outline-variant) / 0.4);
-  font-size: var(--fs-small);
+  border: 1px solid rgb(var(--c-outline-variant) / 0.6);
+  font-size: var(--fs-body);
   color: rgb(var(--c-on-surface));
-  transition: border-color var(--t-base);
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
 .input::placeholder { color: rgb(var(--c-outline)); }
-.input:focus { border-color: rgb(var(--c-primary)); }
+.input:focus { border-color: rgb(var(--c-primary)); box-shadow: 0 0 0 3px rgb(var(--c-primary) / 0.2); }
 .input:focus-visible { outline: none; }          /* border already shows focus */
-
-/* Rectangular version for forms (login, signup, editor) */
-.input-field {
-  border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--fs-body);
-}
 
 .icon-send {
   width: 36px;
@@ -450,3 +450,261 @@
 }
 .footer-bottom .links { display: flex; gap: var(--space-6); }
 @media (min-width: 640px) { .footer-bottom { flex-direction: row; } }
+.footer-bottom-flat { margin-top: 0; border-top: 0; padding-top: 0; }   /* one-line footer, no divider */
+
+
+/* 10. Tables -------------------------------------------------------------- */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgb(var(--c-outline-variant) / 0.4);
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-body-sm);
+}
+.admin-table th {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  font-family: var(--font-code);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgb(var(--c-outline));
+  background: rgb(var(--c-surface-container-lowest));
+  border-bottom: 1px solid rgb(var(--c-outline-variant) / 0.4);
+  white-space: nowrap;
+}
+.admin-table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid rgb(var(--c-outline-variant) / 0.25);
+  vertical-align: middle;
+}
+.admin-table tbody tr { transition: background-color var(--t-fast); }
+.admin-table tbody tr:hover { background: rgb(var(--c-surface-container-high) / 0.6); }
+.admin-table tbody tr:last-child td { border-bottom: 0; }
+
+.user-cell { display: flex; align-items: center; gap: var(--space-3); }
+.cell-title { font-weight: 500; color: rgb(var(--c-on-surface)); }
+.cell-sub {
+  font-size: var(--fs-small);
+  color: rgb(var(--c-on-surface-variant));
+}
+.cell-actions { text-align: right; }
+.empty-cell {
+  padding: var(--space-8) !important;
+  text-align: center;
+  color: rgb(var(--c-on-surface-variant));
+}
+
+.row-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+.center-cell { text-align: center; }
+.admin-table input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: rgb(var(--c-primary));
+  cursor: pointer;
+}
+
+
+/* 11. Status badges ------------------------------------------------------- */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-full);
+  font-family: var(--font-code);
+  font-size: var(--fs-code);
+  font-weight: 600;
+}
+.status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status.active    { color: rgb(var(--c-success)); background: rgb(var(--c-success) / 0.12); }
+.status.pending   { color: rgb(var(--c-gold));    background: rgb(var(--c-gold) / 0.12); }
+.status.suspended { color: rgb(var(--c-error));   background: rgb(var(--c-error) / 0.12); }
+.status.draft     { color: rgb(var(--c-on-surface-variant)); background: rgb(var(--c-surface-container-highest)); }
+.status.published { color: rgb(var(--c-primary)); background: rgb(var(--c-primary) / 0.12); }
+.status.review   { color: rgb(var(--c-info));    background: rgb(var(--c-info) / 0.12); }
+.status.approved { color: rgb(var(--c-success)); background: rgb(var(--c-success) / 0.12); }
+.status.rejected { color: rgb(var(--c-error));   background: rgb(var(--c-error) / 0.12); }
+
+
+/* 12. Modal --------------------------------------------------------------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(var(--c-overlay) / 0.6);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.modal-backdrop[hidden] { display: none; }
+.modal {
+  width: 100%;
+  max-width: 540px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  background: rgb(var(--c-surface-container));
+  border: 1px solid rgb(var(--c-outline-variant) / 0.5);
+  box-shadow: var(--shadow-2xl);
+}
+.modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.modal-foot { display: flex; justify-content: flex-end; gap: var(--space-2); padding-top: var(--space-2); }
+
+
+/* 13. Form fields --------------------------------------------------------- */
+.form-grid { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) {
+  .form-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.field { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.field.span-2 { grid-column: 1 / -1; }
+.field > label {
+  font-size: var(--fs-body-sm);
+  font-weight: 500;
+  color: rgb(var(--c-on-surface-variant));
+}
+.field .select { width: 100%; }
+.field-hint { font-size: var(--fs-small); color: rgb(var(--c-outline)); }
+.field-error { font-size: var(--fs-small); color: rgb(var(--c-error)); }
+.field-error:empty { display: none; }
+.field.invalid .input,
+.field.invalid .textarea,
+.field.invalid .select { border-color: rgb(var(--c-error)); }
+
+.textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: rgb(var(--c-surface-container));
+  border: 1px solid rgb(var(--c-outline-variant) / 0.5);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: rgb(var(--c-on-surface));
+  resize: vertical;
+  transition: border-color var(--t-fast);
+}
+.textarea::placeholder { color: rgb(var(--c-outline)); }
+.textarea:focus { border-color: rgb(var(--c-primary)); }
+.textarea.code {
+  font-family: var(--font-code);
+  font-size: var(--fs-code);
+  white-space: pre;
+}
+
+
+/* 14. Icon tile & notice -------------------------------------------------- */
+.icon-tile {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: rgb(var(--c-primary) / 0.14);
+  color: rgb(var(--c-primary));
+}
+.icon-tile .material-symbols-outlined { font-size: 20px; }
+.icon-tile.success { background: rgb(var(--c-success) / 0.14); color: rgb(var(--c-success)); }
+.icon-tile.info    { background: rgb(var(--c-info) / 0.14);    color: rgb(var(--c-info)); }
+.icon-tile.warn    { background: rgb(var(--c-gold) / 0.14);    color: rgb(var(--c-gold)); }
+.icon-tile.danger  { background: rgb(var(--c-error) / 0.14);   color: rgb(var(--c-error)); }
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: rgb(var(--c-gold) / 0.08);
+  border: 1px solid rgb(var(--c-gold) / 0.35);
+}
+.notice .material-symbols-outlined { color: rgb(var(--c-gold)); flex: none; }
+.notice p { font-size: var(--fs-body-sm); line-height: 1.5; color: rgb(var(--c-on-surface-variant)); }
+
+
+/* 15. Account menu (avatar dropdown) -------------------------------------- */
+.menu-wrap { position: relative; }
+button.avatar { border: 0; cursor: pointer; }
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-3));
+  right: 0;
+  min-width: 200px;
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: rgb(var(--c-surface-container));
+  border: 1px solid rgb(var(--c-outline-variant) / 0.5);
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-dropdown);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity var(--t-fast), transform var(--t-fast), visibility var(--t-fast);
+}
+.menu.open { opacity: 1; visibility: visible; transform: none; }
+
+.menu-label {
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--fs-body-sm);
+  border-bottom: 1px solid rgb(var(--c-outline-variant) / 0.4);
+  margin-bottom: var(--space-1);
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-body);
+  text-align: left;
+  color: rgb(var(--c-on-surface-variant));
+  transition: var(--t-fast);
+}
+.menu-item:hover { background: rgb(var(--c-surface-container-high)); color: rgb(var(--c-on-surface)); }
+.menu-item.danger:hover { color: rgb(var(--c-error)); }
+.menu-item .material-symbols-outlined { font-size: 18px; }
+
+
+/* 16. Level badge (climber), drawn by js/levelBadge.js --------------------- */
+.level-badge { display: inline-flex; flex: none; }
+.level-badge-small svg { width: 36px; height: 36px; }
+.level-badge-large { flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; }
+.level-badge-large svg { width: 160px; height: 160px; }
+.level-badge-name { font-family: var(--font-heading); font-weight: 700; font-size: var(--fs-h3); line-height: 1.2; }
+.level-badge-text { max-width: 260px; font-size: var(--fs-body-sm); line-height: 1.6; color: rgb(var(--c-on-surface-variant)); }
+
+.lb-sky      { fill: rgb(var(--c-surface-container-low)); }
+.lb-ridge    { fill: rgb(var(--c-surface-container-high)); }
+.lb-mountain { fill: rgb(var(--c-surface-container-highest)); }
+.lb-snow     { fill: rgb(var(--c-on-surface)); }
+.lb-trail    { stroke: rgb(var(--c-on-surface-variant)); opacity: 0.7; }
+.lb-pole     { stroke: rgb(var(--c-tertiary)); fill: none; }
+.lb-flag     { fill: rgb(var(--c-tertiary)); }
+.lb-flag-line { stroke: rgb(var(--c-tertiary)); stroke-width: 1; stroke-linejoin: round; }
+.lb-climber  { stroke: rgb(var(--c-on-surface)); }
+.lb-fill     { fill: rgb(var(--c-on-surface)); }
+.lb-ring     { stroke: rgb(var(--c-secondary)); }                 /* beginner */
+.level-intermediate .lb-ring { stroke: rgb(var(--c-primary)); }
+.level-expert .lb-ring       { stroke: rgb(var(--c-tertiary)); }

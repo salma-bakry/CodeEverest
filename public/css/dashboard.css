@@ -1,5 +1,5 @@
 /* dashboard.css - only for pages/dashboard.html
-   Load after components.css (and after extras.css if you keep it):
+   Load after components.css:
      <link rel="stylesheet" href="../css/dashboard.css">
    Styled after the About page: aurora background, gradient name, glowing
    cards and bars, mono labels. Uses only tokens from variables.css. */
@@ -46,11 +46,13 @@ main::after {
 }
 .page-head {
   display: flex;
+  flex-direction: column;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
   gap: var(--space-4);
 }
+@media (min-width: 768px) { .page-head { flex-direction: row; } }
 .page-head h1 [data-bind="name"] {          /* aurora gradient name */
   background: var(--gradient-brand-loop);
   background-size: 250% 100%;
@@ -90,7 +92,7 @@ main::after {
 .link-text:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Quick numbers ---------- */
-.stat-card { flex-direction: row; align-items: center; gap: var(--space-4); padding: var(--space-5); }
+.stat-card { flex-direction: row; align-items: center; gap: var(--space-4); }
 .stat-card .card-icon { width: 48px; height: 48px; flex: none; border-radius: var(--radius-lg); box-shadow: 0 0 18px -4px rgb(var(--c-primary) / 0.5); }
 .stat-card .card-icon.secondary { box-shadow: 0 0 18px -4px rgb(var(--c-secondary) / 0.5); }
 .stat-card .card-icon.tertiary  { box-shadow: 0 0 18px -4px rgb(var(--c-tertiary) / 0.5); }
@@ -101,7 +103,7 @@ main::after {
   line-height: 1.1;
   letter-spacing: var(--ls-h2);
 }
-.stat-value small { font-size: var(--fs-body); font-weight: 500; color: rgb(var(--c-on-surface-variant)); }
+.stat-value small { font-size: var(--fs-body); font-weight: 500; letter-spacing: 0; color: rgb(var(--c-on-surface-variant)); }
 .stat-label {                                /* About eyebrow */
   margin-top: var(--space-1);
   font-family: var(--font-code);
@@ -115,6 +117,7 @@ main::after {
 /* ---------- Recommended lesson ---------- */
 .next-lesson {
   gap: var(--space-5);
+  border-color: rgb(var(--c-primary) / 0.35);
   background:
     radial-gradient(60% 80% at 100% 0%, rgb(var(--c-primary) / 0.1), transparent 70%),
     rgb(var(--c-surface-container-low));
@@ -152,14 +155,14 @@ main::after {
 }
 .rec-row:hover { background: rgb(var(--c-surface-container)); border-color: rgb(var(--c-primary) / 0.4); transform: translateX(4px); }
 .rec-icon { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: var(--radius-md); background: rgb(var(--c-secondary) / 0.15); color: rgb(var(--c-secondary)); }
-.rec-title { font-weight: 600; font-size: var(--fs-body); }
+.rec-title { font-family: var(--font-heading); font-weight: 600; font-size: var(--fs-body); }
 .rec-meta { font-size: var(--fs-small); color: rgb(var(--c-on-surface-variant)); }
 
 /* ---------- Progress bars ---------- */
 .dash-page .progress-track { height: 8px; }
 .dash-page .progress-fill { box-shadow: 0 0 10px rgb(var(--c-primary) / 0.5); }
 .progress-fill.fill-tertiary { background: rgb(var(--c-tertiary)); box-shadow: 0 0 10px rgb(var(--c-tertiary) / 0.45); }
-.progress-fill.fill-warn { background: rgb(var(--c-amber)); box-shadow: 0 0 10px rgb(var(--c-amber) / 0.45); }
+.progress-fill.fill-warn { background: rgb(var(--c-amber-bright)); box-shadow: 0 0 10px rgb(var(--c-amber-bright) / 0.45); }
 .pill-warn { background: rgb(var(--c-amber) / 0.14); color: rgb(var(--c-amber)); }
 
 #stageSegs .seg { height: 8px; transition: background-color var(--t-base), box-shadow var(--t-base); }
@@ -191,6 +194,7 @@ main::after {
   gap: var(--space-3);
   width: 100%;
   padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-body-sm);
   text-align: left;
   border-radius: var(--radius-lg);
   background: rgb(var(--c-surface-container));
@@ -215,12 +219,12 @@ main::after {
 /* ---------- Streak ---------- */
 .streak-head { display: flex; align-items: center; gap: var(--space-4); }
 .streak-fire {
-  font-size: 48px;
+  font-size: 36px;
   color: rgb(var(--c-tertiary));
   filter: drop-shadow(0 0 12px rgb(var(--c-tertiary) / 0.6));
   animation: ds-flicker 2.4s ease-in-out infinite;
 }
-.streak-count { font-family: var(--font-heading); font-weight: 700; font-size: var(--fs-h3); letter-spacing: var(--ls-heading); }
+.streak-count { font-family: var(--font-heading); font-weight: 700; font-size: var(--fs-h3); line-height: 1.2; letter-spacing: var(--ls-heading); }
 
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-2); }
 .day {
@@ -229,9 +233,10 @@ main::after {
   color: rgb(var(--c-on-surface-variant));
 }
 .day-dot {
-  width: 100%; max-width: 36px; aspect-ratio: 1;
+  width: 100%; max-width: 36px; height: 30px;
   display: grid; place-items: center;
   border-radius: var(--radius-full);
+  background: rgb(var(--c-surface-container-highest));
   border: 2px dashed rgb(var(--c-outline-variant));
   color: transparent;
   transition: background-color var(--t-base), box-shadow var(--t-base);
@@ -261,7 +266,7 @@ main::after {
   color: rgb(var(--c-primary));
   box-shadow: 0 0 16px -2px rgb(var(--c-primary) / 0.5);
 }
-.achievement-title { font-family: var(--font-heading); font-weight: 600; font-size: var(--fs-body-sm); }
+.achievement-title { font-family: var(--font-heading); font-weight: 600; font-size: var(--fs-body-sm); line-height: 1.3; }
 .achievement-desc { font-size: var(--fs-small); line-height: 1.4; color: rgb(var(--c-on-surface-variant)); }
 .achievement.locked { opacity: 0.6; border-style: dashed; }
 .achievement.locked .achievement-icon { background: rgb(var(--c-surface-container-highest)); color: rgb(var(--c-outline)); box-shadow: none; }
@@ -272,7 +277,7 @@ main::after {
 
 /* ---------- Footer ---------- */
 .site-footer { margin-top: var(--space-8); }
-.footer-bottom-flat { margin-top: 0; padding-top: 0; border-top: 0; align-items: center; }
+.footer-bottom-flat { align-items: center; }
 .footer-inner:has(.footer-bottom-flat) { padding-block: var(--space-6); }
 
 /* ---------- Keyframes ---------- */

@@ -35,7 +35,14 @@ Notes: (mmkn nshelhom abl el discussion
   /* Always-dark surfaces (CTA band, hero overlays) */
   --c-cta-bg: 12 21 17;
   --c-cta-accent: 139 233 191;
-  --c-amber: 245 158 11;            /* editor "minimize" dot */
+  --c-amber: 245 158 11;            /* amber text and badges */
+  --c-amber-bright: 245 158 11;     /* decoration only (bars, flags, dots): same in both themes */
+
+  /* Status colors (admin tables, badges, notices) */
+  --c-info: 124 203 255;
+  --c-gold: 255 200 87;
+  --c-success: 67 217 163;
+  --c-overlay: 0 0 0;               /* dim layer behind menus and modals */
 
   /* Convenience aliases (use when you don't need opacity) */
   --color-bg: rgb(var(--c-background));
@@ -131,6 +138,32 @@ Notes: (mmkn nshelhom abl el discussion
   --z-progress: 60;
   --z-modal: 70;
 
+  /* ---------- Short names used by the lesson and quiz pages ---------- */
+  --c-bg: var(--c-background);
+  --c-surface: var(--c-surface-container-lowest);
+  --c-surface-2: var(--c-surface-container-low);
+  --c-surface-3: var(--c-surface-container);
+  --c-surface-4: var(--c-surface-container-high);
+  --c-surface-5: var(--c-surface-container-highest);
+  --c-text: var(--c-on-surface);
+  --c-text-2: var(--c-on-surface-variant);
+  --c-text-3: var(--c-outline);
+  --c-line: var(--c-outline-variant);
+  --c-brand: var(--c-primary);
+  --c-on-brand: var(--c-on-primary);
+  --c-accent: var(--c-secondary);
+  --c-lime: var(--c-tertiary);
+  --c-ok: var(--c-tertiary);
+  --seam: linear-gradient(90deg, transparent, #34d399, #6ee7a8, #a3e635, transparent);
+  --font-head: var(--font-heading);
+  --font-mono: var(--font-code);
+  --fs-md: .875rem;
+  --r-md: var(--radius-md);
+  --r-lg: var(--radius-lg);
+  --r-pill: var(--radius-full);
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / .12);
+  --ease: var(--ease-out);
+
   /* Breakpoints (reference only, CSS can't use vars in media queries)
      sm 640px · md 768px · lg 1024px · xl 1280px */
 
@@ -159,5 +192,10 @@ Notes: (mmkn nshelhom abl el discussion
   --c-error: 186 26 26;
   --c-cta-bg: 12 21 17;
   --c-cta-accent: 139 233 191;
+  --c-amber: 133 77 14;             /* darker, so amber text is readable on white */
+  --c-info: 7 89 133;
+  --c-gold: 133 77 14;
+  --c-success: 6 95 70;
+  --seam: linear-gradient(90deg, transparent, #047857, #059669, #4d7c0f, transparent);
   color-scheme: light;
 }

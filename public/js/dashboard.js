@@ -16,10 +16,10 @@ const data = {
     stage: 'Stage 4: Loops',
     time: '15 min',
     reason: 'You scored 45% on the last loops quiz. This lesson will help before you move to the next stage.',
-    href: 'lesson.html',
+    href: 'lesson.html?lesson=5',
     more: [
       { icon: 'fitness_center', title: 'Loops practice exercise', meta: 'Coding challenge, 10 min', href: 'playground.html' },
-      { icon: 'replay', title: 'Revise variables', meta: 'Quick quiz, 5 min', href: 'lesson.html' }
+      { icon: 'replay', title: 'Review variables', meta: 'Quick quiz, 5 min', href: 'quiz.html?lesson=1' }
     ]
   },
   achievements: [                                        // FR-50 / FR-51 (brief)

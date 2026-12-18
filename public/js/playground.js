@@ -15,7 +15,7 @@
      6. Showing results (console, tests, feedback)
      7. Run / Submit / Reset
      8. Switching mode, language, challenge
-     9. AI mentor chat
+     9. AI tutor chat
     10. Start-up
    ========================================================================== */
 
@@ -145,8 +145,8 @@
 
   // Starter code for Free play mode (no challenge)
   const FREE_STARTER = {
-    python: '# Free play: write anything you like.\nprint("Hello, CodeEverest!")\nprint("Edit me and press Run code.")\n',
-    cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello, CodeEverest!" << endl;\n    return 0;\n}\n'
+    python: '# Free play: write anything you like.\nprint("Hello, Code Everest!")\nprint("Edit me and press Run code.")\n',
+    cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello, Code Everest!" << endl;\n    return 0;\n}\n'
   };
 
   // Words that get the "keyword" color, per language
@@ -489,7 +489,7 @@
   });
 
 
-  /* ---------- 9. AI mentor chat (ready-made answers, no real AI) ---------- */
+  /* ---------- 9. AI tutor chat (ready-made answers, no real AI) ---------- */
 
   // Adds a chat bubble. who = 'user' or 'ai'
   function addMessage(who, text) {
@@ -528,7 +528,7 @@
     if (/hint|stuck|help/.test(q)) return nextHint();
     if (/error|bug|wrong|fail|why/.test(q)) return explainError();
     if (/improve|better|clean/.test(q)) return 'Use clear variable names and add a short comment above anything that is not obvious.';
-    return 'I am a demo mentor with pre-written answers. Try one of the quick questions below.';
+    return 'I am a demo tutor with pre-written answers. Try one of the quick questions below.';
   }
 
   function ask(question) {

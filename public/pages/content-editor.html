@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Content Editor · Code Everest</title>
+  <title>Content editor · Code Everest</title>
+  <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
   <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/global.css" />
@@ -125,12 +126,16 @@
             </select>
           </div>
 
-          <button class="ic" type="button" aria-label="Notifications">
-            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
-            <span class="notif-dot" aria-hidden="true"></span>
+          <button class="ic" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">
+            <span class="icon material-symbols-outlined">light_mode</span>
           </button>
 
-          <div class="avatar" aria-label="Signed in as Nour Khaled">NK</div>
+          <a class="ic" href="approvals.html" aria-label="Notifications">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+            <span class="notif-dot" aria-hidden="true"></span>
+          </a>
+
+          <div class="avatar" aria-label="Logged in as Nour Khaled">NK</div>
         </div>
       </header>
 
@@ -287,6 +292,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="../js/common.js" defer></script>
   <script src="../js/admin.js" defer></script>
 </body>
 </html>

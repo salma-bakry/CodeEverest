@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Playground | CodeEverest</title>
+  <title>Playground · Code Everest</title>
   <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
   <link rel="stylesheet" href="../css/variables.css">
@@ -17,13 +17,13 @@
   <header class="site-header" id="siteHeader">
     <div class="header-inner">
 
-      <a href="../index.html" class="logo" aria-label="CodeEverest home">
+      <a href="dashboard.html" class="logo" aria-label="Code Everest home">
         <svg viewBox="0 0 32 32" aria-hidden="true">
           <path d="M1 27 12 8l6 10 3-5 10 14z" fill="rgb(var(--c-primary))"></path>
           <path d="M12 8 8.6 14l2.4 1.6 1-1.4 1.4 1.8 2.6-1.8z" fill="#fff" opacity=".92"></path>
           <path d="M21 13l-2.2 3.8 1.6 1 .6-.8 1 1.2 1.6-1.2z" fill="#fff" opacity=".8"></path>
         </svg>
-        <span class="logo-text">Code<span>Everest</span></span>
+        <span class="logo-text">Code <span>Everest</span></span>
       </a>
 
       <nav class="nav" aria-label="Main navigation">
@@ -40,10 +40,10 @@
           <span><span class="material-symbols-outlined text-secondary">bolt</span>3,450 XP</span>
         </div>
         <span class="header-divider"></span>
-        <button class="ic" type="button" title="Notifications" aria-label="Notifications">
+        <a class="ic" href="progress.html#activityTitle" title="Notifications" aria-label="Notifications">
           <span class="material-symbols-outlined">notifications</span>
           <span class="notif-dot"></span>
-        </button>
+        </a>
         <button class="ic" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">
           <span class="material-symbols-outlined">light_mode</span>
         </button>
@@ -60,8 +60,8 @@
       <!-- Page heading + mode switch -->
       <section class="pg-head">
         <div class="pg-head-text">
-          <h1 class="h2">Code Playground</h1>
-          <p class="text-muted pg-intro">Write code, run it, check the test cases and ask the AI mentor for help.</p>
+          <h1 class="h2">Code playground</h1>
+          <p class="text-muted pg-intro">Write code, run it, check the test cases and ask the AI tutor for help.</p>
         </div>
 
         <div class="pg-head-actions">
@@ -194,14 +194,14 @@
 
         </div>
 
-        <!-- ---------- RIGHT COLUMN: AI MENTOR ---------- -->
-        <aside class="ws-side" aria-label="AI mentor">
+        <!-- ---------- RIGHT COLUMN: AI tutor ---------- -->
+        <aside class="ws-side" aria-label="AI tutor">
           <div class="ai-card">
 
             <div class="ai-head">
               <div class="ai-avatar"><span class="material-symbols-outlined">smart_toy</span><i class="status-dot"></i></div>
               <div class="ai-head-text">
-                <div class="fh">CodeEverest AI Mentor</div>
+                <div class="fh">Code Everest AI tutor</div>
                 <div class="fs text-tertiary">Demo replies</div>
               </div>
             </div>
@@ -229,8 +229,8 @@
             </div>
 
             <div class="chat-input">
-              <label class="sr-only" for="chatInput">Ask the AI mentor</label>
-              <input class="input" id="chatInput" type="text" placeholder="Ask your mentor anything...">
+              <label class="sr-only" for="chatInput">Ask the AI tutor</label>
+              <input class="input" id="chatInput" type="text" placeholder="Ask the tutor…">
               <button class="icon-send" type="button" id="sendBtn" aria-label="Send message">
                 <span class="material-symbols-outlined">arrow_upward</span>
               </button>

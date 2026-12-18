@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html class="dark" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · CodeEverest</title>
+<html class="dark" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Log in · Code Everest</title>
 <script>
 /* Apply saved theme before first paint (prevents a dark flash in light mode) */
 try{if(localStorage.getItem('sx-theme')==='light')document.documentElement.classList.remove('dark')}catch(e){}
@@ -17,9 +17,9 @@ try{if(localStorage.getItem('sx-theme')==='light')document.documentElement.class
   <aside class="auth-art">
     <div class="hero-bg"></div>
 
-    <a class="brand" href="codeeverest.html">
+    <a class="brand" href="../index.html" aria-label="Code Everest home">
       <svg viewBox="0 0 32 32" width="32" height="32"><path d="M1 27 12 8l6 10 3-5 10 14z" fill="#6ee7a8"/><path d="M12 8 8.6 14l2.4 1.6 1-1.4 1.4 1.8 2.6-1.8z" fill="#fff" opacity=".92"/></svg>
-      Code<b>Everest</b>
+      Code <b>Everest</b>
     </a>
 
     <div class="art-inner">
@@ -51,14 +51,14 @@ try{if(localStorage.getItem('sx-theme')==='light')document.documentElement.class
 
     <form class="auth-card reveal" id="f" novalidate>
 
-      <a class="brand m-brand" href="codeeverest.html">
+      <a class="brand m-brand" href="../index.html" aria-label="Code Everest home">
         <svg viewBox="0 0 32 32" width="28" height="28"><path d="M1 27 12 8l6 10 3-5 10 14z" fill="#047857"/><path d="M12 8 8.6 14l2.4 1.6 1-1.4 1.4 1.8 2.6-1.8z" fill="#fff" opacity=".92"/></svg>
-        Code<b>Everest</b>
+        Code <b>Everest</b>
       </a>
 
       <div class="auth-head">
         <span class="eyebrow">Welcome back</span>
-        <h1 class="h1 aurora">Login in to your account</h1>
+        <h1 class="h1 aurora">Log in to your account</h1>
         <p class="muted sub">Pick up right where you left off.</p>
       </div>
 
@@ -85,7 +85,7 @@ try{if(localStorage.getItem('sx-theme')==='light')document.documentElement.class
       <div class="field">
         <div class="row row-between" style="gap:.5rem">
           <label class="label" for="pw">Password</label>
-          <a href="#" class="small link" id="forgot">Forgot password?</a>
+          <a href="forgot-password.html" class="small link" id="forgot">Forgot password?</a>
         </div>
         <div class="pw">
           <input class="input" id="pw" type="password" placeholder="••••••••" autocomplete="current-password">
@@ -98,16 +98,16 @@ try{if(localStorage.getItem('sx-theme')==='light')document.documentElement.class
 
       <label class="check">
         <input type="checkbox" checked>
-        <span class="muted small">Keep me signed in for 30 days</span>
+        <span class="muted small">Keep me logged in for 30 days</span>
       </label>
 
       <button class="btn btn-primary btn-lg btn-block btn-shine" id="go">
-        <span id="lbl">Sign in</span>
+        <span id="lbl">Log in</span>
         <span class="icon" id="ico">arrow_forward</span>
       </button>
 
       <p class="center muted small">
-        New to CodeEverest?
+        New to Code Everest?
         <a href="signup.html" class="link">Create an account</a>
       </p>
     </form>
@@ -218,18 +218,17 @@ $('#f').addEventListener('submit',e=>{
   }
   const b=$('#go');
   b.disabled=true;
-  $('#lbl').textContent='Signing in…';
+  $('#lbl').textContent='Logging in…';
   $('#ico').textContent='progress_activity';
   $('#ico').classList.add('spin');
   setTimeout(()=>{
     $('#ico').classList.remove('spin');
     $('#ico').textContent='check';
     $('#lbl').textContent='Welcome back!';
-    toast('Signed in. Redirecting to your dashboard…');
+    toast('Logged in. Redirecting to your dashboard…');
     setTimeout(()=>{location.href='dashboard.html'},1200);
   },1100);
 });
-document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>toast('Continuing with '+b.dataset.p+'…','link'));
-$('#forgot').onclick=e=>{e.preventDefault();toast('Password reset link sent (demo)','mail')};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{toast('Continuing with '+b.dataset.p+' (demo)…','link');setTimeout(()=>{location.href='dashboard.html'},1200)});
 </script>
 </body></html>

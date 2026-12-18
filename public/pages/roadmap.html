@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My Roadmap · Code Everest</title>
+  <title>My roadmap · Code Everest</title>
   <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
-  <!-- Load order: variables, global, components, extras, then this page's css -->
+  <!-- Load order: variables, global, components, then this page's css -->
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/components.css">
-  <link rel="stylesheet" href="../css/extras.css">
   <link rel="stylesheet" href="../css/roadmap.css">
 </head>
 <body>
@@ -24,7 +23,7 @@
         <span class="logo-text">Code <span>Everest</span></span>
       </a>
 
-      <nav class="nav" aria-label="Main">
+      <nav class="nav" aria-label="Main navigation">
         <a class="nl" href="dashboard.html">Dashboard</a>
         <a class="nl on" href="roadmap.html" aria-current="page">Roadmap</a>
         <a class="nl" href="lesson.html">Lessons</a>
@@ -38,10 +37,10 @@
           <span><span class="material-symbols-outlined text-secondary">bolt</span>3,450 XP</span>
         </div>
         <span class="header-divider"></span>
-        <button class="ic" type="button" title="Notifications" aria-label="Notifications">
+        <a class="ic" href="progress.html#activityTitle" title="Notifications" aria-label="Notifications">
           <span class="material-symbols-outlined">notifications</span>
           <span class="notif-dot"></span>
-        </button>
+        </a>
         <button class="ic" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">
           <span class="material-symbols-outlined">light_mode</span>
         </button>
@@ -101,7 +100,7 @@
               <div class="rm-kicker" id="rmKicker"></div>
               <h2 class="rm-title" id="rmTitle"></h2>
               <p class="rm-text" id="rmText"></p>
-              <a class="btn btn-primary rm-cta" id="rmCta" href="#"></a>
+              <a class="btn btn-primary rm-cta" id="rmCta" href="lesson.html"></a>
             </div>
 
             <!-- Why a step is locked -->
@@ -131,13 +130,13 @@
     <div class="footer-inner">
       <div class="footer-bottom footer-bottom-flat">
         <span>&copy; 2026 Code Everest</span>
-        <div class="links"><a href="about.html">About</a></div>
+        <div class="links"><a href="../index.html#team">About</a></div>
       </div>
     </div>
   </footer>
 
   <script src="../js/common.js"></script>
-  <script src="../js/level-badge.js"></script>
+  <script src="../js/levelBadge.js"></script>
 
   <!-- Fills the header (name, avatar letter, streak) with the same mock user as the Dashboard.
        Remove this block if roadmap.js already does it. -->
@@ -153,17 +152,5 @@
 
   <script src="../js/roadmap.js"></script>
 
-  <!-- TEMPORARY FIX: if the popover button still points to an old page name (lessons.html or learning-workspace.html),
-       send it to lesson.html instead. Delete this block once the link is fixed inside roadmap.js. -->
-  <script>
-    document.getElementById('rmCta').addEventListener('click', function (e) {
-      const href = this.getAttribute('href') || '';
-      const old = /(^|\/)(lessons|learning-workspace)\.html/;
-      if (old.test(href)) {
-        e.preventDefault();
-        window.location.href = href.replace(old, '$1lesson.html');
-      }
-    });
-  </script>
 </body>
 </html>
