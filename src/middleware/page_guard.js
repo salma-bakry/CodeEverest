@@ -1,3 +1,4 @@
+const path = require('path');
 const { ROLES } = require('../config/roles');
 
 // Which role may open each protected HTML page. Pages not listed here are public.
@@ -36,8 +37,13 @@ const HOME_PAGES = Object.freeze({
 
 // Returns the page name for a request path such as /pages/reports.html, or null
 function pageNameFrom(requestPath) {
-  if (!requestPath.startsWith(PAGE_PREFIX)) return null;
-  return requestPath.slice(PAGE_PREFIX.length);
+  // Other spellings of the same address (%64ashboard.html, //dashboard.html, Dashboard.html)
+  // can still open the file, so they are tidied up before the check.
+  let cleanPath;
+  try { cleanPath = decodeURIComponent(requestPath); } catch { return null; }
+  cleanPath = path.posix.normalize(cleanPath.replace(/\\/g, '/')).toLowerCase();
+  if (!cleanPath.startsWith(PAGE_PREFIX)) return null;
+  return cleanPath.slice(PAGE_PREFIX.length).replace(/[. ]+$/, '');
 }
 
 // Express middleware: runs before express.static so protected files are checked first

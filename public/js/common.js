@@ -61,9 +61,6 @@ document.addEventListener('mousemove', (e) => {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
 })();
 
-/* Logout (FR-06): prototype only, just goes back to the login page */
-$$('[data-logout]').forEach((b) => b.addEventListener('click', () => { window.location.href = 'login.html'; }));
-
 /* Shared light/dark theme toggle */
 (function themeToggle() {
   const button = $('#theme');

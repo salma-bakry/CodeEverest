@@ -28,7 +28,7 @@
       </a>
 
       <nav class="admin-nav">
-        <div class="admin-nav-group">
+        <div class="admin-nav-group admin-only">
           <h2>Overview</h2>
           <ul>
             <li class="admin-only">
@@ -66,7 +66,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true">route</span>Learning paths
               </a>
             </li>
-            <li>
+            <li class="admin-only">
               <a class="admin-link" href="approvals.html">
                 <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Review queue
               </a>
@@ -87,12 +87,7 @@
               </a>
             </li>
             <li>
-              <button class="admin-link" type="button" id="resetDemo">
-                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>Reset demo data
-              </button>
-            </li>
-            <li>
-              <a class="admin-link" href="login.html">
+              <a class="admin-link" href="login.html" data-logout>
                 <span class="material-symbols-outlined" aria-hidden="true">logout</span>Log out
               </a>
             </li>
@@ -119,31 +114,27 @@
 
         <div class="admin-topbar-actions">
           <div class="role-select-wrap">
-            <label class="sr-only" for="roleSwitch">Demo role</label>
-            <select class="select select-role" id="roleSwitch">
-              <option value="admin">Demo: Administrator</option>
-              <option value="author">Demo: Content Author</option>
-            </select>
+            <span class="role-tag" id="roleName"></span>
           </div>
 
           <button class="ic" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">
             <span class="icon material-symbols-outlined">light_mode</span>
           </button>
 
-          <a class="ic" href="approvals.html" aria-label="Notifications">
+          <a class="ic admin-only" href="approvals.html" title="Review queue" aria-label="Review queue">
             <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
-            <span class="notif-dot" aria-hidden="true"></span>
+            <span class="notif-dot" id="waitingDot" aria-hidden="true" hidden></span>
           </a>
 
-          <div class="avatar" aria-label="Logged in as Nour Khaled">NK</div>
+          <div class="avatar" id="adminAvatar"></div>
         </div>
       </header>
 
       <div class="admin-content">
 
-        <div class="notice admin-only" id="adminReadonlyNote">
+        <div class="notice" id="readonlyNote" hidden>
           <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-          <p>Administrators review content but do not write or publish it. Use the buttons at the bottom of the page to approve or reject.</p>
+          <p>You can read this content but not change it. Authors edit drafts. An administrator can send content back to draft.</p>
         </div>
 
         <!-- Page header -->
@@ -166,61 +157,156 @@
           <article class="card" aria-labelledby="detailsTitle">
             <h2 class="card-title" id="detailsTitle">Details</h2>
 
-            <form id="contentForm" class="form-grid two" novalidate>
+            <form id="contentForm" novalidate>
+              <fieldset class="form-grid two" id="formFields">
 
-              <div class="field span-2" id="titleField">
-                <label for="cTitle">Title</label>
-                <input class="input input-field" id="cTitle" type="text" placeholder="For example: Python Loops" />
+              <div class="field span-2" data-field="title">
+                <label for="c_title">Title</label>
+                <input class="input input-field" id="c_title" name="title" type="text" maxlength="150" placeholder="For example: Python Loops" />
                 <span class="field-error"></span>
               </div>
 
-              <div class="field">
-                <label for="cType">Content type</label>
-                <select class="select" id="cType">
-                  <option value="path">Learning path</option>
-                  <option value="lesson" selected>Lesson</option>
-                  <option value="quiz">Quiz</option>
-                  <option value="exercise">Exercise</option>
-                  <option value="boss">Boss Fight</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="cPath">Learning path</label>
-                <select class="select" id="cPath">
-                  <option value="—">None (this is a path)</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="cDifficulty">Difficulty</label>
-                <select class="select" id="cDifficulty">
-                  <option value="Beginner">Beginner</option>
-                  <option value="Intermediate">Intermediate</option>
-                  <option value="Advanced">Advanced</option>
-                </select>
-              </div>
-
-              <div class="field span-2" id="summaryField">
-                <label for="cSummary">Summary <span class="text-muted">(required to submit)</span></label>
-                <textarea class="textarea" id="cSummary" rows="2" maxlength="160"
-                          placeholder="One or two sentences shown on the lesson card"></textarea>
+              <div class="field" data-field="type">
+                <label for="c_type">Content type</label>
+                <select class="select" id="c_type" name="type"><option value="lesson">Lesson</option><option value="quiz">Quiz</option><option value="challenge">Challenge</option><option value="boss_fight">Boss Fight</option><option value="path">Learning path</option></select>
                 <span class="field-error"></span>
               </div>
 
-              <div class="field span-2">
-                <label for="cBody">Lesson text</label>
-                <textarea class="textarea" id="cBody" rows="7"
-                          placeholder="Explain the idea in plain language. Use short paragraphs."></textarea>
+              <div class="field" data-field="difficulty">
+                <label for="c_difficulty">Difficulty</label>
+                <select class="select" id="c_difficulty" name="difficulty"></select>
+                <span class="field-error"></span>
               </div>
 
-              <div class="field span-2">
-                <label for="cCode">Code example</label>
-                <textarea class="textarea code" id="cCode" rows="6" spellcheck="false"
-                          placeholder="for number in range(3):&#10;    print(number)"></textarea>
+              <div class="field" data-field="language" data-for="path challenge boss_fight">
+                <label for="c_language">Programming language</label>
+                <select class="select" id="c_language" name="language"></select>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field" data-field="xp" data-for="challenge boss_fight">
+                <label for="c_xp">XP reward</label>
+                <input class="input input-field" id="c_xp" name="xp" type="number" min="0" max="500" value="20" />
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field" data-field="pathId" data-for="lesson">
+                <label for="c_pathId">Learning path</label>
+                <select class="select" id="c_pathId" name="pathId"></select>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field" data-field="unit" data-for="lesson">
+                <label for="c_unit">Unit</label>
+                <input class="input input-field" id="c_unit" name="unit" type="text" maxlength="150" list="unitList" placeholder="Choose a unit or type a new one" />
+                <datalist id="unitList"></datalist>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field span-2" data-field="lessonId" data-for="quiz">
+                <label for="c_lessonId">Lesson</label>
+                <select class="select" id="c_lessonId" name="lessonId"></select>
+                <span class="field-hint">Every lesson can have one quiz. Passing it completes the lesson.</span>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field" data-field="minutes" data-for="lesson">
+                <label for="c_minutes">Minutes to read</label>
+                <input class="input input-field" id="c_minutes" name="minutes" type="number" min="1" max="240" value="5" />
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field span-2" data-field="summary" data-for="path lesson quiz">
+                <label for="c_summary">Summary <span class="text-muted">(required to submit)</span></label>
+                <textarea maxlength="500" class="textarea" id="c_summary" name="summary" rows="2" placeholder="One or two sentences shown on the lesson card"></textarea>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field span-2" data-field="instructions" data-for="challenge boss_fight">
+                <label for="c_instructions">Instructions <span class="text-muted">(required to submit)</span></label>
+                <textarea class="textarea" id="c_instructions" name="instructions" rows="4" placeholder="Write a function `greet(name)` that returns …"></textarea>
+                <span class="field-hint">Use `code` for code and **bold** for bold text.</span>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field span-2" data-field="explanation" data-for="lesson">
+                <label for="c_explanation">Lesson text <span class="text-muted">(required to submit)</span></label>
+                <textarea class="textarea" id="c_explanation" name="explanation" rows="4" placeholder="Explain the idea in plain language. Use short paragraphs."></textarea>
+                <span class="field-hint">Use `code` for code and **bold** for bold text.</span>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field span-2" data-field="exampleCode" data-for="lesson">
+                <label for="c_exampleCode">Code example</label>
+                <textarea class="textarea code" id="c_exampleCode" name="exampleCode" rows="6" spellcheck="false" placeholder="for number in range(3):&#10;    print(number)"></textarea>
                 <span class="field-hint">The preview on the right updates as you type.</span>
+                <span class="field-error"></span>
               </div>
 
+              <div class="field span-2" data-field="details" data-for="lesson">
+                <label for="c_details">Going deeper</label>
+                <textarea class="textarea" id="c_details" name="details" rows="7" placeholder="More detail. Leave an empty line between paragraphs."></textarea>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field span-2" data-field="task" data-for="lesson">
+                <label for="c_task">Your turn (a small task)</label>
+                <textarea class="textarea" id="c_task" name="task" rows="2" placeholder="Print your own name."></textarea>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field span-2" data-field="taskChecks" data-for="lesson">
+                <label for="c_taskChecks">The code of a correct answer must contain</label>
+                <textarea class="textarea code" id="c_taskChecks" name="taskChecks" rows="3" spellcheck="false" placeholder="print("></textarea>
+                <span class="field-hint">One line per check. Spaces do not matter. Advanced: /a pattern/.</span>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field span-2" data-field="starterCode" data-for="challenge boss_fight">
+                <label for="c_starterCode">Starter code</label>
+                <textarea class="textarea code" id="c_starterCode" name="starterCode" rows="5" spellcheck="false" placeholder="def greet(name):&#10;    # your code here"></textarea>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field" data-field="exampleInput" data-for="challenge boss_fight">
+                <label for="c_exampleInput">Example input</label>
+                <input class="input input-field" id="c_exampleInput" name="exampleInput" type="text" maxlength="255" placeholder='greet("World")' />
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field" data-field="exampleOutput" data-for="challenge boss_fight">
+                <label for="c_exampleOutput">Example output</label>
+                <input class="input input-field" id="c_exampleOutput" name="exampleOutput" type="text" maxlength="255" placeholder="Hello, World" />
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field span-2" data-field="tests" data-for="challenge boss_fight">
+                <span class="card-title">Tests</span>
+                <span class="field-hint">A function call and the result it must return. Hidden tests only run when the student submits.</span>
+                <ol class="step-list" id="testList"></ol>
+                <button class="btn btn-secondary btn-sm" type="button" data-add="testList">
+                  <span class="material-symbols-outlined" aria-hidden="true">add</span>Add test
+                </button>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field span-2" data-field="hints" data-for="challenge boss_fight">
+                <label for="c_hints">Hints</label>
+                <textarea class="textarea" id="c_hints" name="hints" rows="3" placeholder="One hint per line, the easiest first"></textarea>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field span-2" data-field="questions" data-for="quiz">
+                <span class="card-title">Questions</span>
+                <span class="field-hint">At least 5 questions. Mark the correct answer.</span>
+                <ol class="step-list" id="questionList"></ol>
+                <button class="btn btn-secondary btn-sm" type="button" data-add="questionList">
+                  <span class="material-symbols-outlined" aria-hidden="true">add</span>Add question
+                </button>
+                <span class="field-error"></span>
+              </div>
+
+              </fieldset>
             </form>
           </article>
 
@@ -234,31 +320,33 @@
               <ol class="stepper" id="stepper" aria-label="Approval steps">
                 <li class="step" data-step="draft">Draft</li>
                 <li class="step" data-step="review">Review</li>
-                <li class="step" data-step="approved">Approved</li>
                 <li class="step" data-step="published">Published</li>
               </ol>
 
               <p class="workflow-hint" id="workflowHint" aria-live="polite"></p>
 
               <div class="action-row">
-                <button class="btn btn-secondary btn-sm author-only" type="button" id="saveBtn">
-                  <span class="material-symbols-outlined" aria-hidden="true">save</span>Save draft
-                </button>
-                <button class="btn btn-primary btn-sm author-only" type="button" id="submitBtn">
+                <button class="btn btn-primary btn-sm" type="button" id="submitBtn" hidden>
                   <span class="material-symbols-outlined" aria-hidden="true">send</span>Submit for review
                 </button>
-                <button class="btn btn-primary btn-sm admin-only" type="button" id="approveBtn">
-                  <span class="material-symbols-outlined" aria-hidden="true">check</span>Approve
-                </button>
-                <button class="btn btn-secondary btn-sm admin-only" type="button" id="rejectBtn">
-                  <span class="material-symbols-outlined" aria-hidden="true">close</span>Reject
-                </button>
-                <button class="btn btn-primary btn-sm author-only" type="button" id="publishBtn">
+                <button class="btn btn-primary btn-sm" type="button" id="publishBtn" hidden>
                   <span class="material-symbols-outlined" aria-hidden="true">publish</span>Publish
+                </button>
+                <button class="btn btn-secondary btn-sm" type="button" id="saveBtn" hidden>
+                  <span class="material-symbols-outlined" aria-hidden="true">save</span>Save draft
+                </button>
+                <button class="btn btn-secondary btn-sm" type="button" id="rejectBtn" hidden>
+                  <span class="material-symbols-outlined" aria-hidden="true">undo</span>Send back
+                </button>
+                <button class="btn btn-secondary btn-sm" type="button" id="unpublishBtn" hidden>
+                  <span class="material-symbols-outlined" aria-hidden="true">visibility_off</span>Unpublish
+                </button>
+                <button class="btn btn-secondary btn-sm" type="button" id="deleteBtn" hidden>
+                  <span class="material-symbols-outlined" aria-hidden="true">delete</span>Delete draft
                 </button>
               </div>
 
-              <p class="panel-sub">Only Administrators can approve or reject. Content Authors submit and publish.</p>
+              <p class="panel-sub">Content Authors write and submit. Only Administrators publish or send back.</p>
             </article>
 
             <!-- AI review -->
@@ -275,11 +363,11 @@
 
               <p class="ai-status" id="aiStatus" aria-live="polite"></p>
               <ul class="ai-list" id="aiList"></ul>
-              <p class="panel-sub">Demo: these are sample suggestions. A real AI review will come from the backend.</p>
+              <p class="panel-sub">Demo: these are sample suggestions.</p>
             </article>
 
             <!-- Code preview -->
-            <article class="card" aria-labelledby="previewTitle">
+            <article class="card" aria-labelledby="previewTitle" data-for="lesson challenge boss_fight">
               <h2 class="card-title" id="previewTitle">Code preview</h2>
               <pre class="code-block" id="codePreview" aria-label="Code preview"></pre>
             </article>
@@ -292,6 +380,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="../js/api.js" defer></script>
   <script src="../js/common.js" defer></script>
   <script src="../js/admin.js" defer></script>
 </body>

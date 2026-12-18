@@ -61,9 +61,9 @@
           <!-- Edit mode shows these two instead -->
           <div class="stack gap-2" id="editFields" hidden>
             <label class="fs text-muted" for="nameInput">Name</label>
-            <input class="input input-field" id="nameInput" type="text" maxlength="40">
+            <input class="input input-field" id="nameInput" type="text" maxlength="100">
             <label class="fs text-muted" for="emailInput">Email</label>
-            <input class="input input-field" id="emailInput" type="email" maxlength="60">
+            <input class="input input-field" id="emailInput" type="email" maxlength="255">
             <p class="text-error fs" id="errorMsg" hidden></p>
           </div>
         </div>
@@ -79,7 +79,7 @@
       <h2 class="card-title" id="prefTitle">Learning preferences</h2>
 
       <div class="stack gap-2">
-        <span class="fh">Preferred languages</span>
+        <span class="fh">Language you are learning</span>
         <div class="chips-row" id="g-langs"></div>
       </div>
 
@@ -105,7 +105,7 @@
       <button class="btn btn-secondary" id="cancelBtn" type="button">Cancel</button>
     </div>
 
-    <!-- Log out (common.js handles the click) -->
+    <!-- Log out (api.js handles the click) -->
     <div class="row">
       <button class="btn btn-secondary" type="button" data-logout>
         <span class="material-symbols-outlined">logout</span>Log out
@@ -115,6 +115,7 @@
   </div>
 </main>
 
+<script src="../js/api.js"></script>
 <script src="../js/common.js"></script>
 <script src="../js/profile.js"></script>
 </body>

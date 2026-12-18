@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const mysql = require('mysql2/promise');
 
 // One shared connection pool for the whole app
@@ -10,4 +10,6 @@ module.exports = mysql.createPool({
   database: process.env.DB_NAME,
   ssl: { minVersion: 'TLSv1.2' },
   enableKeepAlive: true,
+  timezone: 'Z',          // the database keeps times in UTC
+  dateStrings: ['DATE'],  // plain days stay text such as "2026-01-31"
 });

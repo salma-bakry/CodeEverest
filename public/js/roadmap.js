@@ -1,106 +1,47 @@
-/* Mock data for My Roadmap (Code Everest).
-   x / y are positions inside the scene, on a 1288 x 854 grid.
+/* roadmap.js - the mountain. The stops come from GET /api/roadmap, in trail order.
    type:  lesson | quiz | challenge | boss | project | summit
-   state: completed | current | available | locked
-   Nodes are listed in trail order, from Base Camp up to the summit. */
+   state: completed | current | available | locked */
 
-window.ROADMAP = {
-  // Where the trail begins (not a clickable node)
-  start: { x: 300, y: 788 },
-
-  nodes: [
-    {
-      id: "variables", type: "lesson", state: "completed",
-      label: "Variables", title: "Variables", minutes: 15,
-      desc: "Store information in named boxes called variables.",
-      href: "lesson.html?lesson=1",
-      x: 483, y: 767
-    },
-    {
-      id: "quiz-strings", type: "quiz", state: "completed",
-      label: "Quiz: Strings · 92%", title: "Quiz: Strings",
-      desc: "You scored 92% on the Strings quiz. You can retake it any time.",
-      href: "quiz.html?lesson=2",
-      x: 777, y: 742
-    },
-    {
-      id: "boss-1", type: "boss", state: "completed",
-      label: "Boss Fight · Unit 1 ✓", title: "Boss Fight · Unit 1",
-      desc: "You finished the Unit 1 Boss Fight. On to Unit 2!",
-      cta: "Review result", href: "quiz.html?lesson=3",
-      x: 1058, y: 720
-    },
-    {
-      id: "conditionals", type: "lesson", state: "current",
-      label: "Conditionals", title: "Conditionals", minutes: 18,
-      desc: "Make your programs decide. Learn if, elif and else with a trail-difficulty example.",
-      cta: "Continue climbing", href: "lesson.html?lesson=4",
-      x: 1031, y: 602
-    },
-    {
-      id: "loops", type: "lesson", state: "available",
-      label: "Loops · Lesson · 20 min", title: "Loops", minutes: 20,
-      desc: "Repeat actions without copying your code. Learn for and while loops.",
-      cta: "Start lesson", href: "lesson.html?lesson=5",
-      x: 723, y: 573
-    },
-    {
-      id: "fizzbuzz", type: "challenge", state: "locked", icon: "lock",
-      label: "Challenge: FizzBuzz", title: "Challenge: FizzBuzz", minutes: 25,
-      desc: "Put loops to work in a classic coding challenge.",
-      lockMsg: "Complete the Loops lesson to unlock this challenge.",
-      x: 416, y: 567
-    },
-    {
-      id: "boss-2", type: "boss", state: "locked",
-      label: "Boss Fight · Unit 2", title: "Boss Fight · Unit 2",
-      desc: "Show what you learned in Unit 2 to finish the unit.",
-      lockMsg: "Finish the Unit 2 lessons and challenge to unlock this Boss Fight.",
-      x: 203, y: 460
-    },
-    {
-      id: "functions", type: "lesson", state: "locked",
-      label: "Functions", title: "Functions", minutes: 20,
-      desc: "Group your code into reusable pieces called functions.",
-      lockMsg: "Beat the Unit 2 Boss Fight to unlock this lesson.",
-      x: 416, y: 400
-    },
-    {
-      id: "lists", type: "lesson", state: "locked",
-      label: "Lists & Dicts", title: "Lists & Dicts", minutes: 22,
-      desc: "Keep many values together with lists and dictionaries.",
-      lockMsg: "Complete the Functions lesson to unlock this lesson.",
-      x: 777, y: 390
-    },
-    {
-      id: "boss-3", type: "boss", state: "locked",
-      label: "Boss Fight · Unit 3", title: "Boss Fight · Unit 3",
-      desc: "Show what you learned in Unit 3 to finish the unit.",
-      lockMsg: "Finish the Unit 3 lessons to unlock this Boss Fight.",
-      x: 991, y: 320
-    },
-    {
-      id: "capstone", type: "project", state: "locked",
-      label: "Capstone Project", title: "Capstone Project",
-      desc: "Build a small project that uses everything you have learned.",
-      lockMsg: "Beat the Unit 3 Boss Fight to unlock the Capstone Project.",
-      x: 830, y: 203
-    },
-    {
-      id: "summit", type: "summit", state: "locked",
-      label: "SUMMIT · Certificate of Mastery", title: "The Summit",
-      desc: "Finish every stage on the trail to earn your certificate.",
-      lockMsg: "Finish the Capstone Project to reach the summit.",
-      x: 644, y: 112
-    }
-  ]
-};
-
-/* My Roadmap: builds the trail and nodes from window.ROADMAP (roadmap-data.js) */
-(function () {
+(async function () {
   var W = 1288, H = 854;           // size of the scene grid
-  var data = window.ROADMAP;
-  var nodes = data.nodes;
+  var START = { x: 300, y: 788 };  // where the trail begins (not a clickable stop)
+  // Places on the mountain, from Base Camp up. The last one is the summit.
+  var PLACES = [[483,767], [777,742], [1058,720], [1031,602], [723,573], [416,567],
+                [203,460], [416,400], [777,390], [991,320], [830,203], [644,112]];
+
+  var intro = document.getElementById("rmIntro");
+  var scene = document.querySelector(".rm-scroll");
+  var data;
+  try { data = await api.get("/roadmap"); } catch (e) { intro.textContent = e.message; return; }
+  if (!data.path) {
+    scene.hidden = true;
+    intro.innerHTML = "There is no " + api.escapeHtml(data.language) + ' path yet, it is coming soon. You can choose another language in <a class="link-text" href="profile.html">your profile</a>.';
+    return;
+  }
+  intro.textContent = data.path.title + " · " + data.stepsDone + " of " + data.stepsTotal + " steps done"
+    + (data.nextStep ? " · Next: " + data.nextStep : "");
+
+  var plain = function (text) { return String(text || "").replace(/`|\*\*/g, ""); };
+  var summitPlace = PLACES[PLACES.length - 1];
+  var nodes = data.stops.slice(0, PLACES.length - 1).map(function (stop, i) {
+    var quizDone = stop.type === "quiz" && stop.grade !== null;
+    return {
+      id: "stop-" + i, type: stop.type, state: stop.state, title: stop.title, minutes: stop.minutes, href: stop.href,
+      label: stop.title + (quizDone ? " · " + stop.grade + "%" : ""),
+      desc: quizDone ? "Your best score is " + stop.grade + "%. You can retake it any time." : plain(stop.text),
+      lockMsg: stop.after ? "Finish “" + stop.after + "” and the steps before it first." : "",
+      x: PLACES[i][0], y: PLACES[i][1]
+    };
+  });
+  var finished = Boolean(data.certificate);
+  nodes.push({
+    id: "summit", type: "summit", state: finished ? "completed" : "locked",
+    label: "SUMMIT · Certificate", title: "The Summit",
+    desc: finished ? "You finished every step on the trail. Your certificate is ready." : "Finish every step on the trail to earn your certificate.",
+    cta: "View certificate", href: "lesson.html?certificate=1",
+    lockMsg: data.stepsTotal - data.stepsDone + " steps left, including the lessons and challenges between the stops.",
+    x: summitPlace[0], y: summitPlace[1]
+  });
 
   var TYPE   = { lesson: "LESSON", quiz: "QUIZ", challenge: "CHALLENGE", boss: "BOSS FIGHT", project: "PROJECT", summit: "SUMMIT" };
   var STATUS = { completed: "COMPLETED", current: "IN PROGRESS", available: "READY", locked: "LOCKED" };
@@ -123,9 +64,9 @@ window.ROADMAP = {
 
   /* ---------- Trail ---------- */
   // Points = start + every node. We draw a smooth curve through them.
-  var pts = [data.start].concat(nodes);
+  var pts = [START].concat(nodes);
   var cur = 0;
-  nodes.forEach(function (n, i) { if (n.state === "current") cur = i + 1; });
+  nodes.forEach(function (n, i) { if (n.state === "current" || n.state === "completed") cur = i + 1; });
 
   function segment(i) {
     var p0 = pts[Math.max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1];
@@ -224,7 +165,7 @@ window.ROADMAP = {
   });
 
   /* Start with the current stage in the popover and the first locked step in the tooltip */
-  var currentNode = nodes.filter(function (n) { return n.state === "current"; })[0] || nodes[0];
+  var currentNode = nodes.filter(function (n) { return n.state === "current"; })[0] || nodes[nodes.length - 1];
   var firstLocked = nodes.filter(function (n) { return n.state === "locked" && n.type !== "summit"; })[0];
   showPopover(currentNode);
   if (firstLocked) showTip(firstLocked); else tip.box.hidden = true;

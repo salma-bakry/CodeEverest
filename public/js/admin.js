@@ -1,228 +1,94 @@
-(function () {
+/* ==========================================================================
+   Code Everest admin area, shared by the eight admin pages.
+   Data comes from /api/admin and /api/content. The server checks every role and
+   permission again, so hiding a button here is only for a tidy page.
+
+   Sections:
+     1. Labels          2. Helpers          3. Who is logged in
+     4. Dashboard       5. Users            6. Permissions
+     7. Content list    8. Review queue     9. Content editor
+    10. Learning paths 11. Reports         12. Activity         13. Start
+   ========================================================================== */
+(() => {
   'use strict';
 
-  const STORE_KEY = 'codeEverest.adminDemo.v2';
-  const SIGNED_IN_ADMIN = 'Karim Fathy';
-  const SIGNED_IN_AUTHOR = 'Nour Khaled';
-
-  /* ---------- 1. DEMO DATA ---------- */
-
-  // Daily active learners for the dashboard chart
-  const WEEKLY_ACTIVE = [
-    { day: 'Mon', value: 312 }, { day: 'Tue', value: 348 }, { day: 'Wed', value: 296 },
-    { day: 'Thu', value: 371 }, { day: 'Fri', value: 254 }, { day: 'Sat', value: 188 },
-    { day: 'Sun', value: 205 }
-  ];
-
-  // Average completion per learning path (dashboard bars)
-  const LEARNING_PATHS = [
-    { name: 'Python Foundations', percent: 78 },
-    { name: 'Web Basics (HTML & CSS)', percent: 61 },
-    { name: 'JavaScript Essentials', percent: 44 },
-    { name: 'Data Structures', percent: 23 }
-  ];
-
-  // Roles: 'Student', 'Content Author', 'Administrator'
-  // Statuses: 'active', 'pending', 'suspended'
-  const USERS = [
-    { id: 1, name: 'Sara Hassan', email: 'sara.hassan@example.com', role: 'Student', status: 'active', joined: '2026-11-14' },
-    { id: 2, name: 'Omar Ali', email: 'omar.ali@example.com', role: 'Student', status: 'active', joined: '2026-11-13' },
-    { id: 3, name: 'Nour Khaled', email: 'nour.khaled@example.com', role: 'Content Author', status: 'active', joined: '2026-11-11' },
-    { id: 4, name: 'Youssef Adel', email: 'youssef.adel@example.com', role: 'Student', status: 'pending', joined: '2026-11-10' },
-    { id: 5, name: 'Mariam Samir', email: 'mariam.samir@example.com', role: 'Student', status: 'suspended', joined: '2026-11-07' },
-    { id: 6, name: 'Karim Fathy', email: 'karim.fathy@example.com', role: 'Administrator', status: 'active', joined: '2026-10-28' }
-  ];
-
-  // Dashboard: recent content activity
-  const FEED = [
-    { type: 'success', icon: 'publish', html: '<strong>Nour Khaled</strong> published the lesson “Python Loops”', time: '10 min ago' },
-    { type: 'info', icon: 'rate_review', html: '<strong>Nour Khaled</strong> submitted “Intro to Functions” for review', time: '1 hour ago' },
-    { type: 'warn', icon: 'edit_note', html: '<strong>Nour Khaled</strong> edited the quiz “Variables Check”', time: '3 hours ago' },
-    { type: 'danger', icon: 'block', html: 'Review of “Recursion Boss Fight” was <strong>rejected</strong>', time: 'Yesterday' },
-    { type: 'success', icon: 'add_circle', html: '<strong>Karim Fathy</strong> created the path “Data Structures”', time: 'Yesterday' }
-  ];
-
-  // Content. type: path | lesson | quiz | exercise | boss
-  // status: draft | review | approved | published | rejected
-  const CONTENT = [
-    { id: 1, type: 'path', title: 'Python Foundations', path: '—', status: 'published', updated: '2026-11-12', difficulty: 'Beginner', author: 'Karim Fathy', summary: 'Start programming with Python from zero.', body: '', code: '' },
-    { id: 2, type: 'lesson', title: 'Python Loops', path: 'Python Foundations', status: 'published', updated: '2026-11-18', difficulty: 'Beginner', author: 'Nour Khaled', summary: 'How for loops repeat code.', body: 'A loop repeats a block of code for each item.', code: 'for number in range(3):\n    print(number)  # prints 0, 1, 2' },
-    { id: 3, type: 'lesson', title: 'Intro to Functions', path: 'Python Foundations', status: 'review', updated: '2026-11-17', difficulty: 'Beginner', author: 'Nour Khaled', summary: 'Group code into reusable blocks.', body: '', code: 'def greet(name):\n    return "Hello " + name' },
-    { id: 4, type: 'quiz', title: 'Variables Check', path: 'Python Foundations', status: 'draft', updated: '2026-11-16', difficulty: 'Beginner', author: 'Nour Khaled', summary: 'Five questions on variables.', body: '', code: '' },
-    { id: 5, type: 'exercise', title: 'Print a Greeting', path: 'Python Foundations', status: 'approved', updated: '2026-11-15', difficulty: 'Beginner', author: 'Nour Khaled', summary: 'Print your name with print().', body: '', code: '' },
-    { id: 6, type: 'boss', title: 'Recursion Boss Fight', path: 'Data Structures', status: 'rejected', updated: '2026-11-14', difficulty: 'Advanced', author: 'Nour Khaled', summary: 'Solve a recursion challenge.', body: '', code: '' },
-    { id: 7, type: 'lesson', title: 'CSS Flexbox', path: 'Web Basics (HTML & CSS)', status: 'draft', updated: '2026-11-13', difficulty: 'Intermediate', author: 'Nour Khaled', summary: 'Align items in rows and columns.', body: '', code: '' },
-    { id: 8, type: 'quiz', title: 'JavaScript Functions Quiz', path: 'JavaScript Essentials', status: 'review', updated: '2026-11-12', difficulty: 'Intermediate', author: 'Nour Khaled', summary: 'Check your function knowledge.', body: '', code: '' },
-    { id: 9, type: 'path', title: 'Data Structures', path: '—', status: 'draft', updated: '2026-11-11', difficulty: 'Advanced', author: 'Karim Fathy', summary: 'Arrays, stacks and queues.', body: '', code: '' },
-    { id: 10, type: 'exercise', title: 'Reverse a List', path: 'Data Structures', status: 'published', updated: '2026-11-10', difficulty: 'Intermediate', author: 'Nour Khaled', summary: 'Reverse a list without a helper.', body: '', code: '' },
-    { id: 11, type: 'boss', title: 'Loop Dragon', path: 'Python Foundations', status: 'published', updated: '2026-11-09', difficulty: 'Beginner', author: 'Nour Khaled', summary: 'Defeat the dragon with loops.', body: '', code: '' },
-    { id: 12, type: 'path', title: 'Web Basics (HTML & CSS)', path: '—', status: 'published', updated: '2026-11-08', difficulty: 'Beginner', author: 'Karim Fathy', summary: 'HTML structure and CSS styling.', body: '', code: '' },
-    { id: 13, type: 'path', title: 'JavaScript Essentials', path: '—', status: 'draft', updated: '2026-11-07', difficulty: 'Intermediate', author: 'Karim Fathy', summary: 'Variables, functions and the DOM.', body: '', code: '' }
-  ];
-
-  // Ordered steps for each path. Key = path id, value = content ids in learner order.
-  const PATH_STEPS = { 1: [2, 3, 4, 5, 11], 9: [10, 6], 12: [7], 13: [8] };
-
-  // Access permissions. lockAdmin = administrators cannot remove it.
-  const PERMISSIONS = [
-    { key: 'view-stats', label: 'View dashboard statistics', admin: true, author: false },
-    { key: 'manage-users', label: 'Manage user accounts', admin: true, author: false },
-    { key: 'manage-roles', label: 'Assign roles and permissions', admin: true, author: false, lockAdmin: true },
-    { key: 'reports', label: 'Export reports', admin: true, author: false },
-    { key: 'activity', label: 'View platform activity log', admin: true, author: false },
-    { key: 'create', label: 'Create and edit content', admin: false, author: true },
-    { key: 'paths', label: 'Organize learning paths', admin: false, author: true },
-    { key: 'submit', label: 'Submit content for review', admin: false, author: true },
-    { key: 'approve', label: 'Approve or reject content', admin: true, author: false },
-    { key: 'publish', label: 'Publish approved content', admin: false, author: true }
-  ];
-
-  const DEFAULT_PERMS = Object.fromEntries(
-    PERMISSIONS.map((p) => [p.key, { admin: p.admin, author: p.author }])
-  );
-
-  // Reports
-  const REPORT_TYPES = [
-    { id: 'progress', name: 'Learner progress summary', desc: 'XP, streaks and completed lessons for each student.', formats: ['CSV', 'PDF'] },
-    { id: 'quiz', name: 'Quiz results', desc: 'Scores and pass rates for each quiz.', formats: ['CSV', 'PDF'] },
-    { id: 'content', name: 'Content approval status', desc: 'Drafts, reviews, approvals and published items.', formats: ['CSV'] },
-    { id: 'users', name: 'User accounts and roles', desc: 'Every account with its role and status.', formats: ['CSV'] },
-    { id: 'activity', name: 'Platform activity', desc: 'Account, content and access events.', formats: ['CSV'] }
-  ];
-  const REPORT_ICONS = { progress: 'insights', quiz: 'quiz', content: 'fact_check', users: 'group', activity: 'history' };
-  const RANGES = [
-    { value: '7', label: 'Last 7 days' },
-    { value: '30', label: 'Last 30 days' },
-    { value: '90', label: 'Last 90 days' },
-    { value: 'year', label: 'This year' }
-  ];
-
-  const EXPORTS = [
-    { id: 1, report: 'Learner progress summary', period: 'Last 30 days', format: 'CSV', by: 'Karim Fathy', created: '18 Nov, 14:30' },
-    { id: 2, report: 'Quiz results', period: 'Last 7 days', format: 'PDF', by: 'Karim Fathy', created: '17 Nov, 10:12' }
-  ];
-
-  // Audit log. category: Account | Content | Access | Security
-  const ACTIVITY = [
-    { time: 'Today, 09:14', user: 'Nour Khaled', action: 'Published lesson', target: 'Python Loops', category: 'Content' },
-    { time: 'Today, 08:52', user: 'Omar Ali', action: 'Logged in', target: 'omar.ali@example.com', category: 'Account' },
-    { time: 'Today, 08:40', user: 'Unknown user', action: 'Failed login (3 attempts)', target: 'mariam.samir@example.com', category: 'Security' },
-    { time: 'Today, 08:31', user: 'Nour Khaled', action: 'Submitted for review', target: 'Intro to Functions', category: 'Content' },
-    { time: 'Yesterday, 17:20', user: 'Karim Fathy', action: 'Changed role', target: 'Nour Khaled: Student → Content Author', category: 'Access' },
-    { time: 'Yesterday, 16:05', user: 'Karim Fathy', action: 'Suspended account', target: 'Mariam Samir', category: 'Access' },
-    { time: 'Yesterday, 11:48', user: 'Karim Fathy', action: 'Rejected content', target: 'Recursion Boss Fight', category: 'Content' },
-    { time: 'Yesterday, 10:02', user: 'Youssef Adel', action: 'Registered account', target: 'youssef.adel@example.com', category: 'Account' },
-    { time: '18 Nov, 14:30', user: 'Karim Fathy', action: 'Exported report', target: 'Learner progress summary (CSV)', category: 'Access' },
-    { time: '18 Nov, 09:15', user: 'Unknown user', action: 'Password reset requested', target: 'sara.hassan@example.com', category: 'Security' },
-    { time: '17 Nov, 19:44', user: 'Nour Khaled', action: 'Edited quiz', target: 'Variables Check', category: 'Content' },
-    { time: '17 Nov, 12:05', user: 'Karim Fathy', action: 'Created learning path', target: 'Data Structures', category: 'Content' }
-  ];
+  /* ---------- 1. LABELS ---------- */
 
   const STATUS_LABELS = {
-    active: 'Active', pending: 'Pending', suspended: 'Suspended',
-    draft: 'Draft', review: 'In review', approved: 'Approved', published: 'Published', rejected: 'Rejected'
+    active: 'Active', suspended: 'Inactive',
+    draft: 'Draft', review: 'In review', published: 'Published', rejected: 'Sent back'
   };
-  const TYPE_LABELS = { path: 'Learning path', lesson: 'Lesson', quiz: 'Quiz', exercise: 'Exercise', boss: 'Boss Fight' };
-  const TYPE_ICONS = { path: 'route', lesson: 'menu_book', quiz: 'quiz', exercise: 'code', boss: 'bolt' };
-  const TYPE_TONES = { path: '', lesson: 'info', quiz: 'warn', exercise: 'success', boss: 'danger' };
-  const ROLE_NAMES = { admin: 'Administrator', author: 'Content Author' };
-  const ROLE_OPTIONS = ['Student', 'Content Author', 'Administrator'];
+  const TYPE_LABELS = { path: 'Learning path', lesson: 'Lesson', quiz: 'Quiz', challenge: 'Challenge', boss_fight: 'Boss Fight' };
+  const TYPE_ICONS = { path: 'route', lesson: 'menu_book', quiz: 'quiz', challenge: 'code', boss_fight: 'bolt' };
+  const TYPE_TONES = { path: '', lesson: 'info', quiz: 'warn', challenge: 'success', boss_fight: 'danger' };
+  const ROLE_LABELS = { student: 'Student', content_author: 'Content Author', administrator: 'Administrator' };
+  const MAX_MILESTONES = 11;
 
   const WORKFLOW_HINTS = {
     draft: 'Complete the details, then submit the content for review.',
-    review: 'Waiting for an Administrator to approve or reject this content.',
-    approved: 'Approved. You can publish it now.',
-    published: 'Live for learners. Saving changes starts a new draft.',
-    rejected: 'Rejected. Make the changes and submit again.'
+    review: 'Waiting for an Administrator to publish it or send it back.',
+    published: 'Live for learners.',
+    rejected: 'Sent back. Make the changes and submit again.'
   };
-  const ACTION_MESSAGES = {
-    draft: 'Draft saved. Saved in this browser only.',
-    review: 'Submitted for review.',
-    approved: 'Approved. The author can now publish.',
-    rejected: 'Rejected. The author can edit and submit again.',
-    published: 'Published. Learners can now see this content.'
-  };
-  const ACTIVITY_LABELS = {
-    draft: 'Saved draft', review: 'Submitted for review', approved: 'Approved content',
-    rejected: 'Rejected content', published: 'Published content'
-  };
+
+  const REPORT_TYPES = [
+    { id: 'progress', name: 'Learner progress summary', desc: 'XP, streaks and completed lessons for each student.', icon: 'insights' },
+    { id: 'quiz', name: 'Quiz results', desc: 'Scores and pass rates for each quiz.', icon: 'quiz' },
+    { id: 'content', name: 'Content approval status', desc: 'Content changed in the period, with its status.', icon: 'fact_check' },
+    { id: 'users', name: 'User accounts and roles', desc: 'Accounts created in the period, with role and status.', icon: 'group' },
+    { id: 'activity', name: 'Platform activity', desc: 'Account, content and access events.', icon: 'history' }
+  ];
+  const PERIODS = { 7: 'Last 7 days', 30: 'Last 30 days', 90: 'Last 90 days', year: 'This year' };
 
   // Sample AI suggestions (demo only)
   const AI_SAMPLE = [
     'Summary: keep it under 25 words so it fits the lesson card.',
     'Code: add a comment that explains what the example prints.',
-    'Clarity: define the term "recursion" before you use it in the body.',
+    'Clarity: explain a new word before you use it in the text.',
     'Accessibility: describe the code example in text for screen reader users.'
   ];
 
-  /* ---------- 2. STATE ---------- */
-
-  let savedPerms = clone(DEFAULT_PERMS);
-  let draftPerms = clone(DEFAULT_PERMS);
-  let selectedPathId = null;
-  let activeType = 'all';
-  let editingUserId = null;
-  let lastFocused = null;
-
-  /* ---------- 3. HELPERS ---------- */
+  /* ---------- 2. HELPERS ---------- */
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const { escapeHtml } = api;
+  const icon = (name) => `<span class="material-symbols-outlined" aria-hidden="true">${name}</span>`;
+  const plural = (count, word) => `${count.toLocaleString('en-US')} ${word}${count === 1 ? '' : 's'}`;
 
-  function clone(value) {
-    return JSON.parse(JSON.stringify(value));
-  }
-
-  // Escape text before putting it into HTML
-  function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, (ch) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[ch]));
-  }
-
-  function initials(name) {
-    return name.split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase();
-  }
-
-  function formatDate(isoDate) {
-    return new Date(isoDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  }
-
-  function todayIso() {
-    return new Date().toISOString().slice(0, 10);
-  }
-
-  function nowLabel() {
-    return new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  }
+  let permissions = [];
+  const can = (key) => permissions.includes(key);
 
   function setText(id, text) {
     const el = document.getElementById(id);
     if (el) el.textContent = text;
   }
 
-  function setDisabled(id, disabled) {
-    const el = document.getElementById(id);
-    if (el) el.disabled = disabled;
+  function formatDate(value) {
+    return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
-  // Shows or hides a validation message on a .field wrapper
-  function setFieldError(fieldId, message) {
-    const field = document.getElementById(fieldId);
-    if (!field) return;
-    field.classList.toggle('invalid', Boolean(message));
-    const errorEl = field.querySelector('.field-error');
-    if (errorEl) errorEl.textContent = message;
+  // "Today, 09:14", "Yesterday, 17:20" or "18 Nov, 14:30"
+  function formatTime(value) {
+    const date = new Date(value);
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const day = date.toDateString() === new Date().toDateString() ? 'Today'
+      : date.toDateString() === yesterday.toDateString() ? 'Yesterday'
+        : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    return `${day}, ${date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
   }
 
-  // Search text from the top bar, lowercased
-  function searchQuery() {
-    return ($('#globalSearch')?.value || '').trim().toLowerCase();
-  }
+  const initials = (name) => name.split(/\s+/).filter(Boolean).map((part) => part[0]).slice(0, 2).join('').toUpperCase();
+  const statusTag = (status) => `<span class="status ${status}">${STATUS_LABELS[status]}</span>`;
 
-  // Name of whoever is "signed in" (follows the demo role switch)
-  function currentName() {
-    return document.body.dataset.role === 'author' ? SIGNED_IN_AUTHOR : SIGNED_IN_ADMIN;
+  // The status shown on screen. "Sent back" is a draft that an administrator returned.
+  const statusOf = (item) => (item.sentBack ? 'rejected' : item.status === 'in_review' ? 'review' : item.status);
+  const editorLink = (item) => `content-editor.html?type=${item.type}&id=${item.id}`;
+
+  function tableMessage(body, text) {
+    const columns = body.closest('table').querySelectorAll('thead th').length;
+    body.innerHTML = `<tr><td colspan="${columns}" class="empty-cell">${escapeHtml(text)}</td></tr>`;
   }
 
   let toastTimer = null;
@@ -235,1008 +101,148 @@
     toastTimer = setTimeout(() => toast.classList.remove('show'), 3400);
   }
 
-  // Adds a row to the audit log (kept at the top, newest first)
-  function logActivity(action, target, category) {
-    ACTIVITY.unshift({ time: 'Just now', user: currentName(), action, target, category });
-    if (ACTIVITY.length > 200) ACTIVITY.length = 200;
+  // Runs an action once: the button is off until the server answers. Problems become a message.
+  async function busy(button, action) {
+    if (button.disabled) return;
+    button.disabled = true;
+    try { await action(); }
+    catch (err) { showToast(err.message); }
+    finally { button.disabled = false; }
   }
 
-  function getContent(id) {
-    return CONTENT.find((c) => c.id === id);
+  // Waits until typing stops
+  function debounce(action, ms = 300) {
+    let timer = null;
+    return () => { clearTimeout(timer); timer = setTimeout(action, ms); };
   }
 
-  function pathsList() {
-    return CONTENT.filter((c) => c.type === 'path');
+  // Asks for a second click before something that cannot be undone
+  function confirmClick(button, question) {
+    if (button.dataset.sure) return true;
+    const before = button.innerHTML;
+    button.dataset.sure = '1';
+    button.textContent = question;
+    setTimeout(() => { delete button.dataset.sure; button.innerHTML = before; }, 3500);
+    return false;
   }
 
-  function matchesContent(item, query) {
-    return !query ||
-      item.title.toLowerCase().includes(query) ||
-      item.path.toLowerCase().includes(query) ||
-      (item.author || '').toLowerCase().includes(query);
+  // Shows problems next to the fields. Returns the ones that have no field on this page.
+  function showFieldErrors(form, errors) {
+    const other = { ...errors };
+    $$('[data-field]', form).forEach((field) => {
+      const message = errors[field.dataset.field] || '';
+      delete other[field.dataset.field];
+      field.classList.toggle('invalid', Boolean(message));
+      const line = $('.field-error', field);
+      if (line) line.textContent = message;
+    });
+    $('.field.invalid input, .field.invalid textarea, .field.invalid select', form)?.focus();
+    return Object.values(other);
   }
 
-  // Replaces the contents of an array in place (keeps the same reference)
-  function replaceContents(target, source) {
-    target.splice(0, target.length, ...source);
+  // "Page 1 of 3" with two buttons. Hidden when there is only one page.
+  function drawPager(id, pagination, open) {
+    const pager = document.getElementById(id);
+    if (!pager) return;
+    const { page, totalPages } = pagination;
+    pager.hidden = totalPages <= 1;
+    pager.innerHTML = `
+      <p class="panel-sub">Page ${page} of ${totalPages}</p>
+      <div class="action-row">
+        <button class="btn btn-secondary btn-sm" type="button" ${page <= 1 ? 'disabled' : ''}>Previous</button>
+        <button class="btn btn-secondary btn-sm" type="button" ${page >= totalPages ? 'disabled' : ''}>Next</button>
+      </div>`;
+    const [previous, next] = $$('button', pager);
+    previous.onclick = () => open(page - 1);
+    next.onclick = () => open(page + 1);
   }
 
-  // Demo persistence: save and load this browser's changes
-  function loadDemo() {
-    try {
-      const raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return;
-      const data = JSON.parse(raw);
-      if (Array.isArray(data.USERS)) replaceContents(USERS, data.USERS);
-      if (Array.isArray(data.CONTENT)) replaceContents(CONTENT, data.CONTENT);
-      if (Array.isArray(data.EXPORTS)) replaceContents(EXPORTS, data.EXPORTS);
-      if (Array.isArray(data.ACTIVITY)) replaceContents(ACTIVITY, data.ACTIVITY);
-      if (data.PATH_STEPS && typeof data.PATH_STEPS === 'object') {
-        Object.keys(PATH_STEPS).forEach((k) => delete PATH_STEPS[k]);
-        Object.assign(PATH_STEPS, data.PATH_STEPS);
-      }
-      if (data.PERMS && typeof data.PERMS === 'object') {
-        savedPerms = Object.assign(clone(DEFAULT_PERMS), data.PERMS);
-      }
-    } catch (err) {
-      // Storage is blocked or the saved data is damaged: keep the built-in demo data
-    }
-    draftPerms = clone(savedPerms);
-  }
-
-  function saveDemo() {
-    try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({
-        USERS, CONTENT, EXPORTS, ACTIVITY, PATH_STEPS, PERMS: savedPerms
-      }));
-    } catch (err) {
-      // Storage is blocked: changes last until the page is refreshed
-    }
+  // A dialog that asks what the author should change. Gives the text, or null when it is closed.
+  function askComment(title) {
+    return new Promise((resolve) => {
+      const before = document.activeElement;
+      const dialog = document.createElement('div');
+      dialog.className = 'modal-backdrop';
+      dialog.innerHTML = `
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="backTitle">
+          <div class="modal-head">
+            <h2 class="card-title" id="backTitle">Send back “${escapeHtml(title)}”</h2>
+            <button class="ic" type="button" data-close aria-label="Close">${icon('close')}</button>
+          </div>
+          <form class="form-grid" novalidate>
+            <div class="field" data-field="comment">
+              <label for="backComment">What should the author change?</label>
+              <textarea class="textarea" id="backComment" rows="4" maxlength="1000"></textarea>
+              <span class="field-error"></span>
+            </div>
+            <div class="modal-foot">
+              <button class="btn btn-secondary btn-sm" type="button" data-close>Cancel</button>
+              <button class="btn btn-primary btn-sm" type="submit">Send back</button>
+            </div>
+          </form>
+        </div>`;
+      const close = (value) => {
+        document.removeEventListener('keydown', onKey);
+        dialog.remove();
+        before?.focus();
+        resolve(value);
+      };
+      const onKey = (e) => { if (e.key === 'Escape') close(null); };
+      document.addEventListener('keydown', onKey);
+      dialog.addEventListener('click', (e) => { if (e.target === dialog || e.target.closest('[data-close]')) close(null); });
+      $('form', dialog).addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = $('#backComment', dialog).value.trim();
+        if (text) close(text);
+        else showFieldErrors(dialog, { comment: 'Tell the author what to change.' });
+      });
+      document.body.append(dialog);
+      $('#backComment', dialog).focus();
+    });
   }
 
   // Colors Python-like code. Escapes everything, so the output is safe HTML.
   function highlightCode(code) {
-    const pattern = /(#.*)|("[^"\n]*"|'[^'\n]*')|\b(def|for|while|if|elif|else|return|print|in|import|range)\b|\b(\d+)\b/g;
+    const pattern = /(#.*|\/\/.*)|("[^"\n]*"|'[^'\n]*')|\b(def|for|while|if|elif|else|return|print|in|import|range|function|const|let|var|class)\b|\b(\d+)\b/g;
     let out = '';
     let last = 0;
-    let match;
-    while ((match = pattern.exec(code)) !== null) {
+    for (const match of code.matchAll(pattern)) {
       out += escapeHtml(code.slice(last, match.index));
       const cls = match[1] ? 'tok-c' : match[2] ? 'tok-s' : match[3] ? 'tok-k' : 'tok-n';
       out += `<span class="${cls}">${escapeHtml(match[0])}</span>`;
-      last = pattern.lastIndex;
+      last = match.index + match[0].length;
     }
     return out + escapeHtml(code.slice(last));
   }
 
-  /* ---------- 4. DASHBOARD ---------- */
+  /* ---------- 3. WHO IS LOGGED IN ---------- */
 
-  function renderChart() {
-    const chart = $('#activityChart');
-    const labels = $('#activityLabels');
-    if (!chart || !labels) return;
-
-    const max = Math.max(...WEEKLY_ACTIVE.map((d) => d.value));
-    chart.innerHTML = WEEKLY_ACTIVE.map((d) => {
-      const percent = Math.round((d.value / max) * 100);
-      return `<div class="bar-col">
-                <div class="bar" style="--h:${percent}%" title="${d.day}: ${d.value} learners"></div>
-              </div>`;
-    }).join('');
-    labels.innerHTML = WEEKLY_ACTIVE.map((d) => `<span>${d.day}</span>`).join('');
+  // body[data-role] shows or hides .admin-only. [data-need="create"] is shown with that permission.
+  function applyRole(role) {
+    document.body.dataset.role = role === 'content_author' ? 'author' : 'admin';
   }
 
-  // Only the dashboard has #pathList (the Learning paths page uses #pathOptions)
-  function renderPaths() {
-    const list = $('#pathList');
-    if (!list) return;
-
-    list.innerHTML = LEARNING_PATHS.map((p) => `
-      <div class="path-row">
-        <div class="path-meta">
-          <span>${escapeHtml(p.name)}</span>
-          <span class="fc">${p.percent}%</span>
-        </div>
-        <div class="progress-track" role="progressbar"
-             aria-label="${escapeHtml(p.name)} completion"
-             aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.percent}">
-          <div class="progress-fill" style="--w:${p.percent}%"></div>
-        </div>
-      </div>`).join('');
+  async function loadMe() {
+    const { user, permissions: keys } = await api.get('/auth/me');
+    permissions = keys;
+    applyRole(user.role);
+    try { localStorage.setItem('ce-role', user.role); } catch (err) { /* only used to avoid a flash */ }
+    setText('roleName', ROLE_LABELS[user.role]);
+    const avatar = $('#adminAvatar');
+    avatar.textContent = initials(user.fullName);
+    avatar.title = user.fullName;
+    $$('[data-need]').forEach((el) => { el.hidden = !can(el.dataset.need); });
+    return user;
   }
 
-  function renderFeed() {
-    const feed = $('#feedList');
-    if (!feed) return;
-
-    feed.innerHTML = FEED.map((item) => `
-      <li class="feed-item">
-        <span class="icon-tile ${item.type}">
-          <span class="material-symbols-outlined" aria-hidden="true">${item.icon}</span>
-        </span>
-        <div class="feed-body">
-          <p class="feed-text">${item.html}</p>
-          <span class="feed-time">${escapeHtml(item.time)}</span>
-        </div>
-      </li>`).join('');
+  // The dot on the bell: something waits for review
+  async function showWaiting() {
+    const dot = $('#waitingDot');
+    if (!dot || document.body.dataset.role === 'author') return;
+    const { types } = await api.get('/content/overview');
+    dot.hidden = !types.some((type) => type.counts.in_review);
   }
 
-  /* ---------- 5. USERS (dashboard and user management) ---------- */
-
-  function renderUsers() {
-    const body = $('#usersBody') || $('#userRows');
-    if (!body) return;
-    const isUsersPage = body.id === 'usersBody';
-
-    const query = searchQuery();
-    const status = $('#statusFilter')?.value || 'all';
-    const role = $('#roleFilter')?.value || 'all';
-
-    const rows = USERS.filter((u) =>
-      (!query || u.name.toLowerCase().includes(query) || u.email.toLowerCase().includes(query)) &&
-      (status === 'all' || u.status === status) &&
-      (role === 'all' || u.role === role)
-    );
-
-    setText('userCount', `${rows.length} of ${USERS.length} users`);
-
-    if (rows.length === 0) {
-      body.innerHTML = '<tr><td colspan="5" class="empty-cell">No users match your filters.</td></tr>';
-      return;
-    }
-    body.innerHTML = rows.map((u) => userRowHtml(u, isUsersPage)).join('');
-  }
-
-  function userRowHtml(u, isUsersPage) {
-    const editBtn = isUsersPage
-      ? `<button class="btn btn-secondary btn-sm" type="button" data-user-edit="${u.id}">Edit</button>`
-      : `<a class="btn btn-secondary btn-sm" href="users-management.html?edit=${u.id}">Edit</a>`;
-    const toggleBtn = isUsersPage
-      ? `<button class="btn btn-secondary btn-sm" type="button" data-user-toggle="${u.id}">${u.status === 'suspended' ? 'Activate' : 'Suspend'}</button>`
-      : '';
-
-    return `
-      <tr>
-        <td>
-          <div class="user-cell">
-            <span class="avatar" aria-hidden="true">${initials(u.name)}</span>
-            <div>
-              <div class="cell-title">${escapeHtml(u.name)}</div>
-              <div class="cell-sub">${escapeHtml(u.email)}</div>
-            </div>
-          </div>
-        </td>
-        <td><span class="role-tag">${escapeHtml(u.role)}</span></td>
-        <td><span class="status ${u.status}">${STATUS_LABELS[u.status]}</span></td>
-        <td class="cell-sub">${formatDate(u.joined)}</td>
-        <td class="cell-actions"><div class="row-actions">${editBtn}${toggleBtn}</div></td>
-      </tr>`;
-  }
-
-  /* ---------- 6. CONTENT MANAGEMENT ---------- */
-
-  function renderContentStats() {
-    const count = (status) => CONTENT.filter((c) => c.status === status).length;
-    setText('cntPublished', count('published'));
-    setText('cntReview', count('review'));
-    setText('cntDraft', count('draft'));
-    setText('cntRejected', count('rejected'));
-  }
-
-  // Any element with data-count="status" shows how many items have that status
-  function renderCounts() {
-    $$('[data-count]').forEach((el) => {
-      el.textContent = CONTENT.filter((c) => c.status === el.dataset.count).length;
-    });
-  }
-
-  function renderContent() {
-    const body = $('#contentBody');
-    if (!body) return;
-
-    const status = $('#contentStatus')?.value || 'all';
-    const query = searchQuery();
-
-    const rows = CONTENT.filter((c) =>
-      (activeType === 'all' || c.type === activeType) &&
-      (status === 'all' || c.status === status) &&
-      matchesContent(c, query)
-    );
-
-    setText('contentCount', `${rows.length} item${rows.length === 1 ? '' : 's'}`);
-
-    if (rows.length === 0) {
-      body.innerHTML = '<tr><td colspan="5" class="empty-cell">No content matches these filters.</td></tr>';
-      return;
-    }
-
-    body.innerHTML = rows.map((c) => `
-      <tr>
-        <td>
-          <div class="cell-title">${escapeHtml(c.title)}</div>
-          <div class="cell-sub">${TYPE_LABELS[c.type]}</div>
-        </td>
-        <td class="cell-sub">${escapeHtml(c.path)}</td>
-        <td><span class="status ${c.status}">${STATUS_LABELS[c.status]}</span></td>
-        <td class="cell-sub">${formatDate(c.updated)}</td>
-        <td class="cell-actions">
-          <div class="row-actions">
-            <a class="btn btn-secondary btn-sm" href="content-editor.html?id=${c.id}">Edit</a>
-            <button class="btn btn-secondary btn-sm author-only" type="button" data-content-archive="${c.id}">Archive</button>
-          </div>
-        </td>
-      </tr>`).join('');
-  }
-
-  function initContentTabs() {
-    const tabs = $$('[data-type-tab]');
-    if (!tabs.length) return;
-
-    tabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        activeType = tab.dataset.typeTab;
-        tabs.forEach((t) => {
-          const selected = t === tab;
-          t.classList.toggle('active', selected);
-          t.setAttribute('aria-pressed', String(selected));
-        });
-        renderContent();
-      });
-    });
-  }
-
-  /* ---------- 7. USER MODAL (user management page) ---------- */
-
-  function openUserModal(id) {
-    const modal = $('#userModal');
-    if (!modal) return;
-
-    const user = id ? USERS.find((u) => u.id === id) : null;
-    editingUserId = user ? user.id : null;
-
-    setText('userModalTitle', user ? 'Edit user' : 'New user');
-    $('#fName').value = user ? user.name : '';
-    $('#fEmail').value = user ? user.email : '';
-    $('#fRole').value = user ? user.role : 'Student';
-    $('#fStatus').value = user ? user.status : 'pending';
-    setFieldError('fNameField', '');
-    setFieldError('fEmailField', '');
-    setFieldError('fRoleField', '');
-
-    lastFocused = document.activeElement;
-    modal.hidden = false;
-    $('#fName').focus();
-  }
-
-  function closeUserModal() {
-    const modal = $('#userModal');
-    if (!modal || modal.hidden) return;
-    modal.hidden = true;
-    if (lastFocused) lastFocused.focus();
-  }
-
-  function saveUser(e) {
-    e.preventDefault();
-
-    const name = $('#fName').value.trim();
-    const email = $('#fEmail').value.trim();
-    const role = $('#fRole').value;
-    const status = $('#fStatus').value;
-
-    const nameError = name.length < 2 ? 'Enter at least 2 characters.' : '';
-    const emailError = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : 'Enter a valid email address.';
-    setFieldError('fNameField', nameError);
-    setFieldError('fEmailField', emailError);
-
-    if (nameError || emailError) {
-      $('.field.invalid input').focus();
-      return;
-    }
-
-    if (editingUserId) {
-      const user = USERS.find((u) => u.id === editingUserId);
-      if (user.name === SIGNED_IN_ADMIN && role !== user.role) {
-        setFieldError('fRoleField', 'You cannot change your own role.');
-        return;
-      }
-      Object.assign(user, { name, email, role, status });
-      logActivity('Updated account', name, 'Access');
-      showToast(`Demo: ${name} was updated and saved in this browser.`);
-    } else {
-      const id = USERS.reduce((max, u) => Math.max(max, u.id), 0) + 1;
-      USERS.push({ id, name, email, role, status, joined: todayIso() });
-      logActivity('Created account', name, 'Access');
-      showToast(`Demo: ${name} was added to the table.`);
-    }
-
-    saveDemo();
-    closeUserModal();
-    refreshAll();
-  }
-
-  function toggleUser(id) {
-    const user = USERS.find((u) => u.id === id);
-    if (!user) return;
-    const suspending = user.status !== 'suspended';
-    user.status = suspending ? 'suspended' : 'active';
-    logActivity(suspending ? 'Suspended account' : 'Reactivated account', user.name, 'Access');
-    saveDemo();
-    refreshAll();
-    showToast(`Demo: ${user.name} is now ${STATUS_LABELS[user.status].toLowerCase()}.`);
-  }
-
-  function initUserModal() {
-    const modal = $('#userModal');
-    const form = $('#userForm');
-    if (!modal || !form) return;
-
-    $('#newUserBtn')?.addEventListener('click', () => openUserModal(null));
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal || e.target.closest('[data-close-modal]')) closeUserModal();
-    });
-    form.addEventListener('submit', saveUser);
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeUserModal();
-    });
-  }
-
-  /* ---------- 8. CONTENT EDITOR ---------- */
-
-  function initEditor() {
-    const form = $('#contentForm');
-    if (!form) return;
-
-    const params = new URLSearchParams(window.location.search);
-    const existing = getContent(Number(params.get('id')));
-
-    let contentId = existing ? existing.id : null;
-    let status = existing ? existing.status : 'draft';
-
-    // Learning path names come from the saved paths
-    $('#cPath').insertAdjacentHTML('beforeend',
-      pathsList().map((p) => `<option value="${escapeHtml(p.title)}">${escapeHtml(p.title)}</option>`).join(''));
-
-    function readForm() {
-      return {
-        type: $('#cType').value,
-        title: $('#cTitle').value.trim(),
-        path: $('#cPath').value,
-        difficulty: $('#cDifficulty').value,
-        summary: $('#cSummary').value.trim(),
-        body: $('#cBody').value.trim(),
-        code: $('#cCode').value
-      };
-    }
-
-    function fillForm(item) {
-      $('#cType').value = item.type;
-      $('#cTitle').value = item.title;
-      $('#cPath').value = item.path;
-      $('#cDifficulty').value = item.difficulty;
-      $('#cSummary').value = item.summary || '';
-      $('#cBody').value = item.body || '';
-      $('#cCode').value = item.code || '';
-    }
-
-    function updatePreview() {
-      const code = $('#cCode').value;
-      $('#codePreview').innerHTML = code.trim()
-        ? highlightCode(code)
-        : '<span class="tok-c"># Your code example will appear here</span>';
-    }
-
-    // Updates the status tag, stepper, hint and which buttons are enabled
-    function render() {
-      const tag = $('#statusTag');
-      tag.className = `status ${status}`;
-      tag.textContent = STATUS_LABELS[status];
-      setText('workflowHint', WORKFLOW_HINTS[status]);
-
-      const order = ['draft', 'review', 'approved', 'published'];
-      const stage = status === 'rejected' ? 1 : order.indexOf(status);
-      $$('#stepper .step').forEach((step, i) => {
-        step.classList.toggle('done', i < stage);
-        step.classList.toggle('current', i === stage);
-      });
-
-      setDisabled('saveBtn', status === 'review');
-      setDisabled('submitBtn', !(status === 'draft' || status === 'rejected'));
-      setDisabled('approveBtn', status !== 'review');
-      setDisabled('rejectBtn', status !== 'review');
-      setDisabled('publishBtn', status !== 'approved');
-    }
-
-    // Saves changes and moves the item to newStatus.
-    // withForm = true when the author edits the form; false for admin actions.
-    function persist(newStatus, withForm) {
-      if (!withForm && !contentId) return;
-
-      let fields = {};
-      if (withForm) {
-        fields = readForm();
-        const titleError = fields.title.length < 3 ? 'Enter a title with at least 3 characters.' : '';
-        const summaryError = newStatus === 'review' && !fields.summary ? 'Add a short summary before submitting.' : '';
-        setFieldError('titleField', titleError);
-        setFieldError('summaryField', summaryError);
-
-        if (titleError || summaryError) {
-          $('.field.invalid input, .field.invalid textarea').focus();
-          showToast('Fix the highlighted fields first.');
-          return;
-        }
-      }
-
-      const today = todayIso();
-      let record;
-      if (contentId) {
-        record = getContent(contentId);
-        Object.assign(record, fields, { status: newStatus, updated: today });
-      } else {
-        contentId = CONTENT.reduce((max, c) => Math.max(max, c.id), 0) + 1;
-        record = { id: contentId, ...fields, author: currentName(), status: newStatus, updated: today };
-        CONTENT.push(record);
-        try { history.replaceState(null, '', `?id=${contentId}`); } catch (err) { /* file:// may block this; safe to ignore */ }
-      }
-
-      status = newStatus;
-      logActivity(ACTIVITY_LABELS[newStatus], record.title, 'Content');
-      saveDemo();
-      render();
-      showToast(ACTION_MESSAGES[newStatus]);
-    }
-
-    function runAiReview() {
-      const btn = $('#aiBtn');
-      const list = $('#aiList');
-      const line = $('#aiStatus');
-
-      btn.disabled = true;
-      list.innerHTML = '';
-      line.innerHTML = '<span class="material-symbols-outlined spin" aria-hidden="true">progress_activity</span> Reviewing (demo)…';
-
-      setTimeout(() => {
-        list.innerHTML = AI_SAMPLE.map((tip) => `
-          <li class="ai-item">
-            <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
-            <span>${escapeHtml(tip)}</span>
-          </li>`).join('');
-        line.textContent = 'Done. These are sample suggestions only.';
-        btn.disabled = false;
-      }, 900);
-    }
-
-    // Start
-    if (existing) fillForm(existing);
-    updatePreview();
-    render();
-    setText('editorTitle', existing ? existing.title : 'New content');
-
-    $('#cTitle').addEventListener('input', () => {
-      setText('editorTitle', $('#cTitle').value.trim() || 'New content');
-    });
-    $('#cCode').addEventListener('input', updatePreview);
-    $('#saveBtn').addEventListener('click', () => persist('draft', true));
-    $('#submitBtn').addEventListener('click', () => persist('review', true));
-    $('#approveBtn').addEventListener('click', () => persist('approved', false));
-    $('#rejectBtn').addEventListener('click', () => persist('rejected', false));
-    $('#publishBtn').addEventListener('click', () => persist('published', false));
-    $('#aiBtn').addEventListener('click', runAiReview);
-    form.addEventListener('submit', (e) => e.preventDefault());
-  }
-
-  /* ---------- 9. REVIEW QUEUE (approvals) ---------- */
-
-  function renderQueue() {
-    const body = $('#queueBody');
-    if (!body) return;
-
-    const query = searchQuery();
-    const rows = CONTENT.filter((c) => c.status === 'review' && matchesContent(c, query));
-    setText('queueCount', `${rows.length} waiting`);
-
-    if (rows.length === 0) {
-      body.innerHTML = '<tr><td colspan="5" class="empty-cell">Nothing is waiting for review.</td></tr>';
-      return;
-    }
-
-    body.innerHTML = rows.map((c) => `
-      <tr>
-        <td>
-          <div class="cell-title">${escapeHtml(c.title)}</div>
-          <div class="cell-sub">${TYPE_LABELS[c.type]}</div>
-        </td>
-        <td class="cell-sub">${escapeHtml(c.author || '—')}</td>
-        <td class="cell-sub">${escapeHtml(c.path)}</td>
-        <td class="cell-sub">${formatDate(c.updated)}</td>
-        <td class="cell-actions">
-          <div class="row-actions">
-            <a class="btn btn-secondary btn-sm" href="content-editor.html?id=${c.id}">Open</a>
-            <button class="btn btn-primary btn-sm admin-only" type="button" data-q-approve="${c.id}">Approve</button>
-            <button class="btn btn-secondary btn-sm admin-only" type="button" data-q-reject="${c.id}">Reject</button>
-          </div>
-        </td>
-      </tr>`).join('');
-  }
-
-  function renderDecided() {
-    const body = $('#decidedBody');
-    if (!body) return;
-
-    const rows = CONTENT
-      .filter((c) => ['approved', 'rejected', 'published'].includes(c.status))
-      .sort((a, b) => b.updated.localeCompare(a.updated));
-
-    body.innerHTML = rows.length
-      ? rows.map((c) => `
-        <tr>
-          <td><div class="cell-title">${escapeHtml(c.title)}</div><div class="cell-sub">${TYPE_LABELS[c.type]}</div></td>
-          <td><span class="status ${c.status}">${STATUS_LABELS[c.status]}</span></td>
-          <td class="cell-sub">${formatDate(c.updated)}</td>
-        </tr>`).join('')
-      : '<tr><td colspan="3" class="empty-cell">No decisions yet.</td></tr>';
-  }
-
-  function decideContent(id, status) {
-    const item = getContent(id);
-    if (!item) return;
-    item.status = status;
-    item.updated = todayIso();
-    logActivity(ACTIVITY_LABELS[status], item.title, 'Content');
-    saveDemo();
-    refreshAll();
-    showToast(status === 'approved'
-      ? `Demo: "${item.title}" approved. The author can now publish it.`
-      : `Demo: "${item.title}" rejected. The author can edit and resubmit.`);
-  }
-
-  /* ---------- 10. LEARNING PATHS ---------- */
-
-  // Content items in a path, in order
-  function stepsOf(pathId) {
-    return (PATH_STEPS[pathId] || []).map((id) => getContent(id)).filter(Boolean);
-  }
-
-  // Which path currently holds this content item (undefined if none)
-  function pathOfStep(contentId) {
-    return Object.keys(PATH_STEPS).find((pid) => PATH_STEPS[pid].includes(contentId));
-  }
-
-  function renderPathList() {
-    const list = $('#pathOptions');
-    if (!list) return;
-
-    const paths = pathsList();
-    list.innerHTML = paths.length
-      ? paths.map((p) => `
-        <button class="path-option" type="button" data-path-id="${p.id}"
-                aria-pressed="${p.id === selectedPathId}">
-          <span class="path-option-main">
-            <span class="cell-title">${escapeHtml(p.title)}</span>
-            <span class="cell-sub">${stepsOf(p.id).length} steps</span>
-          </span>
-          <span class="status ${p.status}">${STATUS_LABELS[p.status]}</span>
-        </button>`).join('')
-      : '<p class="panel-sub">No paths yet. Create one with “New path”.</p>';
-  }
-
-  function renderSteps() {
-    const list = $('#stepList');
-    if (!list || !selectedPathId) return;
-
-    const steps = stepsOf(selectedPathId);
-    setText('stepCount', `${steps.length} step${steps.length === 1 ? '' : 's'}`);
-
-    if (steps.length === 0) {
-      list.innerHTML = '<li class="step-empty panel-sub">No steps yet. Add a lesson, quiz, exercise or Boss Fight below.</li>';
-      return;
-    }
-
-    list.innerHTML = steps.map((s, i) => `
-      <li class="step-item">
-        <span class="step-index">${i + 1}</span>
-        <span class="icon-tile ${TYPE_TONES[s.type]}">
-          <span class="material-symbols-outlined" aria-hidden="true">${TYPE_ICONS[s.type]}</span>
-        </span>
-        <div class="step-main">
-          <div class="cell-title">${escapeHtml(s.title)}</div>
-          <div class="cell-sub">${TYPE_LABELS[s.type]} · ${escapeHtml(s.difficulty)}</div>
-        </div>
-        <span class="status ${s.status}">${STATUS_LABELS[s.status]}</span>
-        <div class="row-actions author-only">
-          <button class="btn btn-secondary btn-sm btn-icon" type="button" data-step-up="${s.id}"
-                  aria-label="Move ${escapeHtml(s.title)} up" ${i === 0 ? 'disabled' : ''}>
-            <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
-          </button>
-          <button class="btn btn-secondary btn-sm btn-icon" type="button" data-step-down="${s.id}"
-                  aria-label="Move ${escapeHtml(s.title)} down" ${i === steps.length - 1 ? 'disabled' : ''}>
-            <span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span>
-          </button>
-          <button class="btn btn-secondary btn-sm btn-icon" type="button" data-step-remove="${s.id}"
-                  aria-label="Remove ${escapeHtml(s.title)} from this path">
-            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
-          </button>
-        </div>
-      </li>`).join('');
-  }
-
-  function renderAddOptions() {
-    const select = $('#addStep');
-    if (!select || !selectedPathId) return;
-
-    const inPath = PATH_STEPS[selectedPathId] || [];
-    const options = CONTENT
-      .filter((c) => c.type !== 'path' && !inPath.includes(c.id))
-      .sort((a, b) => a.title.localeCompare(b.title));
-
-    select.innerHTML = '<option value="">Choose content to add</option>' + options.map((c) => {
-      const owner = pathOfStep(c.id);
-      const note = owner !== undefined ? ` (in ${getContent(Number(owner)).title})` : '';
-      return `<option value="${c.id}">${escapeHtml(c.title)} · ${TYPE_LABELS[c.type]}${escapeHtml(note)}</option>`;
-    }).join('');
-  }
-
-  function selectPath(id) {
-    selectedPathId = id;
-    const path = pathsList().find((p) => p.id === id);
-    const editor = $('#pathEditor');
-    if (editor) editor.hidden = !path;
-
-    if (path) {
-      $('#pathName').value = path.title;
-      $('#pathStatus').className = `status ${path.status}`;
-      $('#pathStatus').textContent = STATUS_LABELS[path.status];
-    }
-    renderPathList();
-    renderSteps();
-    renderAddOptions();
-  }
-
-  function moveStep(stepId, delta) {
-    const list = PATH_STEPS[selectedPathId];
-    const i = list.indexOf(stepId);
-    const j = i + delta;
-    if (i < 0 || j < 0 || j >= list.length) return;
-    [list[i], list[j]] = [list[j], list[i]];
-    renderSteps();
-  }
-
-  function removeStep(stepId) {
-    PATH_STEPS[selectedPathId] = PATH_STEPS[selectedPathId].filter((x) => x !== stepId);
-    renderSteps();
-    renderAddOptions();
-    renderPathList();
-  }
-
-  function addStep(stepId) {
-    if (!selectedPathId) return;
-    const current = pathOfStep(stepId);
-    if (current !== undefined) {
-      PATH_STEPS[current] = PATH_STEPS[current].filter((x) => x !== stepId);
-    }
-    PATH_STEPS[selectedPathId] = [...(PATH_STEPS[selectedPathId] || []), stepId];
-    renderSteps();
-    renderAddOptions();
-    renderPathList();
-  }
-
-  function savePathOrder() {
-    Object.keys(PATH_STEPS).forEach((pid) => {
-      const path = getContent(Number(pid));
-      if (!path) return;
-      PATH_STEPS[pid].forEach((stepId) => {
-        const item = getContent(stepId);
-        if (item) item.path = path.title;
-      });
-    });
-
-    const path = getContent(selectedPathId);
-    if (path) logActivity('Updated path order', path.title, 'Content');
-    saveDemo();
-    renderPathList();
-    renderAddOptions();
-    showToast('Demo: path order saved in this browser.');
-  }
-
-  function createPath() {
-    const id = CONTENT.reduce((max, c) => Math.max(max, c.id), 0) + 1;
-    CONTENT.push({
-      id, type: 'path', title: 'New learning path', path: '—', status: 'draft',
-      updated: todayIso(), difficulty: 'Beginner', author: currentName(), summary: '', body: '', code: ''
-    });
-    PATH_STEPS[id] = [];
-    logActivity('Created learning path', 'New learning path', 'Content');
-    saveDemo();
-    selectPath(id);
-    $('#pathName').focus();
-    $('#pathName').select();
-    showToast('Demo: new path created as a draft.');
-  }
-
-  function initPaths() {
-    const list = $('#pathOptions');
-    if (!list) return;
-
-    const fromUrl = Number(new URLSearchParams(window.location.search).get('id'));
-    const fromUrlIsPath = pathsList().some((p) => p.id === fromUrl);
-    const first = pathsList()[0];
-    selectedPathId = fromUrlIsPath ? fromUrl : (first ? first.id : null);
-
-    list.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-path-id]');
-      if (btn) selectPath(Number(btn.dataset.pathId));
-    });
-
-    $('#stepList').addEventListener('click', (e) => {
-      const up = e.target.closest('[data-step-up]');
-      const down = e.target.closest('[data-step-down]');
-      const remove = e.target.closest('[data-step-remove]');
-      if (up) moveStep(Number(up.dataset.stepUp), -1);
-      if (down) moveStep(Number(down.dataset.stepDown), 1);
-      if (remove) removeStep(Number(remove.dataset.stepRemove));
-    });
-
-    $('#addStepBtn').addEventListener('click', () => {
-      const value = Number($('#addStep').value);
-      if (value) addStep(value);
-    });
-
-    $('#pathName').addEventListener('input', (e) => {
-      const path = getContent(selectedPathId);
-      if (!path) return;
-      path.title = e.target.value.trim() || 'Untitled path';
-      renderPathList();
-    });
-
-    $('#savePath').addEventListener('click', savePathOrder);
-    $('#newPathBtn').addEventListener('click', createPath);
-
-    selectPath(selectedPathId);
-  }
-
-  /* ---------- 11. ROLES AND PERMISSIONS ---------- */
-
-  function renderRoleCounts() {
-    $$('[data-role-count]').forEach((el) => {
-      el.textContent = USERS.filter((u) => u.role === el.dataset.roleCount).length;
-    });
-  }
-
-  function permCell(p, role) {
-    const locked = Boolean(p.lockAdmin && role === 'admin');
-    const checked = draftPerms[p.key][role] ? ' checked' : '';
-    const disabled = locked ? ' disabled' : '';
-    const title = locked ? ' title="Required: administrators must keep this"' : '';
-    return `<td class="center-cell"><input type="checkbox" data-perm-key="${p.key}" data-perm-role="${role}"` +
-      `${checked}${disabled}${title} aria-label="${ROLE_NAMES[role]}: ${escapeHtml(p.label)}" /></td>`;
-  }
-
-  function updatePermBar() {
-    const bar = $('#permBar');
-    if (!bar) return;
-    bar.hidden = JSON.stringify(draftPerms) === JSON.stringify(savedPerms);
-  }
-
-  function renderPermMatrix() {
-    const body = $('#permBody');
-    if (!body) return;
-    body.innerHTML = PERMISSIONS.map((p) =>
-      `<tr><td>${escapeHtml(p.label)}</td>${permCell(p, 'admin')}${permCell(p, 'author')}</tr>`
-    ).join('');
-    updatePermBar();
-  }
-
-  function initRoles() {
-    const matrix = $('#permBody');
-    if (!matrix) return;
-
-    renderPermMatrix();
-
-    matrix.addEventListener('change', (e) => {
-      const input = e.target;
-      if (!input.matches('[data-perm-key]')) return;
-      draftPerms[input.dataset.permKey][input.dataset.permRole] = input.checked;
-      updatePermBar();
-    });
-
-    $('#permSave').addEventListener('click', () => {
-      savedPerms = clone(draftPerms);
-      logActivity('Updated permissions', 'Access permissions', 'Access');
-      saveDemo();
-      updatePermBar();
-      showToast('Demo: permissions saved in this browser. They do not change what is shown on screen yet.');
-    });
-
-    $('#permDiscard').addEventListener('click', () => {
-      draftPerms = clone(savedPerms);
-      renderPermMatrix();
-    });
-
-  }
-
-  /* ---------- 12. REPORTS ---------- */
-
-  function renderReportCards() {
-    const cards = $('#reportCards');
-    if (!cards) return;
-    cards.innerHTML = REPORT_TYPES.map((r) => `
-      <article class="card">
-        <div class="stat-top">
-          <span class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">${REPORT_ICONS[r.id]}</span></span>
-          <span class="pill">${r.formats.join(' / ')}</span>
-        </div>
-        <h3 class="card-title">${escapeHtml(r.name)}</h3>
-        <p class="card-text">${escapeHtml(r.desc)}</p>
-        <button class="btn btn-secondary btn-sm" type="button" data-quick-report="${r.id}">Generate</button>
-      </article>`).join('');
-  }
-
-  function renderReportSelects() {
-    const type = $('#repType');
-    const range = $('#repRange');
-    if (!type || !range) return;
-    type.innerHTML = REPORT_TYPES.map((r) => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('');
-    range.innerHTML = RANGES.map((r) => `<option value="${r.value}"${r.value === '30' ? ' selected' : ''}>${r.label}</option>`).join('');
-    renderFormatOptions();
-  }
-
-  function renderFormatOptions() {
-    const format = $('#repFormat');
-    const type = REPORT_TYPES.find((r) => r.id === $('#repType').value);
-    if (!format || !type) return;
-    format.innerHTML = type.formats.map((f) => `<option>${f}</option>`).join('');
-  }
-
-  function renderExports() {
-    const body = $('#exportBody');
-    if (!body) return;
-
-    body.innerHTML = EXPORTS.length
-      ? EXPORTS.map((x) => `
-        <tr>
-          <td class="cell-title">${escapeHtml(x.report)}</td>
-          <td class="cell-sub">${escapeHtml(x.period)}</td>
-          <td><span class="role-tag">${escapeHtml(x.format)}</span></td>
-          <td class="cell-sub">${escapeHtml(x.by)}</td>
-          <td class="cell-sub">${escapeHtml(x.created)}</td>
-          <td><span class="status approved">Ready (demo)</span></td>
-          <td class="cell-actions">
-            <button class="btn btn-secondary btn-sm" type="button"
-                    data-report="${escapeHtml(x.report)}" data-format="${escapeHtml(x.format)}">Download</button>
-          </td>
-        </tr>`).join('')
-      : '<tr><td colspan="7" class="empty-cell">No exports yet. Generate a report to add it here.</td></tr>';
-  }
-
-  function createExport(typeId, rangeValue, format) {
-    const type = REPORT_TYPES.find((r) => r.id === typeId);
-    if (!type) return;
-    const range = RANGES.find((r) => r.value === rangeValue) || RANGES[1];
-
-    EXPORTS.unshift({
-      id: Date.now(), report: type.name, period: range.label,
-      format: format || type.formats[0], by: currentName(), created: nowLabel()
-    });
-    if (EXPORTS.length > 50) EXPORTS.length = 50;
-
-    logActivity('Exported report', `${type.name} (${format || type.formats[0]})`, 'Access');
-    saveDemo();
-    renderExports();
-    showToast(`Demo: "${type.name}" was added to export history. No file is created yet.`);
-  }
-
-  function initReports() {
-    const cards = $('#reportCards');
-    if (!cards) return;
-
-    renderReportCards();
-    renderReportSelects();
-    renderExports();
-
-    $('#repType').addEventListener('change', renderFormatOptions);
-
-    $('#reportForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      createExport($('#repType').value, $('#repRange').value, $('#repFormat').value);
-    });
-
-    cards.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-quick-report]');
-      if (!btn) return;
-      const type = REPORT_TYPES.find((r) => r.id === btn.dataset.quickReport);
-      if (type) createExport(type.id, $('#repRange').value, type.formats[0]);
-    });
-  }
-
-  /* ---------- 13. PLATFORM ACTIVITY ---------- */
-
-  function renderActivity() {
-    const body = $('#actBody');
-    if (!body) return;
-
-    const query = searchQuery();
-    const category = $('#actCategory')?.value || 'all';
-
-    const rows = ACTIVITY.filter((a) =>
-      (category === 'all' || a.category === category) &&
-      (!query || [a.user, a.action, a.target].join(' ').toLowerCase().includes(query))
-    );
-
-    setText('actCount', `${rows.length} of ${ACTIVITY.length} events`);
-
-    const stats = {
-      total: ACTIVITY.length,
-      today: ACTIVITY.filter((a) => /^(Today|Just now)/.test(a.time)).length,
-      logins: ACTIVITY.filter((a) => /^(Logged|Signed) in$/.test(a.action)).length,
-      failed: ACTIVITY.filter((a) => a.action.startsWith('Failed')).length
-    };
-    $$('[data-act-stat]').forEach((el) => { el.textContent = stats[el.dataset.actStat]; });
-
-    body.innerHTML = rows.length
-      ? rows.map((a) => `
-        <tr>
-          <td><span class="feed-time">${escapeHtml(a.time)}</span></td>
-          <td class="cell-title">${escapeHtml(a.user)}</td>
-          <td>${escapeHtml(a.action)}</td>
-          <td class="cell-sub">${escapeHtml(a.target)}</td>
-          <td><span class="role-tag">${escapeHtml(a.category)}</span></td>
-        </tr>`).join('')
-      : '<tr><td colspan="5" class="empty-cell">No events match these filters.</td></tr>';
-  }
-
-  /* ---------- 14. ROLE RULES AND TABS ---------- */
-
-  // Administrators review content but do not write it. Authors write it.
-  // Form controls are locked for administrators; buttons use the author-only class.
-  function applyRoleRules() {
-    const isAdmin = document.body.dataset.role !== 'author';
-    const controls = [
-      'cType', 'cTitle', 'cPath', 'cDifficulty', 'cSummary', 'cBody', 'cCode',
-      'pathName', 'addStep'
-    ];
-    controls.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.disabled = isAdmin;
-    });
-    const notice = document.getElementById('adminReadonlyNote');
-    if (notice) notice.hidden = !isAdmin;
-  }
-
-  // Users page: switch between the Accounts and Permissions tabs
-  function initUserTabs() {
-    const tabs = $$('[data-user-tab]');
-    if (!tabs.length) return;
-
-    function show(name) {
-      tabs.forEach((tab) => {
-        const selected = tab.dataset.userTab === name;
-        tab.classList.toggle('active', selected);
-        tab.setAttribute('aria-selected', String(selected));
-      });
-      $$('[data-user-panel]').forEach((panel) => {
-        panel.hidden = panel.dataset.userPanel !== name;
-      });
-    }
-
-    tabs.forEach((tab) => tab.addEventListener('click', () => show(tab.dataset.userTab)));
-    show('accounts');
-  }
-
-  /* ---------- 14. SHARED INTERACTIONS ---------- */
-
-  // Redraws every table, count and list that depends on the search box or filters
-  function refreshAll() {
-    renderUsers();
-    renderContent();
-    renderContentStats();
-    renderCounts();
-    renderQueue();
-    renderDecided();
-    renderActivity();
-    renderRoleCounts();
-    renderPathList();
-  }
-
-  // Mobile sidebar drawer
   function initSidebar() {
     const sidebar = $('#adminSidebar');
     const overlay = $('#adminOverlay');
@@ -1256,116 +262,882 @@
     sidebar.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
   }
 
-  // Demo role switch: changes body[data-role], which shows or hides .admin-only and .author-only
-  function initRoleSwitch() {
-    const select = $('#roleSwitch');
-    if (!select) return;
+  /* ---------- 4. DASHBOARD ---------- */
 
-    document.body.dataset.role = select.value;
-    select.addEventListener('change', () => {
-      document.body.dataset.role = select.value;
-      applyRoleRules();
-      showToast(`Demo: now viewing as ${select.value === 'admin' ? 'Administrator' : 'Content Author'}.`);
-    });
+  const FEED_STYLE = {
+    'Published content': ['success', 'publish'], 'Submitted for review': ['info', 'rate_review'],
+    'Sent back content': ['danger', 'block'], 'Created content': ['success', 'add_circle'],
+    'Updated path order': ['info', 'route'], 'Unpublished content': ['danger', 'visibility_off'], 'Deleted draft': ['danger', 'delete']
+  };
+
+  function renderDashboard(data) {
+    const period = `in the last ${data.days} days`;
+    setText('statUsers', data.totalUsers.toLocaleString('en-US'));
+    setText('statUsersNote', `+${data.newUsers} ${period}`);
+    setText('statActive', data.activeToday);
+    setText('statActiveNote', `${data.activeYesterday} yesterday`);
+    setText('statLessons', data.lessonsCompleted.toLocaleString('en-US'));
+    setText('statLessonsNote', `+${data.newLessonsCompleted} ${period}`);
+    setText('statPass', data.passRate === null ? '–' : `${data.passRate}%`);
+    setText('statPassNote', data.quizzes ? `${plural(data.quizzes, 'quiz').replace('quizs', 'quizzes')} ${period}` : `No quizzes ${period}`);
+
+    const max = Math.max(1, ...data.activeDays.map((d) => d.learners));
+    const dayName = (day) => new Date(`${day}T12:00`).toLocaleDateString('en-GB', { weekday: 'short' });
+    const chart = $('#activityChart');
+    chart.innerHTML = data.activeDays.map((d) => `
+      <div class="bar-col"><div class="bar" style="--h:${Math.round((d.learners / max) * 100)}%"
+           title="${dayName(d.day)}: ${plural(d.learners, 'learner')}"></div></div>`).join('');
+    chart.setAttribute('aria-label', 'Active learners: ' + data.activeDays.map((d) => `${dayName(d.day)} ${d.learners}`).join(', '));
+    $('#activityLabels').innerHTML = data.activeDays.map((d) => `<span>${dayName(d.day)}</span>`).join('');
+
+    $('#pathList').innerHTML = data.paths.map((p) => `
+      <div class="path-row">
+        <div class="path-meta"><span>${escapeHtml(p.title)} · ${plural(p.learners, 'learner')}</span><span class="fc">${p.percent}%</span></div>
+        <div class="progress-track" role="progressbar" aria-label="${escapeHtml(p.title)} completion"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.percent}">
+          <div class="progress-fill" style="--w:${p.percent}%"></div>
+        </div>
+      </div>`).join('') || '<p class="panel-sub">No published learning paths yet.</p>';
+
+    $('#feedList').innerHTML = data.feed.map((item) => {
+      const [tone, name] = FEED_STYLE[item.action] || ['warn', 'edit_note'];
+      return `
+      <li class="feed-item">
+        <span class="icon-tile ${tone}">${icon(name)}</span>
+        <div class="feed-body">
+          <p class="feed-text"><strong>${escapeHtml(item.actor)}</strong> ${escapeHtml(item.action.toLowerCase())}: “${escapeHtml(item.target)}”</p>
+          <span class="feed-time">${formatTime(item.createdAt)}</span>
+        </div>
+      </li>`;
+    }).join('') || '<li class="panel-sub">Nothing has changed yet.</li>';
   }
 
-  // Dashboard time range tabs (demo only)
-  function initRangeTabs() {
-    $$('[data-range]').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        $$('[data-range]').forEach((t) => {
-          const selected = t === tab;
-          t.classList.toggle('active', selected);
-          t.setAttribute('aria-pressed', String(selected));
-        });
-        showToast(`Demo: showing the last ${tab.dataset.range} days. Real figures come from the backend.`);
+  async function initDashboard() {
+    const tabs = $$('[data-range]');
+    if (!tabs.length) return;
+    const load = async (days) => renderDashboard(await api.get(`/admin/dashboard?days=${days}`));
+
+    tabs.forEach((tab) => tab.addEventListener('click', async () => {
+      tabs.forEach((t) => {
+        t.classList.toggle('active', t === tab);
+        t.setAttribute('aria-pressed', String(t === tab));
+      });
+      try { await load(tab.dataset.range); } catch (err) { showToast(err.message); }
+    }));
+    $('.report-list')?.addEventListener('click', (e) => {
+      const button = e.target.closest('[data-report]');
+      if (button) busy(button, () => downloadReport(button.dataset.report, $('[data-range].active').dataset.range));
+    });
+    await load(7);
+  }
+
+  /* ---------- 5. USERS (dashboard and user management) ---------- */
+
+  let users = [];
+  let usersRequest = 0;
+
+  async function loadUsers(page = 1) {
+    const isUsersPage = Boolean($('#usersBody'));
+    const body = $('#usersBody') || $('#userRows');
+    if (!body) return;
+
+    const query = new URLSearchParams({ page, search: $('#globalSearch')?.value.trim() || '' });
+    ['status', 'role'].forEach((name) => {
+      const value = document.getElementById(`${name}Filter`)?.value;
+      if (value && value !== 'all') query.set(name, value);
+    });
+
+    const request = ++usersRequest;
+    let data;
+    try { data = await api.get(`/admin/users?${query}`); }
+    catch (err) { tableMessage(body, err.message); return; }
+    if (request !== usersRequest) return; // a newer search is on its way
+
+    users = isUsersPage ? data.users : data.users.slice(0, 6);
+    setText('userCount', plural(data.pagination.total, 'account'));
+    $$('[data-role-count]').forEach((el) => { el.textContent = data.roleCounts[el.dataset.roleCount] || 0; });
+    drawPager('userPager', data.pagination, loadUsers);
+    if (!users.length) tableMessage(body, 'No users match your filters.');
+    else body.innerHTML = users.map((u) => userRowHtml(u, isUsersPage)).join('');
+  }
+
+  function userRowHtml(u, isUsersPage) {
+    const name = escapeHtml(u.fullName);
+    const actions = isUsersPage
+      ? `<button class="btn btn-secondary btn-sm" type="button" data-user-edit="${u.id}" aria-label="Edit ${name}">Edit</button>
+         <button class="btn btn-secondary btn-sm" type="button" data-user-toggle="${u.id}">${u.isActive ? 'Deactivate' : 'Activate'}</button>`
+      : `<a class="btn btn-secondary btn-sm" href="users-management.html?edit=${u.id}&search=${encodeURIComponent(u.email)}" aria-label="Edit ${name}">Edit</a>`;
+    return `
+      <tr>
+        <td>
+          <div class="user-cell">
+            <span class="avatar" aria-hidden="true">${escapeHtml(initials(u.fullName))}</span>
+            <div><div class="cell-title">${name}</div><div class="cell-sub">${escapeHtml(u.email)}</div></div>
+          </div>
+        </td>
+        <td><span class="role-tag">${ROLE_LABELS[u.role]}</span></td>
+        <td>${statusTag(u.isActive ? 'active' : 'suspended')}</td>
+        <td class="cell-sub">${formatDate(u.createdAt)}</td>
+        <td class="cell-actions"><div class="row-actions">${actions}</div></td>
+      </tr>`;
+  }
+
+  function initUsersPage(me) {
+    const modal = $('#userModal');
+    const form = $('#userForm');
+    if (!modal || !form) return;
+    let user = null; // the account in the form, or null for a new one
+    let lastFocused = null;
+
+    function open(id) {
+      user = users.find((u) => u.id === id) || null;
+      setText('userModalTitle', user ? 'Edit account' : 'New account');
+      setText('fPasswordLabel', user ? 'New password (leave empty to keep the old one)' : 'Password');
+      $('#fName').value = user ? user.fullName : '';
+      $('#fEmail').value = user ? user.email : '';
+      $('#fPassword').value = '';
+      $('#fRole').value = user ? user.role : 'student';
+      $('#fStatus').value = user && !user.isActive ? 'inactive' : 'active';
+      $('#fStatus').disabled = Boolean(user && user.id === me.id);
+      $('#deleteUserBtn').hidden = !user || user.id === me.id;
+      showFieldErrors(form, {});
+      lastFocused = document.activeElement;
+      modal.hidden = false;
+      $('#fName').focus();
+    }
+    function close() {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      lastFocused?.focus();
+    }
+
+    async function save() {
+      const input = { fullName: $('#fName').value.trim(), email: $('#fEmail').value.trim().toLowerCase(), role: $('#fRole').value };
+      const password = $('#fPassword').value;
+      const isActive = $('#fStatus').value === 'active';
+      try {
+        if (!user) {
+          const { id } = await api.post('/admin/users', { ...input, password });
+          if (!isActive) await api.put(`/admin/users/${id}/status`, { isActive });
+        } else {
+          const url = `/admin/users/${user.id}`;
+          if (input.fullName !== user.fullName || input.email !== user.email) await api.put(url, input);
+          if (input.role !== user.role) await api.put(`${url}/role`, { role: input.role });
+          if (isActive !== user.isActive) await api.put(`${url}/status`, { isActive });
+          if (password) await api.post(`${url}/reset-password`, { password });
+        }
+      } catch (err) {
+        if (!Object.keys(err.errors).length) throw err;
+        showFieldErrors(form, err.errors);
+        return;
+      } finally {
+        loadUsers(); // an earlier step may have been saved
+      }
+      close();
+      showToast(`${input.fullName} was saved.`);
+    }
+
+    $('#newUserBtn').addEventListener('click', () => open(null));
+    modal.addEventListener('click', (e) => { if (e.target === modal || e.target.closest('[data-close-modal]')) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); busy($('[type=submit]', form), save); });
+
+    $('#deleteUserBtn').addEventListener('click', (e) => {
+      if (!confirmClick(e.currentTarget, 'Click again to delete')) return;
+      busy(e.currentTarget, async () => {
+        await api.del(`/admin/users/${user.id}`);
+        close();
+        showToast(`${user.fullName} was deleted.`);
+        await loadUsers();
       });
     });
+
+    $('#usersBody').addEventListener('click', (e) => {
+      const edit = e.target.closest('[data-user-edit]');
+      const toggle = e.target.closest('[data-user-toggle]');
+      if (edit) open(Number(edit.dataset.userEdit));
+      if (!toggle) return;
+      const target = users.find((u) => u.id === Number(toggle.dataset.userToggle));
+      busy(toggle, async () => {
+        await api.put(`/admin/users/${target.id}/status`, { isActive: !target.isActive });
+        showToast(`${target.fullName} is now ${target.isActive ? 'inactive and logged out' : 'active'}.`);
+        await loadUsers();
+      });
+    });
+    return open;
   }
 
-  // Sidebar "Reset demo data": clears saved changes and reloads the starting data
-  function initResetDemo() {
-    $('#resetDemo')?.addEventListener('click', () => {
-      try { localStorage.removeItem(STORE_KEY); } catch (err) { /* nothing to clear */ }
-      window.location.reload();
+  // Users page: switch between the Accounts and Permissions tabs
+  function initUserTabs() {
+    const tabs = $$('[data-user-tab]');
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      tabs.forEach((t) => {
+        t.classList.toggle('active', t === tab);
+        t.setAttribute('aria-selected', String(t === tab));
+      });
+      $$('[data-user-panel]').forEach((panel) => { panel.hidden = panel.dataset.userPanel !== tab.dataset.userTab; });
+    }));
+  }
+
+  /* ---------- 6. PERMISSIONS ---------- */
+
+  async function initPermissions() {
+    const body = $('#permBody');
+    if (!body) return;
+    let list = [];
+    const changed = new Map(); // "key role" -> { key, role, allowed }
+
+    async function load() {
+      ({ permissions: list } = await api.get('/admin/permissions'));
+      changed.clear();
+      draw();
+    }
+    function cell(p, role) {
+      const locked = !p.canChange.includes(role);
+      const title = !locked ? '' : role === 'administrator' ? 'Required: administrators must keep this' : 'Only for administrators';
+      return `<td class="center-cell"><input type="checkbox" data-key="${p.key}" data-role-name="${role}"
+        ${p.roles.includes(role) ? 'checked' : ''} ${locked ? 'disabled' : ''} title="${title}"
+        aria-label="${ROLE_LABELS[role]}: ${escapeHtml(p.label)}" /></td>`;
+    }
+    function draw() {
+      body.innerHTML = list.map((p) =>
+        `<tr><td>${escapeHtml(p.label)}</td>${cell(p, 'administrator')}${cell(p, 'content_author')}</tr>`).join('');
+      $('#permBar').hidden = !changed.size;
+    }
+
+    body.addEventListener('change', ({ target }) => {
+      const { key, roleName: role } = target.dataset;
+      const same = list.find((p) => p.key === key).roles.includes(role) === target.checked;
+      if (same) changed.delete(`${key} ${role}`);
+      else changed.set(`${key} ${role}`, { key, role, allowed: target.checked });
+      $('#permBar').hidden = !changed.size;
+    });
+    $('#permDiscard').addEventListener('click', () => { changed.clear(); draw(); });
+    $('#permSave').addEventListener('click', (e) => busy(e.currentTarget, async () => {
+      await api.put('/admin/permissions', { changes: [...changed.values()] });
+      await load();
+      showToast('Permissions saved. They work from now on.');
+    }));
+    try { await load(); } catch (err) { tableMessage(body, err.message); }
+  }
+
+  /* ---------- 7. CONTENT LIST ---------- */
+
+  let content = [];
+
+  const matchesSearch = (item) => {
+    const query = ($('#globalSearch')?.value || '').trim().toLowerCase();
+    return !query || [item.title, item.path, item.author].some((text) => (text || '').toLowerCase().includes(query));
+  };
+
+  async function loadContent() {
+    ({ items: content } = await api.get('/content/items'));
+    $$('[data-count]').forEach((el) => {
+      el.textContent = content.filter((item) => statusOf(item) === el.dataset.count).length;
     });
   }
 
-  // One listener handles buttons that are created by JavaScript later
-  function initDelegatedClicks() {
-    document.addEventListener('click', (e) => {
-      const report = e.target.closest('[data-report]');
-      if (report) {
-        showToast(`Demo: "${report.dataset.report}" export as ${report.dataset.format || 'CSV'} is not connected yet. Nothing was downloaded.`);
-        return;
-      }
-
-      const userEdit = e.target.closest('[data-user-edit]');
-      if (userEdit) {
-        openUserModal(Number(userEdit.dataset.userEdit));
-        return;
-      }
-
-      const userToggle = e.target.closest('[data-user-toggle]');
-      if (userToggle) {
-        toggleUser(Number(userToggle.dataset.userToggle));
-        return;
-      }
-
-      const approve = e.target.closest('[data-q-approve]');
-      if (approve) {
-        decideContent(Number(approve.dataset.qApprove), 'approved');
-        return;
-      }
-
-      const reject = e.target.closest('[data-q-reject]');
-      if (reject) {
-        decideContent(Number(reject.dataset.qReject), 'rejected');
-        return;
-      }
-
-      const archive = e.target.closest('[data-content-archive]');
-      if (archive) {
-        showToast('Demo: archiving hides this item from learners. Nothing was changed.');
-      }
-    });
+  function titleCell(item) {
+    const comment = item.comment ? `<div class="cell-sub">Comment: ${escapeHtml(item.comment)}</div>` : '';
+    return `<td><div class="cell-title">${escapeHtml(item.title)}</div><div class="cell-sub">${TYPE_LABELS[item.type]}</div>${comment}</td>`;
   }
 
-  // Search box and filter dropdowns on the list pages
-  function initFilters() {
-    $('#globalSearch')?.addEventListener('input', refreshAll);
-    ['statusFilter', 'roleFilter', 'contentStatus', 'actCategory'].forEach((id) => {
-      document.getElementById(id)?.addEventListener('change', refreshAll);
-    });
+  async function initContentList() {
+    const body = $('#contentBody');
+    if (!body) return;
+    let activeType = 'all';
+
+    function draw() {
+      const status = $('#contentStatus').value;
+      const rows = content.filter((item) =>
+        (activeType === 'all' || item.type === activeType) && (status === 'all' || statusOf(item) === status) && matchesSearch(item));
+      setText('contentCount', plural(rows.length, 'item'));
+      if (!rows.length) { tableMessage(body, 'No content matches these filters.'); return; }
+      body.innerHTML = rows.map((item) => `
+        <tr>
+          ${titleCell(item)}
+          <td class="cell-sub">${escapeHtml(item.path || '–')}</td>
+          <td>${statusTag(statusOf(item))}</td>
+          <td class="cell-sub">${formatDate(item.updatedAt)}</td>
+          <td class="cell-actions"><div class="row-actions">
+            <a class="btn btn-secondary btn-sm" href="${editorLink(item)}" aria-label="Open ${escapeHtml(item.title)}">Open</a>
+          </div></td>
+        </tr>`).join('');
+    }
+
+    const tabs = $$('[data-type-tab]');
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      activeType = tab.dataset.typeTab;
+      tabs.forEach((t) => {
+        t.classList.toggle('active', t === tab);
+        t.setAttribute('aria-pressed', String(t === tab));
+      });
+      draw();
+    }));
+    $('#contentStatus').addEventListener('change', draw);
+    $('#globalSearch').addEventListener('input', draw);
+    try { await loadContent(); draw(); } catch (err) { tableMessage(body, err.message); }
   }
 
-  /* ---------- 15. START ---------- */
+  // Moves content to the next step. Used by the review queue and the editor.
+  const changeStatus = (item, status, comment) => api.put(`/content/${item.type}/${item.id}/status`, { status, comment });
 
-  document.addEventListener('DOMContentLoaded', () => {
-    loadDemo();
+  /* ---------- 8. REVIEW QUEUE ---------- */
 
+  async function initQueue() {
+    const body = $('#queueBody');
+    if (!body) return;
+
+    function draw() {
+      const rows = content.filter((item) => item.status === 'in_review' && matchesSearch(item));
+      setText('queueCount', `${rows.length} waiting`);
+      if (!rows.length) { tableMessage(body, 'Nothing is waiting for review.'); return; }
+      body.innerHTML = rows.map((item) => `
+        <tr>
+          ${titleCell(item)}
+          <td class="cell-sub">${escapeHtml(item.author || '–')}</td>
+          <td class="cell-sub">${escapeHtml(item.path || '–')}</td>
+          <td class="cell-sub">${formatDate(item.updatedAt)}</td>
+          <td class="cell-actions"><div class="row-actions" data-type="${item.type}" data-id="${item.id}">
+            <a class="btn btn-secondary btn-sm" href="${editorLink(item)}">Open</a>
+            ${can('publish') ? '<button class="btn btn-primary btn-sm" type="button" data-do="published">Publish</button>' : ''}
+            ${can('approve') ? '<button class="btn btn-secondary btn-sm" type="button" data-do="draft">Send back</button>' : ''}
+          </div></td>
+        </tr>`).join('');
+    }
+
+    async function load() {
+      const [, { decisions }] = await Promise.all([loadContent(), api.get('/content/decisions')]);
+      draw();
+      if (!decisions.length) tableMessage($('#decidedBody'), 'No decisions yet.');
+      else {
+        $('#decidedBody').innerHTML = decisions.map((d) => `
+          <tr>
+            ${titleCell(d)}
+            <td>${statusTag(d.toStatus === 'published' ? 'published' : d.fromStatus === 'in_review' ? 'rejected' : 'draft')}</td>
+            <td class="cell-sub">${formatTime(d.createdAt)}</td>
+          </tr>`).join('');
+      }
+    }
+
+    body.addEventListener('click', async (e) => {
+      const button = e.target.closest('[data-do]');
+      if (!button) return;
+      const { type, id } = button.parentElement.dataset;
+      const item = content.find((c) => c.type === type && c.id === Number(id));
+      const status = button.dataset.do;
+      const comment = status === 'draft' ? await askComment(item.title) : undefined;
+      if (comment === null) return;
+      busy(button, async () => {
+        await changeStatus(item, status, comment);
+        showToast(status === 'published' ? `“${item.title}” is live for learners.` : `“${item.title}” was sent back to the author.`);
+        await load();
+        await showWaiting();
+      });
+    });
+    $('#globalSearch').addEventListener('input', draw);
+    try { await load(); } catch (err) { tableMessage(body, err.message); }
+  }
+
+  /* ---------- 9. CONTENT EDITOR ---------- */
+
+  const LEVELS = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
+  const CHALLENGE_LEVELS = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+  const QUESTION_LEVELS = ['Easy', 'Medium', 'Hard'];
+  const optionList = (pairs, selected) => pairs.map(([value, label]) =>
+    `<option value="${escapeHtml(value)}"${String(value) === String(selected) ? ' selected' : ''}>${escapeHtml(label)}</option>`).join('');
+
+  let rowNumber = 0; // gives every question its own radio group
+
+  function questionRow(q = {}) {
+    const n = ++rowNumber;
+    const answers = Array.from({ length: Math.max(4, q.options?.length || 0) }, (_, i) => `
+      <div class="answer-row">
+        <input type="radio" name="correct${n}" value="${i}" ${q.correct === i ? 'checked' : ''} aria-label="Answer ${i + 1} is correct" />
+        <input class="input input-field" type="text" maxlength="500" value="${escapeHtml(q.options?.[i] || '')}" placeholder="Answer ${i + 1}${i > 1 ? ' (optional)' : ''}" aria-label="Answer ${i + 1}" />
+      </div>`).join('');
+    return `
+      <li class="editor-row" data-id="${q.id || ''}">
+        <div class="editor-row-head">
+          <span class="step-index"></span>
+          <input class="input input-field" data-part="topic" type="text" maxlength="80" value="${escapeHtml(q.topic)}" placeholder="Topic, for example: Loops" aria-label="Topic" />
+          <select class="select" data-part="difficulty" aria-label="Question difficulty">${optionList(QUESTION_LEVELS.map((l, i) => [i, l]), q.difficulty ?? 0)}</select>
+          <button class="btn btn-secondary btn-sm btn-icon" type="button" data-remove-row aria-label="Remove this question">${icon('delete')}</button>
+        </div>
+        <textarea class="textarea" data-part="text" rows="2" placeholder="Question" aria-label="Question">${escapeHtml(q.text)}</textarea>
+        ${answers}
+        <textarea class="textarea" data-part="explanation" rows="2" placeholder="Explanation shown after answering (optional)" aria-label="Explanation">${escapeHtml(q.explanation)}</textarea>
+      </li>`;
+  }
+
+  function testRow(t = {}) {
+    return `
+      <li class="editor-row">
+        <div class="editor-row-head">
+          <span class="step-index"></span>
+          <input class="input input-field code" data-part="input" type="text" value="${escapeHtml(t.input)}" placeholder='greet("Sam")' aria-label="Function call" />
+          <input class="input input-field code" data-part="expected" type="text" value="${escapeHtml(t.expected)}" placeholder="Hello, Sam" aria-label="Expected result" />
+          <label class="check-label"><input type="checkbox" data-part="hidden" ${t.hidden ? 'checked' : ''} /> Hidden</label>
+          <button class="btn btn-secondary btn-sm btn-icon" type="button" data-remove-row aria-label="Remove this test">${icon('delete')}</button>
+        </div>
+      </li>`;
+  }
+
+  async function initEditor() {
+    const form = $('#contentForm');
+    if (!form) return;
+    const params = new URLSearchParams(location.search);
+    const part = (row, name) => $(`[data-part="${name}"]`, row);
+    const isChallenge = (type) => type === 'challenge' || type === 'boss_fight';
+
+    let options = { languages: [], paths: [], lessons: [] };
+    let type = TYPE_LABELS[params.get('type')] ? params.get('type') : 'lesson';
+    let id = Number(params.get('id')) || null;
+    let status = 'draft';          // draft | review | published | rejected
+    let editable = can(type === 'path' ? 'paths' : 'create');
+    let canDelete = false;
+    let dirty = false;
+
+    const field = (name) => form.elements[name];
+    const codeField = () => (isChallenge(type) ? field('starterCode') : field('exampleCode'));
+
+    // Shows only the fields of this content type
+    function showType() {
+      $$('[data-for]').forEach((el) => { el.hidden = !el.dataset.for.split(' ').includes(type); });
+      field('type').value = type;
+      const levels = isChallenge(type) ? CHALLENGE_LEVELS : LEVELS;
+      const current = field('difficulty').value;
+      field('difficulty').innerHTML = optionList(Object.entries(levels), current in levels ? current : Object.keys(levels)[0]);
+    }
+    function showUnits() {
+      const path = options.paths.find((p) => p.id === Number(field('pathId').value));
+      $('#unitList').innerHTML = (path?.units || []).map((unit) => `<option value="${escapeHtml(unit)}"></option>`).join('');
+    }
+    function showPreview() {
+      const code = codeField().value;
+      $('#codePreview').innerHTML = code.trim() ? highlightCode(code) : '<span class="tok-c"># Your code will appear here</span>';
+    }
+    function numberRows() {
+      ['questionList', 'testList'].forEach((list) => $$(`#${list} .step-index`).forEach((el, i) => { el.textContent = i + 1; }));
+    }
+
+    function fill(item) {
+      Object.entries(item).forEach(([name, value]) => {
+        const input = field(name);
+        if (input && !(input instanceof RadioNodeList)) input.value = value ?? '';
+      });
+      if (item.hints) field('hints').value = item.hints.join('\n');
+      if (item.questions) $('#questionList').innerHTML = item.questions.map(questionRow).join('');
+      if (item.tests) $('#testList').innerHTML = item.tests.map(testRow).join('');
+      numberRows();
+    }
+
+    function read() {
+      const body = {};
+      ['title', 'difficulty', 'language', 'unit', 'summary', 'explanation', 'details', 'exampleCode', 'task', 'taskChecks',
+        'instructions', 'starterCode', 'exampleInput', 'exampleOutput'].forEach((name) => { body[name] = field(name).value; });
+      ['pathId', 'lessonId', 'minutes', 'xp'].forEach((name) => { body[name] = Number(field(name).value); });
+      body.hints = field('hints').value.split('\n');
+      body.tests = $$('#testList .editor-row').map((row) => ({
+        input: part(row, 'input').value, expected: part(row, 'expected').value, hidden: part(row, 'hidden').checked
+      }));
+      body.questions = $$('#questionList .editor-row').map((row) => {
+        // Empty answers are left out, so the number of the correct one moves with them
+        const filled = $$('.answer-row', row).filter((answer) => $('[type=text]', answer).value.trim());
+        return {
+          id: Number(row.dataset.id) || null,
+          topic: part(row, 'topic').value,
+          difficulty: Number(part(row, 'difficulty').value),
+          text: part(row, 'text').value,
+          explanation: part(row, 'explanation').value,
+          options: filled.map((answer) => $('[type=text]', answer).value),
+          correct: filled.findIndex((answer) => $('[type=radio]', answer).checked)
+        };
+      });
+      return body;
+    }
+
+    // Status tag, steps, hint, and which buttons and fields can be used
+    function showStatus(comment) {
+      const tag = $('#statusTag');
+      tag.className = `status ${status}`;
+      tag.textContent = STATUS_LABELS[status];
+      const stage = { draft: 0, rejected: 0, review: 1, published: 2 }[status];
+      $$('#stepper .step').forEach((step, i) => {
+        step.classList.toggle('done', i < stage);
+        step.classList.toggle('current', i === stage);
+      });
+      setText('workflowHint', comment ? `Sent back: ${comment}` : WORKFLOW_HINTS[status]);
+
+      const isDraft = stage === 0;
+      const show = { saveBtn: editable, submitBtn: isDraft && can('submit') && (id || editable), publishBtn: status === 'review' && can('publish'),
+        rejectBtn: status === 'review' && can('approve'), unpublishBtn: status === 'published' && can('publish'), deleteBtn: canDelete && editable };
+      Object.entries(show).forEach(([name, visible]) => { document.getElementById(name).hidden = !visible; });
+      $('#saveBtn').innerHTML = icon('save') + (isDraft ? 'Save draft' : 'Save changes');
+      $('#readonlyNote').hidden = editable;
+      $('#formFields').disabled = !editable;
+      field('type').disabled = Boolean(id);
+    }
+
+    async function load() {
+      if (id) {
+        const data = await api.get(`/content/${type}/${id}`);
+        showType();
+        fill(data.item);
+        status = data.comment ? 'rejected' : data.item.status === 'in_review' ? 'review' : data.item.status;
+        editable = data.canEdit && can(type === 'path' ? 'paths' : 'create');
+        canDelete = data.canDelete;
+        showStatus(data.comment);
+        setText('editorTitle', data.item.title);
+      } else {
+        showType();
+        showStatus();
+      }
+      showUnits();
+      showPreview();
+      dirty = false;
+    }
+
+    // Saves the form. Returns false when something is not right yet.
+    async function save() {
+      try {
+        if (id) await api.put(`/content/${type}/${id}`, read());
+        else {
+          ({ id } = await api.post(`/content/${type}`, read()));
+          history.replaceState(null, '', `?type=${type}&id=${id}`);
+        }
+      } catch (err) { return showProblems(err); }
+      showFieldErrors(form, {});
+      dirty = false;
+      return true;
+    }
+    function showProblems(err) {
+      if (!Object.keys(err.errors).length) throw err;
+      const other = showFieldErrors(form, err.errors);
+      showToast(other[0] || 'Fix the highlighted fields first.');
+      return false;
+    }
+    async function move(to, message, comment) {
+      try { await changeStatus({ type, id }, to, comment); }
+      catch (err) { return showProblems(err); }
+      await load();
+      showToast(message);
+      showWaiting().catch(() => {});
+    }
+
+    $('#saveBtn').addEventListener('click', (e) => busy(e.currentTarget, async () => {
+      if (!(await save())) return;
+      await load(); // new questions get their id
+      showToast('Saved.');
+    }));
+    $('#submitBtn').addEventListener('click', (e) => busy(e.currentTarget, async () => {
+      if (editable && !(await save())) return;
+      await move('in_review', 'Submitted for review.');
+    }));
+    $('#publishBtn').addEventListener('click', (e) => busy(e.currentTarget, async () => {
+      if (dirty && !(await save())) return;
+      await move('published', 'Published. Learners can now see this content.');
+    }));
+    $('#rejectBtn').addEventListener('click', async (e) => {
+      const button = e.currentTarget;
+      const comment = await askComment(field('title').value);
+      if (comment) busy(button, () => move('draft', 'Sent back to the author.', comment));
+    });
+    $('#unpublishBtn').addEventListener('click', (e) => {
+      if (confirmClick(e.currentTarget, 'Learners will lose it. Click again')) {
+        busy(e.currentTarget, () => move('draft', 'Unpublished. It is a draft again.'));
+      }
+    });
+    $('#deleteBtn').addEventListener('click', (e) => {
+      if (!confirmClick(e.currentTarget, 'Click again to delete')) return;
+      busy(e.currentTarget, async () => {
+        await api.del(`/content/${type}/${id}`);
+        dirty = false;
+        location.href = 'content-management.html';
+      });
+    });
+
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('input', (e) => {
+      dirty = true;
+      if (e.target === field('title')) setText('editorTitle', e.target.value.trim() || 'New content');
+      if (e.target === codeField()) showPreview();
+    });
+    field('type').addEventListener('change', (e) => {
+      type = e.target.value;
+      editable = can(type === 'path' ? 'paths' : 'create');
+      showType();
+      showStatus();
+      showPreview();
+    });
+    field('pathId').addEventListener('change', showUnits);
+    form.addEventListener('click', (e) => {
+      const add = e.target.closest('[data-add]');
+      const remove = e.target.closest('[data-remove-row]');
+      if (add) {
+        const list = document.getElementById(add.dataset.add);
+        list.insertAdjacentHTML('beforeend', list.id === 'questionList' ? questionRow() : testRow());
+        $('input', list.lastElementChild).focus();
+      }
+      if (remove) remove.closest('.editor-row').remove();
+      if (add || remove) { dirty = true; numberRows(); }
+    });
+    window.addEventListener('beforeunload', (e) => { if (dirty && editable) e.preventDefault(); });
+
+    $('#aiBtn').addEventListener('click', (e) => busy(e.currentTarget, async () => {
+      $('#aiList').innerHTML = '';
+      $('#aiStatus').innerHTML = '<span class="material-symbols-outlined spin" aria-hidden="true">progress_activity</span> Reviewing (demo)…';
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      $('#aiList').innerHTML = AI_SAMPLE.map((tip) => `<li class="ai-item">${icon('auto_awesome')}<span>${escapeHtml(tip)}</span></li>`).join('');
+      setText('aiStatus', 'Done. These are sample suggestions only.');
+    }));
+
+    showType(); // before the lists arrive, so fields of other types do not flash
+    options = await api.get('/content/options');
+    field('language').innerHTML = optionList(options.languages.map((name) => [name, name]));
+    field('pathId').innerHTML = '<option value="">Choose a learning path</option>' + optionList(options.paths.map((p) => [p.id, p.title]));
+    // A lesson has one quiz, so lessons that already have one are left out
+    field('lessonId').innerHTML = '<option value="">Choose a lesson</option>' + optionList(options.lessons
+      .filter((l) => !l.quizId || (type === 'quiz' && l.quizId === id))
+      .map((l) => [l.id, l.path ? `${l.title} (${l.path})` : l.title]));
+    if (!id) { $('#questionList').innerHTML = questionRow(); $('#testList').innerHTML = testRow(); numberRows(); }
+    try { await load(); }
+    catch (err) { editable = false; canDelete = false; showType(); showStatus(); $('#submitBtn').hidden = true; setText('editorTitle', err.message); }
+  }
+
+  /* ---------- 10. LEARNING PATHS ---------- */
+
+  async function initPaths() {
+    const list = $('#pathOptions');
+    if (!list) return;
+    let paths = [];
+    let path = null;      // the open path: { id, title, status, steps, choices, editable }
+    let dirty = false;
+    const keyOf = (step) => `${step.type}:${step.id}`;
+
+    function drawPaths() {
+      list.innerHTML = paths.map((p) => `
+        <button class="path-option" type="button" data-path-id="${p.id}" aria-pressed="${p.id === path?.id}">
+          <span class="path-option-main"><span class="cell-title">${escapeHtml(p.title)}</span></span>
+          ${statusTag(statusOf(p))}
+        </button>`).join('') || '<p class="panel-sub">No paths yet. Create one with “New path”.</p>';
+    }
+
+    function drawSteps() {
+      const stops = path.steps.filter((s) => s.milestone).length;
+      setText('stepCount', `${plural(path.steps.length, 'step')} · ${stops} of ${MAX_MILESTONES} roadmap stops`);
+      setText('stepHint', dirty ? 'You have unsaved changes.' : path.editable ? 'The flag shows a step on the roadmap.' : 'You cannot change this path.');
+      $('#savePath').disabled = !dirty;
+      const button = (action, name, label, disabled = false, pressed = null) => `
+        <button class="btn btn-secondary btn-sm btn-icon" type="button" data-step-do="${action}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"
+                ${disabled ? 'disabled' : ''} ${pressed === null ? '' : `aria-pressed="${pressed}"`}>${icon(name)}</button>`;
+      $('#stepList').innerHTML = path.steps.map((s, i) => `
+        <li class="step-item" data-key="${keyOf(s)}">
+          <span class="step-index">${i + 1}</span>
+          <span class="icon-tile ${TYPE_TONES[s.type]}">${icon(TYPE_ICONS[s.type])}</span>
+          <div class="step-main">
+            <a class="cell-title" href="${editorLink(s)}">${escapeHtml(s.title)}</a>
+            <div class="cell-sub">${TYPE_LABELS[s.type]}${s.milestone ? ' · Roadmap stop' : ''}</div>
+          </div>
+          ${statusTag(statusOf(s))}
+          ${path.editable ? `<div class="row-actions">
+            ${button('milestone', 'flag', `Show ${s.title} on the roadmap`, !s.milestone && stops >= MAX_MILESTONES, s.milestone)}
+            ${button('up', 'arrow_upward', `Move ${s.title} up`, i === 0)}
+            ${button('down', 'arrow_downward', `Move ${s.title} down`, i === path.steps.length - 1)}
+            ${button('remove', 'delete', `Remove ${s.title} from this path`)}
+          </div>` : ''}
+        </li>`).join('') || '<li class="step-empty panel-sub">No steps yet. Write a lesson for this path first.</li>';
+
+      const used = new Set(path.steps.map(keyOf));
+      $('#addStep').innerHTML = '<option value="">Choose content to add</option>' + path.choices
+        .filter((c) => !used.has(keyOf(c)))
+        .sort((a, b) => a.title.localeCompare(b.title))
+        .map((c) => `<option value="${keyOf(c)}">${escapeHtml(c.title)} · ${TYPE_LABELS[c.type]}</option>`).join('');
+    }
+
+    async function open(id) {
+      const { item, choices, canEdit } = await api.get(`/content/path/${id}`);
+      path = { ...item, choices, editable: canEdit && can('paths') };
+      dirty = false;
+      setText('pathFormTitle', path.title);
+      const shown = statusOf(paths.find((p) => p.id === id) || path);
+      $('#pathStatus').className = `status ${shown}`;
+      $('#pathStatus').textContent = STATUS_LABELS[shown];
+      $('#pathDetails').href = editorLink({ type: 'path', id });
+      $('#pathEditor').hidden = false;
+      $$('[data-path-edit]').forEach((el) => { el.hidden = !path.editable; });
+      drawPaths();
+      drawSteps();
+    }
+
+    list.addEventListener('click', (e) => {
+      const button = e.target.closest('[data-path-id]');
+      if (!button || (dirty && !confirm('Leave this path without saving the new order?'))) return;
+      open(Number(button.dataset.pathId)).catch((err) => showToast(err.message));
+    });
+
+    $('#stepList').addEventListener('click', (e) => {
+      const button = e.target.closest('[data-step-do]');
+      if (!button) return;
+      const { key } = button.closest('.step-item').dataset;
+      const action = button.dataset.stepDo;
+      const i = path.steps.findIndex((s) => keyOf(s) === key);
+      const [step] = path.steps.splice(i, 1);
+      if (action === 'milestone') path.steps.splice(i, 0, { ...step, milestone: !step.milestone });
+      if (action === 'up') path.steps.splice(i - 1, 0, step);
+      if (action === 'down') path.steps.splice(i + 1, 0, step);
+      dirty = true;
+      drawSteps();
+      $(`[data-key="${key}"] [data-step-do="${action}"]`)?.focus();
+    });
+
+    $('#addStepBtn').addEventListener('click', () => {
+      const step = path.choices.find((c) => keyOf(c) === $('#addStep').value);
+      if (!step) return;
+      path.steps.push({ ...step, milestone: false });
+      dirty = true;
+      drawSteps();
+    });
+
+    $('#savePath').addEventListener('click', async (e) => {
+      await busy(e.currentTarget, async () => {
+        await api.put(`/content/path/${path.id}/steps`, { steps: path.steps.map(({ type, id, milestone }) => ({ type, id, milestone })) });
+        dirty = false;
+        showToast('Order saved.');
+      });
+      drawSteps();
+    });
+    window.addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+
+    try {
+      await loadContent();
+      paths = content.filter((item) => item.type === 'path');
+      const wanted = Number(new URLSearchParams(location.search).get('id'));
+      const first = paths.find((p) => p.id === wanted) || paths[0];
+      if (first) await open(first.id);
+      else drawPaths();
+    } catch (err) { list.innerHTML = `<p class="panel-sub">${escapeHtml(err.message)}</p>`; }
+  }
+
+  /* ---------- 11. REPORTS ---------- */
+
+  // Saves the request in the history and downloads the file
+  async function downloadReport(type, period) {
+    const { id } = await api.post('/admin/reports', { type, period: String(period) });
+    location.href = `/api/admin/reports/${id}/download`;
+    showToast('The CSV file is downloading.');
+  }
+
+  async function initReports() {
+    const cards = $('#reportCards');
+    if (!cards) return;
+    const nameOf = (type) => REPORT_TYPES.find((r) => r.id === type).name;
+
+    cards.innerHTML = REPORT_TYPES.map((r) => `
+      <article class="card">
+        <div class="stat-top"><span class="icon-tile">${icon(r.icon)}</span><span class="pill">CSV</span></div>
+        <h3 class="card-title">${r.name}</h3>
+        <p class="card-text">${r.desc}</p>
+        <button class="btn btn-secondary btn-sm" type="button" data-report="${r.id}" aria-label="Generate ${r.name}">Generate</button>
+      </article>`).join('');
+    $('#repType').innerHTML = optionList(REPORT_TYPES.map((r) => [r.id, r.name]));
+    $('#repRange').innerHTML = optionList(['7', '30', '90', 'year'].map((p) => [p, PERIODS[p]]), '30');
+
+    async function loadHistory() {
+      const body = $('#exportBody');
+      try {
+        const { exports } = await api.get('/admin/reports');
+        if (!exports.length) { tableMessage(body, 'No exports yet. Generate a report to add it here.'); return; }
+        body.innerHTML = exports.map((x) => `
+          <tr>
+            <td class="cell-title">${nameOf(x.type)}</td>
+            <td class="cell-sub">${PERIODS[x.period]}</td>
+            <td class="cell-sub">${escapeHtml(x.requestedBy || 'Deleted account')}</td>
+            <td class="cell-sub">${formatTime(x.createdAt)}</td>
+            <td class="cell-actions"><a class="btn btn-secondary btn-sm btn-icon" href="/api/admin/reports/${x.id}/download" title="Download" aria-label="Download ${nameOf(x.type)}">${icon('download')}</a></td>
+          </tr>`).join('');
+      } catch (err) { tableMessage(body, err.message); }
+    }
+    const generate = (button, type) => busy(button, async () => {
+      await downloadReport(type, $('#repRange').value);
+      await loadHistory();
+    });
+
+    $('#reportForm').addEventListener('submit', (e) => { e.preventDefault(); generate($('[type=submit]', e.target), $('#repType').value); });
+    cards.addEventListener('click', (e) => {
+      const button = e.target.closest('[data-report]');
+      if (button) generate(button, button.dataset.report);
+    });
+    await loadHistory();
+  }
+
+  /* ---------- 12. ACTIVITY ---------- */
+
+  async function initActivity() {
+    const body = $('#actBody');
+    if (!body) return;
+    let latest = 0;
+
+    async function load(page = 1) {
+      const query = new URLSearchParams({ page, search: $('#globalSearch').value.trim(), category: $('#actCategory').value });
+      const request = ++latest;
+      let data;
+      try { data = await api.get(`/admin/activity?${query}`); }
+      catch (err) { tableMessage(body, err.message); return; }
+      if (request !== latest) return;
+      setText('actCount', plural(data.pagination.total, 'event'));
+      $$('[data-act-stat]').forEach((el) => { el.textContent = data.counts[el.dataset.actStat].toLocaleString('en-US'); });
+      drawPager('actPager', data.pagination, load);
+      if (!data.events.length) { tableMessage(body, 'No events match these filters.'); return; }
+      body.innerHTML = data.events.map((a) => `
+        <tr>
+          <td><span class="feed-time">${formatTime(a.createdAt)}</span></td>
+          <td class="cell-title">${escapeHtml(a.actor)}</td>
+          <td>${escapeHtml(a.action)}</td>
+          <td class="cell-sub">${escapeHtml(a.target)}</td>
+          <td><span class="role-tag">${a.category}</span></td>
+        </tr>`).join('');
+    }
+    $('#globalSearch').addEventListener('input', debounce(() => load()));
+    $('#actCategory').addEventListener('change', () => load());
+    await load();
+  }
+
+  /* ---------- 13. START ---------- */
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    let role = null;
+    try { role = localStorage.getItem('ce-role'); } catch (err) { /* shown as administrator until the server answers */ }
+    applyRole(role);
     initSidebar();
-    initRoleSwitch();
-    initRangeTabs();
-    initResetDemo();
-    initDelegatedClicks();
-    initFilters();
-    initContentTabs();
-    initUserModal();
-    initEditor();
-    initPaths();
-    initRoles();
-    initReports();
     initUserTabs();
 
-    renderChart();
-    renderPaths();
-    renderFeed();
-    refreshAll();
-    applyRoleRules();
+    let me;
+    try { me = await loadMe(); } catch (err) { showToast(err.message); return; }
+    showWaiting().catch(() => {});
 
-    // users-management.html?edit=ID opens that user's form (used by the dashboard)
-    const editId = Number(new URLSearchParams(window.location.search).get('edit'));
-    if (editId && USERS.some((u) => u.id === editId)) openUserModal(editId);
+    const params = new URLSearchParams(location.search);
+    const openUser = initUsersPage(me);
+    const search = $('#globalSearch');
+    if (search && params.get('search')) search.value = params.get('search');
+    // The editor has no list, so a search there opens the content list
+    if ($('#contentForm')) {
+      search?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') location.href = `content-management.html?search=${encodeURIComponent(search.value.trim())}`;
+      });
+    }
+    if ($('#usersBody') || $('#userRows')) {
+      $('#globalSearch').addEventListener('input', debounce(() => loadUsers()));
+      ['statusFilter', 'roleFilter'].forEach((id) => document.getElementById(id)?.addEventListener('change', () => loadUsers()));
+    }
+
+    const results = await Promise.allSettled([
+      initDashboard(), loadUsers(), initPermissions(), initContentList(), initQueue(), initEditor(), initPaths(), initReports(), initActivity()
+    ]);
+    results.filter((r) => r.status === 'rejected').forEach((r) => showToast(r.reason.message));
+
+    // users-management.html?edit=ID opens that account (used by the dashboard)
+    const editId = Number(params.get('edit'));
+    if (openUser && users.some((u) => u.id === editId)) openUser(editId);
   });
 })();
