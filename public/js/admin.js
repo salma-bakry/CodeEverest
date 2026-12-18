@@ -117,8 +117,8 @@
   // Audit log. category: Account | Content | Access | Security
   const ACTIVITY = [
     { time: 'Today, 09:14', user: 'Nour Khaled', action: 'Published lesson', target: 'Python Loops', category: 'Content' },
-    { time: 'Today, 08:52', user: 'Omar Ali', action: 'Signed in', target: 'omar.ali@example.com', category: 'Account' },
-    { time: 'Today, 08:40', user: 'Unknown user', action: 'Failed sign-in (3 attempts)', target: 'mariam.samir@example.com', category: 'Security' },
+    { time: 'Today, 08:52', user: 'Omar Ali', action: 'Logged in', target: 'omar.ali@example.com', category: 'Account' },
+    { time: 'Today, 08:40', user: 'Unknown user', action: 'Failed login (3 attempts)', target: 'mariam.samir@example.com', category: 'Security' },
     { time: 'Today, 08:31', user: 'Nour Khaled', action: 'Submitted for review', target: 'Intro to Functions', category: 'Content' },
     { time: 'Yesterday, 17:20', user: 'Karim Fathy', action: 'Changed role', target: 'Nour Khaled: Student → Content Author', category: 'Access' },
     { time: 'Yesterday, 16:05', user: 'Karim Fathy', action: 'Suspended account', target: 'Mariam Samir', category: 'Access' },
@@ -402,7 +402,7 @@
   function userRowHtml(u, isUsersPage) {
     const editBtn = isUsersPage
       ? `<button class="btn btn-secondary btn-sm" type="button" data-user-edit="${u.id}">Edit</button>`
-      : `<button class="btn btn-secondary btn-sm" type="button" data-user-action="edit" data-name="${escapeHtml(u.name)}">Edit</button>`;
+      : `<a class="btn btn-secondary btn-sm" href="users-management.html?edit=${u.id}">Edit</a>`;
     const toggleBtn = isUsersPage
       ? `<button class="btn btn-secondary btn-sm" type="button" data-user-toggle="${u.id}">${u.status === 'suspended' ? 'Activate' : 'Suspend'}</button>`
       : '';
@@ -1178,7 +1178,7 @@
     const stats = {
       total: ACTIVITY.length,
       today: ACTIVITY.filter((a) => /^(Today|Just now)/.test(a.time)).length,
-      logins: ACTIVITY.filter((a) => a.action === 'Signed in').length,
+      logins: ACTIVITY.filter((a) => /^(Logged|Signed) in$/.test(a.action)).length,
       failed: ACTIVITY.filter((a) => a.action.startsWith('Failed')).length
     };
     $$('[data-act-stat]').forEach((el) => { el.textContent = stats[el.dataset.actStat]; });
@@ -1312,12 +1312,6 @@
         return;
       }
 
-      const dashEdit = e.target.closest('[data-user-action="edit"]');
-      if (dashEdit) {
-        showToast(`Demo: editing ${dashEdit.dataset.name} opens the user form on the User Management page.`);
-        return;
-      }
-
       const userEdit = e.target.closest('[data-user-edit]');
       if (userEdit) {
         openUserModal(Number(userEdit.dataset.userEdit));
@@ -1381,5 +1375,9 @@
     renderFeed();
     refreshAll();
     applyRoleRules();
+
+    // users-management.html?edit=ID opens that user's form (used by the dashboard)
+    const editId = Number(new URLSearchParams(window.location.search).get('edit'));
+    if (editId && USERS.some((u) => u.id === editId)) openUserModal(editId);
   });
 })();

@@ -26,8 +26,8 @@
 /* ---------- Mountain drawing (SVG) ---------- */
 .rm-stop-top    { stop-color: rgb(var(--c-surface-container-highest)); }
 .rm-stop-bottom { stop-color: rgb(var(--c-surface-container)); }
-.rm-glow-in     { stop-color: rgb(var(--c-amber)); stop-opacity: 0.4; }
-.rm-glow-out    { stop-color: rgb(var(--c-amber)); stop-opacity: 0; }
+.rm-glow-in     { stop-color: rgb(var(--c-amber-bright)); stop-opacity: 0.4; }
+.rm-glow-out    { stop-color: rgb(var(--c-amber-bright)); stop-opacity: 0; }
 
 .rm-back  { fill: rgb(var(--c-surface-container)); opacity: 0.9; }
 .rm-cloud { fill: rgb(var(--c-on-surface)); opacity: 0.06; }
@@ -165,7 +165,7 @@
   background: none;
   box-shadow: none;
 }
-.rm-node.boss .shield { font-size: 56px; color: rgb(var(--c-amber)); }
+.rm-node.boss .shield { font-size: 56px; color: rgb(var(--c-amber-bright)); }
 .rm-node.boss.locked .shield { color: rgb(var(--c-outline)); }
 .rm-node.boss .boss-check {
   position: absolute;
@@ -181,7 +181,7 @@
   border-radius: 0;
   background: none;
 }
-.rm-node.summit .summit-flag { font-size: 72px; color: rgb(var(--c-amber)); }
+.rm-node.summit .summit-flag { font-size: 72px; color: rgb(var(--c-amber-bright)); }
 .rm-node.summit .rm-label {
   top: auto;
   bottom: calc(100% + var(--space-2));
@@ -260,7 +260,7 @@
 .rm-legend .here   { color: rgb(var(--c-secondary)); }
 .rm-legend .ready  { color: rgb(var(--c-on-surface)); }
 .rm-legend .locked { color: rgb(var(--c-outline)); }
-.rm-legend .amber  { color: rgb(var(--c-amber)); }
+.rm-legend .amber  { color: rgb(var(--c-amber-bright)); }
 
 /* ---------- Motion preferences ---------- */
 @media (prefers-reduced-motion: reduce) {

@@ -13,35 +13,35 @@ window.ROADMAP = {
       id: "variables", type: "lesson", state: "completed",
       label: "Variables", title: "Variables", minutes: 15,
       desc: "Store information in named boxes called variables.",
-      href: "lesson.html",
+      href: "lesson.html?lesson=1",
       x: 483, y: 767
     },
     {
       id: "quiz-strings", type: "quiz", state: "completed",
       label: "Quiz: Strings · 92%", title: "Quiz: Strings",
       desc: "You scored 92% on the Strings quiz. You can retake it any time.",
-      href: "lesson.html",
+      href: "quiz.html?lesson=2",
       x: 777, y: 742
     },
     {
       id: "boss-1", type: "boss", state: "completed",
       label: "Boss Fight · Unit 1 ✓", title: "Boss Fight · Unit 1",
       desc: "You finished the Unit 1 Boss Fight. On to Unit 2!",
-      cta: "Review result", href: "boss-fight.html",
+      cta: "Review result", href: "quiz.html?lesson=3",
       x: 1058, y: 720
     },
     {
       id: "conditionals", type: "lesson", state: "current",
       label: "Conditionals", title: "Conditionals", minutes: 18,
       desc: "Make your programs decide. Learn if, elif and else with a trail-difficulty example.",
-      cta: "Continue Climbing", href: "lesson.html",
+      cta: "Continue climbing", href: "lesson.html?lesson=4",
       x: 1031, y: 602
     },
     {
       id: "loops", type: "lesson", state: "available",
       label: "Loops · Lesson · 20 min", title: "Loops", minutes: 20,
       desc: "Repeat actions without copying your code. Learn for and while loops.",
-      cta: "Start lesson", href: "lesson.html",
+      cta: "Start lesson", href: "lesson.html?lesson=5",
       x: 723, y: 573
     },
     {
@@ -105,7 +105,7 @@ window.ROADMAP = {
   var TYPE   = { lesson: "LESSON", quiz: "QUIZ", challenge: "CHALLENGE", boss: "BOSS FIGHT", project: "PROJECT", summit: "SUMMIT" };
   var STATUS = { completed: "COMPLETED", current: "IN PROGRESS", available: "READY", locked: "LOCKED" };
   var ICON   = { completed: "check", current: "flag", available: "play_arrow", locked: "" };
-  var CTA    = { completed: "Review", current: "Continue Climbing", available: "Start", locked: "Locked" };
+  var CTA    = { completed: "Review", current: "Continue climbing", available: "Start", locked: "Locked" };
 
   var layer = document.getElementById("rmNodes");
   var pop = {

@@ -200,6 +200,7 @@ body{overflow:hidden}
   gap:var(--gap-2);
 }
 .m-brand{display:none;align-self:flex-start;margin-bottom:var(--gap-1)}
+.m-brand svg path:first-child{fill:rgb(var(--c-brand))}   /* follows the theme */
 
 .auth-head{display:flex;flex-direction:column;gap:var(--gap-1)}
 .auth-head .h1{font-size:clamp(1.4rem,2.2vw,1.75rem);line-height:1.2}

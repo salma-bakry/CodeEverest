@@ -58,8 +58,6 @@ main::after {                       /* faint dot grid */
   position: relative;
   overflow: hidden;
   gap: var(--space-5);
-  padding: var(--space-8) var(--space-6);
-  border-color: rgb(var(--c-outline-variant) / 0.45);
   transition: border-color var(--t-base), box-shadow var(--t-base);
   animation: ob-rise 0.6s var(--ease-out) both;   /* replays each time a step is shown */
 }
@@ -254,7 +252,7 @@ main::after {                       /* faint dot grid */
   .chip { min-height: 44px; padding: 10px var(--space-4); font-size: 13px; display: inline-flex; align-items: center; }
   .chips-row { gap: 10px; }
   .opt { min-height: 52px; padding: var(--space-3); font-size: 15px; }
-  .ob-actions .btn { min-height: 48px; font-size: 15px; }
+  .ob-actions .btn { min-height: 48px; font-size: var(--fs-lead); }
 
   /* Back / Next stay reachable at the bottom while the step scrolls */
   .ob-actions {

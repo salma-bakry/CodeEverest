@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Platform activity · Code Everest</title>
+  <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
   <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/global.css" />
@@ -122,12 +123,16 @@
             </select>
           </div>
 
-          <button class="ic" type="button" aria-label="Notifications">
-            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
-            <span class="notif-dot" aria-hidden="true"></span>
+          <button class="ic" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">
+            <span class="icon material-symbols-outlined">light_mode</span>
           </button>
 
-          <div class="avatar" aria-label="Signed in as Karim Fathy">KF</div>
+          <a class="ic" href="approvals.html" aria-label="Notifications">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+            <span class="notif-dot" aria-hidden="true"></span>
+          </a>
+
+          <div class="avatar" aria-label="Logged in as Karim Fathy">KF</div>
         </div>
       </header>
 
@@ -163,12 +168,12 @@
               <p class="stat-value" data-act-stat="today">0</p>
             </article>
             <article class="card stat-card">
-              <div class="stat-top"><span class="stat-label">Sign-ins</span>
+              <div class="stat-top"><span class="stat-label">Logins</span>
                 <span class="icon-tile success"><span class="material-symbols-outlined" aria-hidden="true">login</span></span></div>
               <p class="stat-value" data-act-stat="logins">0</p>
             </article>
             <article class="card stat-card">
-              <div class="stat-top"><span class="stat-label">Failed sign-ins</span>
+              <div class="stat-top"><span class="stat-label">Failed logins</span>
                 <span class="icon-tile danger"><span class="material-symbols-outlined" aria-hidden="true">gpp_bad</span></span></div>
               <p class="stat-value" data-act-stat="failed">0</p>
             </article>
@@ -215,6 +220,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="../js/common.js" defer></script>
   <script src="../js/admin.js" defer></script>
 </body>
 </html>

@@ -3,15 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard - Code Everest</title>
+  <title>Dashboard · Code Everest</title>
   <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
-  <!-- Load order: variables, global, components, extras (page sits in a folder next to css/ and js/) -->
+  <!-- Load order: variables, global, components, then this page's css (page sits in a folder next to css/ and js/) -->
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/components.css">
-  <link rel="stylesheet" href="../css/extras.css">
-<link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
 </head>
 <body>
   <div id="prog"></div>
@@ -24,7 +23,7 @@
         <span class="logo-text">Code <span>Everest</span></span>
       </a>
 
-      <nav class="nav" aria-label="Main">
+      <nav class="nav" aria-label="Main navigation">
         <a class="nl on" href="dashboard.html" aria-current="page">Dashboard</a>
         <a class="nl" href="roadmap.html">Roadmap</a>
         <a class="nl" href="lesson.html">Lessons</a>
@@ -38,10 +37,10 @@
           <span><span class="material-symbols-outlined text-secondary">bolt</span>3,450 XP</span>
         </div>
         <span class="header-divider"></span>
-        <button class="ic" type="button" title="Notifications" aria-label="Notifications">
+        <a class="ic" href="progress.html#activityTitle" title="Notifications" aria-label="Notifications">
           <span class="material-symbols-outlined">notifications</span>
           <span class="notif-dot"></span>
-        </button>
+        </a>
         <button class="ic" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">
           <span class="material-symbols-outlined">light_mode</span>
         </button>
@@ -193,13 +192,13 @@
     <div class="footer-inner">
       <div class="footer-bottom footer-bottom-flat">
         <span>&copy; 2026 Code Everest</span>
-        <div class="links"><a href="about.html">About</a></div>
+        <div class="links"><a href="../index.html#team">About</a></div>
       </div>
     </div>
   </footer>
 
   <script src="../js/common.js"></script>
-  <script src="../js/level-badge.js"></script>
+  <script src="../js/levelBadge.js"></script>
   <script src="../js/dashboard.js"></script>
 </body>
 </html>

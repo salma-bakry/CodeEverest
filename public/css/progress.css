@@ -44,7 +44,6 @@
 .stat-card {
   --accent: var(--c-primary); /* each card only changes this one color */
   gap: var(--space-3);
-  padding: var(--space-5);
 }
 .stat-card.is-secondary {
   --accent: var(--c-secondary);
@@ -169,7 +168,7 @@
   background: rgb(var(--c-secondary));
 }
 .progress-fill.fill-amber {
-  background: rgb(var(--c-amber));
+  background: rgb(var(--c-amber-bright));
 }
 
 .activity-list {
@@ -327,7 +326,6 @@
 
 .ach {
   gap: var(--space-2);
-  padding: var(--space-5);
 }
 .ach-icon {
   width: 44px;
