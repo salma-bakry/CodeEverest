@@ -8,6 +8,7 @@ const router = express.Router();
 router.use(requireLogin);
 
 router.get('/', loadLearner, profile.show);
+router.get('/languages', profile.languages);
 router.put('/', loadLearner, profile.update);
 router.get('/placement', profile.placementQuestions);
 router.post('/placement', profile.placementResult);

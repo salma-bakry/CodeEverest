@@ -7,10 +7,25 @@ const { cleanUserInput, validateUserInput } = require('../validators/user_admin.
 const { DAYS, MINUTES, validatePreferences, validateLevel } = require('../validators/profile.validator');
 
 const hasErrors = (errors) => Object.keys(errors).length > 0;
+const COMING_SOON = 'This language is coming soon. Choose another one.';
+
+// The languages, and which ones already have lessons
+async function languages(req, res) {
+  res.json({ languages: (await learners.findLanguages()).map(({ name, ready }) => ({ name, ready })) });
+}
+
+// Returns { id } for a language that students can choose, otherwise { error }.
+// Someone who already learns a language may keep it.
+async function chooseLanguage(name, currentId = null) {
+  const language = (await learners.findLanguages()).find((l) => l.name === name);
+  if (!language) return { error: 'Choose a language.' };
+  return language.ready || language.id === currentId ? { id: language.id } : { error: COMING_SOON };
+}
 
 async function show(req, res) {
   const { learner } = req;
-  const [options, choices] = await Promise.all([profiles.findOptions(), profiles.findChoices(learner.id)]);
+  const [options, choices, all] = await Promise.all([
+    profiles.findOptions(), profiles.findChoices(learner.id), learners.findLanguages()]);
   res.json({
     profile: {
       fullName: learner.fullName,
@@ -20,7 +35,12 @@ async function show(req, res) {
       ...choices,
     },
     path: learner.path,
-    options: { ...options, days: DAYS, minutes: MINUTES },
+    options: {
+      ...options,
+      days: DAYS,
+      minutes: MINUTES,
+      comingSoon: all.filter((l) => !l.ready && l.id !== learner.languageId).map((l) => l.name),
+    },
   });
 }
 
@@ -35,8 +55,8 @@ async function scorePlacement(languageId, answers) {
 }
 
 async function placementQuestions(req, res) {
-  const languageId = await profiles.findLanguageId(String(req.query.language ?? ''));
-  if (!languageId) return res.status(400).json({ errors: { language: 'Choose a language.' } });
+  const { id: languageId, error } = await chooseLanguage(req.query.language);
+  if (error) return res.status(400).json({ errors: { language: error } });
   const questions = await quizzes.findPlacement(languageId);
   res.json({ questions: questions.map(({ id, text, options }) => ({ id, text, options })) });
 }
@@ -44,8 +64,8 @@ async function placementQuestions(req, res) {
 // Shows the result of the test and the path that fits. Nothing is saved yet.
 async function placementResult(req, res) {
   const levelError = validateLevel(req.body?.level);
-  const languageId = await profiles.findLanguageId(String(req.body?.language ?? ''));
-  if (levelError || !languageId) return res.status(400).json({ message: levelError ?? 'Choose a language.' });
+  const { id: languageId, error } = await chooseLanguage(req.body?.language);
+  if (levelError || error) return res.status(400).json({ message: levelError ?? error });
 
   const result = await scorePlacement(languageId, req.body.answers);
   const path = await learners.findPath(languageId, recommendedDifficulty(req.body.level, result.score));
@@ -58,8 +78,8 @@ async function finishOnboarding(req, res) {
   const errors = validatePreferences(body, goals);
   const levelError = validateLevel(body.level);
   if (levelError) errors.level = levelError;
-  const languageId = errors.language ? null : await profiles.findLanguageId(body.language);
-  if (!languageId) errors.language = 'Choose a language.';
+  const { id: languageId, error } = await chooseLanguage(body.language);
+  if (error) errors.language = error;
   if (hasErrors(errors)) return res.status(400).json({ errors });
 
   const userId = req.session.user.id;
@@ -83,8 +103,8 @@ async function update(req, res) {
   const { goals } = await profiles.findOptions();
   const account = { ...cleanUserInput(body), password: '' }; // the password is not changed here
   const errors = { ...validatePreferences(body, goals), ...validateUserInput(account, { requirePassword: false }) };
-  const languageId = errors.language ? null : await profiles.findLanguageId(body.language);
-  if (!languageId) errors.language = 'Choose a language.';
+  const { id: languageId, error: languageError } = await chooseLanguage(body.language, learner.languageId);
+  if (languageError) errors.language = languageError;
   if (hasErrors(errors)) return res.status(400).json({ errors });
 
   // A new language means a new path. Progress on the old path is kept.
@@ -111,4 +131,4 @@ async function update(req, res) {
   res.json({ message: 'Your changes were saved.', path });
 }
 
-module.exports = { show, placementQuestions, placementResult, finishOnboarding, update };
+module.exports = { languages, show, placementQuestions, placementResult, finishOnboarding, update };

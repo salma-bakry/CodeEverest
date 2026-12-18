@@ -3,11 +3,8 @@
    Dark mode only.
 
    Fonts (Inter, Plus Jakarta Sans, JetBrains Mono) and Material Symbols
-   icons are loaded below, so pages do NOT need any font <link> tags.
+   icons are loaded by the <link> tags at the top of every page. Copy them into a new page.
  */
-
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block");
 
 
 /* ---------- Reset ---------- */

@@ -99,12 +99,13 @@ async function findAnswers(attemptId, lessonId) {
 }
 
 // The question of an attempt with its correct option. optionIds holds the ids that may be picked.
-async function findAttemptQuestion(connection, attemptId, questionId) {
-  const [rows] = await connection.query(
+async function findAttemptQuestion(userId, attemptId, questionId) {
+  const [rows] = await db.query(
     `SELECT q.difficulty, q.explanation, x.answered_at AS answeredAt, o.id AS optionId, o.is_correct AS isCorrect
      FROM quiz_attempt_questions x JOIN questions q ON q.id = x.question_id
-     JOIN question_options o ON o.question_id = q.id WHERE x.attempt_id = ? AND x.question_id = ?`,
-    [attemptId, questionId]
+     JOIN question_options o ON o.question_id = q.id JOIN quiz_attempts a ON a.id = x.attempt_id
+     WHERE x.attempt_id = ? AND x.question_id = ? AND a.user_id = ?`,
+    [attemptId, questionId, userId]
   );
   if (!rows.length) return null;
   return {
@@ -116,13 +117,15 @@ async function findAttemptQuestion(connection, attemptId, questionId) {
   };
 }
 
+// Saves the answer and its XP. Returns false when the question was already answered.
 async function saveAnswer(connection, { attemptId, questionId, optionId, isCorrect, xp }) {
-  await connection.query(
-    `UPDATE quiz_attempt_questions SET option_id = ?, is_correct = ?, answered_at = CURRENT_TIMESTAMP
-     WHERE attempt_id = ? AND question_id = ?`,
-    [optionId, isCorrect, attemptId, questionId]
+  const [result] = await connection.query(
+    `UPDATE quiz_attempt_questions x JOIN quiz_attempts a ON a.id = x.attempt_id
+     SET x.option_id = ?, x.is_correct = ?, x.answered_at = CURRENT_TIMESTAMP, a.xp_earned = a.xp_earned + ?
+     WHERE x.attempt_id = ? AND x.question_id = ? AND x.answered_at IS NULL`,
+    [optionId, isCorrect, xp, attemptId, questionId]
   );
-  if (xp) await connection.query('UPDATE quiz_attempts SET xp_earned = xp_earned + ? WHERE id = ?', [xp, attemptId]);
+  return result.affectedRows > 0;
 }
 
 async function finishAttempt(connection, attemptId, score, xp) {

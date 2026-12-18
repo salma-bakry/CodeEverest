@@ -14,6 +14,7 @@ const {
 const { ROLE_LIST } = require('../config/roles');
 const { parseId } = require('../validators/common.validator');
 const { sendServerError } = require('../services/server_error.service');
+const { store } = require('../config/session');
 
 const SALT_ROUNDS = 10;
 const MAX_SEARCH_LENGTH = 100;
@@ -107,6 +108,7 @@ async function resetPassword(req, res) {
     if (!user) return;
     await adminUsers.updatePasswordHash(user.id, await bcrypt.hash(password, SALT_ROUNDS));
     await adminUsers.endSessions(user.id); // someone who knew the old password is logged out
+    store.forgetUser(user.id);
     await log(req, 'Reset password', user.email);
     res.json({ message: 'Password reset.' });
   } catch (error) {

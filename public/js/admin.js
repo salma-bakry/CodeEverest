@@ -18,6 +18,12 @@
     active: 'Active', suspended: 'Inactive',
     draft: 'Draft', review: 'In review', published: 'Published', rejected: 'Sent back'
   };
+  // Requests of authors to change live content
+  const CHANGE_LABELS = {
+    edit: { pending: 'Edit waiting', sent_back: 'Edit sent back', approved: 'Edit approved' },
+    delete: { pending: 'Deletion waiting', sent_back: 'Deletion sent back', approved: 'Deleted' }
+  };
+  const EMPTY_PATH = 'Publish at least one lesson of this path first.';
   const TYPE_LABELS = { path: 'Learning path', lesson: 'Lesson', quiz: 'Quiz', challenge: 'Challenge', boss_fight: 'Boss Fight' };
   const TYPE_ICONS = { path: 'route', lesson: 'menu_book', quiz: 'quiz', challenge: 'code', boss_fight: 'bolt' };
   const TYPE_TONES = { path: '', lesson: 'info', quiz: 'warn', challenge: 'success', boss_fight: 'danger' };
@@ -26,7 +32,7 @@
 
   const WORKFLOW_HINTS = {
     draft: 'Complete the details, then submit the content for review.',
-    review: 'Waiting for an Administrator to publish it or send it back.',
+    review: 'Waiting for an Administrator to publish it or send it back. It can still be changed.',
     published: 'Live for learners.',
     rejected: 'Sent back. Make the changes and submit again.'
   };
@@ -39,14 +45,6 @@
     { id: 'activity', name: 'Platform activity', desc: 'Account, content and access events.', icon: 'history' }
   ];
   const PERIODS = { 7: 'Last 7 days', 30: 'Last 30 days', 90: 'Last 90 days', year: 'This year' };
-
-  // Sample AI suggestions (demo only)
-  const AI_SAMPLE = [
-    'Summary: keep it under 25 words so it fits the lesson card.',
-    'Code: add a comment that explains what the example prints.',
-    'Clarity: explain a new word before you use it in the text.',
-    'Accessibility: describe the code example in text for screen reader users.'
-  ];
 
   /* ---------- 2. HELPERS ---------- */
 
@@ -84,6 +82,8 @@
 
   // The status shown on screen. "Sent back" is a draft that an administrator returned.
   const statusOf = (item) => (item.sentBack ? 'rejected' : item.status === 'in_review' ? 'review' : item.status);
+  const changeTag = ({ action, state }) =>
+    `<span class="status ${{ pending: 'pending', sent_back: 'rejected', approved: 'approved' }[state]}">${CHANGE_LABELS[action][state]}</span>`;
   const editorLink = (item) => `content-editor.html?type=${item.type}&id=${item.id}`;
 
   function tableMessage(body, text) {
@@ -239,8 +239,8 @@
   async function showWaiting() {
     const dot = $('#waitingDot');
     if (!dot || document.body.dataset.role === 'author') return;
-    const { types } = await api.get('/content/overview');
-    dot.hidden = !types.some((type) => type.counts.in_review);
+    const { types, changesWaiting } = await api.get('/content/overview');
+    dot.hidden = !changesWaiting && !types.some((type) => type.counts.in_review);
   }
 
   function initSidebar() {
@@ -267,7 +267,10 @@
   const FEED_STYLE = {
     'Published content': ['success', 'publish'], 'Submitted for review': ['info', 'rate_review'],
     'Sent back content': ['danger', 'block'], 'Created content': ['success', 'add_circle'],
-    'Updated path order': ['info', 'route'], 'Unpublished content': ['danger', 'visibility_off'], 'Deleted draft': ['danger', 'delete']
+    'Updated path order': ['info', 'route'], 'Unpublished content': ['danger', 'visibility_off'], 'Deleted draft': ['danger', 'delete'],
+    'Deleted content': ['danger', 'delete'], 'Edited content': ['info', 'edit_note'], 'Asked to change content': ['info', 'rate_review'],
+    'Asked to delete content': ['danger', 'rate_review'], 'Approved change': ['success', 'check'], 'Approved deletion': ['danger', 'delete'],
+    'Sent back change': ['danger', 'undo'], 'Sent back deletion': ['danger', 'undo'], 'Withdrew a request': ['info', 'close']
   };
 
   function renderDashboard(data) {
@@ -538,7 +541,8 @@
   }
 
   function titleCell(item) {
-    const comment = item.comment ? `<div class="cell-sub">Comment: ${escapeHtml(item.comment)}</div>` : '';
+    const text = item.comment || item.change?.comment;
+    const comment = text ? `<div class="cell-sub">Comment: ${escapeHtml(text)}</div>` : '';
     return `<td><div class="cell-title">${escapeHtml(item.title)}</div><div class="cell-sub">${TYPE_LABELS[item.type]}</div>${comment}</td>`;
   }
 
@@ -550,14 +554,14 @@
     function draw() {
       const status = $('#contentStatus').value;
       const rows = content.filter((item) =>
-        (activeType === 'all' || item.type === activeType) && (status === 'all' || statusOf(item) === status) && matchesSearch(item));
+        (activeType === 'all' || item.type === activeType) && (status === 'all' || (status === 'change' ? item.change : statusOf(item) === status)) && matchesSearch(item));
       setText('contentCount', plural(rows.length, 'item'));
       if (!rows.length) { tableMessage(body, 'No content matches these filters.'); return; }
       body.innerHTML = rows.map((item) => `
         <tr>
           ${titleCell(item)}
           <td class="cell-sub">${escapeHtml(item.path || '–')}</td>
-          <td>${statusTag(statusOf(item))}</td>
+          <td><div class="tag-row">${statusTag(statusOf(item))}${item.change ? changeTag(item.change) : ''}</div></td>
           <td class="cell-sub">${formatDate(item.updatedAt)}</td>
           <td class="cell-actions"><div class="row-actions">
             <a class="btn btn-secondary btn-sm" href="${editorLink(item)}" aria-label="Open ${escapeHtml(item.title)}">Open</a>
@@ -589,20 +593,23 @@
     if (!body) return;
 
     function draw() {
-      const rows = content.filter((item) => item.status === 'in_review' && matchesSearch(item));
+      const waiting = content.filter((item) => item.status === 'in_review' || item.change?.state === 'pending');
+      const rows = waiting.filter(matchesSearch);
+      $('[data-count="review"]').textContent = waiting.length;
       setText('queueCount', `${rows.length} waiting`);
       if (!rows.length) { tableMessage(body, 'Nothing is waiting for review.'); return; }
       body.innerHTML = rows.map((item) => `
         <tr>
           ${titleCell(item)}
-          <td class="cell-sub">${escapeHtml(item.author || '–')}</td>
+          <td class="cell-sub">${escapeHtml((item.change || item).author || '–')}</td>
           <td class="cell-sub">${escapeHtml(item.path || '–')}</td>
-          <td class="cell-sub">${formatDate(item.updatedAt)}</td>
+          <td class="cell-sub">${formatDate((item.change || item).updatedAt)}</td>
           <td class="cell-actions"><div class="row-actions" data-type="${item.type}" data-id="${item.id}">
-            <a class="btn btn-secondary btn-sm" href="${editorLink(item)}">Open</a>
-            ${can('publish') ? '<button class="btn btn-primary btn-sm" type="button" data-do="published">Publish</button>' : ''}
-            ${can('approve') ? '<button class="btn btn-secondary btn-sm" type="button" data-do="draft">Send back</button>' : ''}
-          </div></td>
+            ${item.change ? changeTag(item.change) : ''}
+            <a class="btn btn-secondary btn-sm" href="${editorLink(item)}" aria-label="${item.change ? 'Compare' : 'Open'} ${escapeHtml(item.title)}">${item.change ? 'Compare' : 'Open'}</a>
+            ${can('publish') && !item.change ? `<button class="btn btn-primary btn-sm" type="button" data-do="published" ${item.canPublish ? '' : 'disabled'}>Publish</button>` : ''}
+            ${can('approve') && !item.change ? '<button class="btn btn-secondary btn-sm" type="button" data-do="draft">Send back</button>' : ''}
+          </div>${item.canPublish ? '' : `<div class="cell-sub">${EMPTY_PATH}</div>`}</td>
         </tr>`).join('');
     }
 
@@ -614,7 +621,7 @@
         $('#decidedBody').innerHTML = decisions.map((d) => `
           <tr>
             ${titleCell(d)}
-            <td>${statusTag(d.toStatus === 'published' ? 'published' : d.fromStatus === 'in_review' ? 'rejected' : 'draft')}</td>
+            <td>${d.action ? changeTag(d) : statusTag(d.toStatus === 'published' ? 'published' : d.fromStatus === 'in_review' ? 'rejected' : 'draft')}</td>
             <td class="cell-sub">${formatTime(d.createdAt)}</td>
           </tr>`).join('');
       }
@@ -683,6 +690,42 @@
       </li>`;
   }
 
+  // What a request changes, as [{ label, before, after, code }]
+  const COMPARED = {
+    title: 'Title', difficulty: 'Difficulty', language: 'Programming language', pathId: 'Learning path', unit: 'Unit', lessonId: 'Lesson',
+    minutes: 'Minutes to read', xp: 'XP reward', summary: 'Summary', instructions: 'Instructions', explanation: 'Lesson text',
+    exampleCode: 'Code example', details: 'Going deeper', task: 'Your turn', taskChecks: 'A correct answer must contain',
+    starterCode: 'Starter code', exampleInput: 'Example input', exampleOutput: 'Example output', hints: 'Hints', tests: 'Tests', steps: 'Steps in order'
+  };
+  const CODE_FIELDS = ['exampleCode', 'taskChecks', 'starterCode', 'tests'];
+
+  function findDifferences(now, next, options) {
+    const titleOf = (list, id) => list.find((entry) => entry.id === id)?.title ?? '';
+    const asText = {
+      pathId: (id) => titleOf(options.paths, id),
+      lessonId: (id) => titleOf(options.lessons, id),
+      hints: (hints) => hints.join('\n'),
+      tests: (tests) => tests.map((t) => `${t.input} → ${t.expected}${t.hidden ? ' (hidden)' : ''}`).join('\n'),
+      steps: (steps) => steps.map((s, i) => `${i + 1}. ${s.title} · ${TYPE_LABELS[s.type]}${s.milestone ? ' · Roadmap stop' : ''}`).join('\n')
+    };
+    const show = (name, value) => (value == null ? '' : String(asText[name] ? asText[name](value) : value).trim());
+    const rows = Object.entries(COMPARED)
+      .filter(([name]) => name in now)
+      .map(([name, label]) => ({ label, before: show(name, now[name]), after: show(name, next[name]), code: CODE_FIELDS.includes(name) }));
+
+    const question = (q) => (q ? [`${q.text}`, ...q.options.map((option, i) => `${i === q.correct ? '✓' : '–'} ${option}`),
+      `${q.topic} · ${QUESTION_LEVELS[q.difficulty]}`, q.explanation || ''].join('\n').trim() : '');
+    if (now.questions) {
+      now.questions.forEach((q, i) => rows.push({ label: `Question ${i + 1}`, before: question(q), after: question(next.questions.find((n) => n.id === q.id)) }));
+      next.questions.filter((n) => !now.questions.some((q) => q.id === n.id))
+        .forEach((n) => rows.push({ label: 'New question', before: '', after: question(n) }));
+      const order = (item) => item.questions.filter((q) => now.questions.some((n) => n.id === q.id) && next.questions.some((n) => n.id === q.id))
+        .map((q, i) => `${i + 1}. ${now.questions.find((n) => n.id === q.id).text}`).join('\n');
+      rows.push({ label: 'Order of the questions', before: order(now), after: order(next) });
+    }
+    return rows.filter((row) => row.before !== row.after);
+  }
+
   async function initEditor() {
     const form = $('#contentForm');
     if (!form) return;
@@ -694,8 +737,12 @@
     let type = TYPE_LABELS[params.get('type')] ? params.get('type') : 'lesson';
     let id = Number(params.get('id')) || null;
     let status = 'draft';          // draft | review | published | rejected
-    let editable = can(type === 'path' ? 'paths' : 'create');
-    let canDelete = false;
+    const mayWrite = () => can(type === 'path' ? 'paths' : 'create');
+    let editMode = 'now';          // 'now', 'approval' (an administrator decides) or null
+    let deleteMode = null;
+    let editable = mayWrite();
+    let change = null;             // the open request to change or delete this content
+    let canPublish = true;         // false for a path without a published lesson
     let dirty = false;
 
     const field = (name) => form.elements[name];
@@ -767,26 +814,63 @@
         step.classList.toggle('done', i < stage);
         step.classList.toggle('current', i === stage);
       });
-      setText('workflowHint', comment ? `Sent back: ${comment}` : WORKFLOW_HINTS[status]);
+      setText('workflowHint', comment ? `Sent back: ${comment}`
+        : status === 'review' && !canPublish ? `${WORKFLOW_HINTS.review} ${EMPTY_PATH}` : WORKFLOW_HINTS[status]);
 
       const isDraft = stage === 0;
-      const show = { saveBtn: editable, submitBtn: isDraft && can('submit') && (id || editable), publishBtn: status === 'review' && can('publish'),
-        rejectBtn: status === 'review' && can('approve'), unpublishBtn: status === 'published' && can('publish'), deleteBtn: canDelete && editable };
+      const show = { saveBtn: editable, submitBtn: isDraft && can('submit') && (id || editable) && change?.state !== 'pending', publishBtn: status === 'review' && can('publish'),
+        rejectBtn: status === 'review' && can('approve'), unpublishBtn: status === 'published' && can('publish') && change?.state !== 'pending', deleteBtn: Boolean(deleteMode) && mayWrite() };
       Object.entries(show).forEach(([name, visible]) => { document.getElementById(name).hidden = !visible; });
-      $('#saveBtn').innerHTML = icon('save') + (isDraft ? 'Save draft' : 'Save changes');
+      $('#publishBtn').disabled = !canPublish;
+      const asks = editMode === 'approval';
+      $('#saveBtn').innerHTML = icon(asks ? 'send' : 'save') + (asks ? 'Send for approval' : isDraft ? 'Save draft' : 'Save changes');
+      $('#deleteBtn').innerHTML = icon('delete') + (deleteMode === 'approval' ? 'Ask to delete' : 'Delete');
       $('#readonlyNote').hidden = editable;
+      setText('readonlyText', !change || !mayWrite() ? 'You can read this content but not change it.'
+        : change.action === 'delete' && !can('publish') ? 'You asked to delete this content. Withdraw the request to change it again.'
+          : 'A request of the author is waiting. Approve it or send it back before you change this content.');
+      showChange();
       $('#formFields').disabled = !editable;
       field('type').disabled = Boolean(id);
+    }
+
+    // The card with the request: what changes, and who can do what
+    function showChange() {
+      $('#changeCard').hidden = !change;
+      if (!change) return;
+      const waits = change.state === 'pending';
+      const isEdit = change.action === 'edit';
+      const isAuthor = !can('publish');
+      setText('changeTitle', isEdit ? 'Change of live content' : 'Request to delete this content');
+      $('#changeTag').className = `status ${waits ? 'pending' : 'rejected'}`;
+      setText('changeTag', CHANGE_LABELS[change.action][change.state]);
+      const what = isEdit ? 'Learners see the old version until an Administrator approves it.'
+        : 'When it is approved, the content disappears. Learners keep their grades and XP.';
+      setText('changeText', waits ? `Sent by ${change.author || 'a deleted account'} on ${formatDate(change.updatedAt)}. ${what}`
+        : `Sent back: ${change.comment} ${!isAuthor ? '' : isEdit ? 'Correct it below and send it again.' : 'Withdraw the request to continue.'}`);
+      $('#approveBtn').hidden = !(waits && can('publish'));
+      $('#returnBtn').hidden = !(waits && can('approve'));
+      $('#withdrawBtn').hidden = !isAuthor;
+      const side = (name, text, code) => `<div class="compare-side ${name === 'New' ? 'new' : ''}"><b>${name}</b><pre${code ? ' class="code"' : ''}>${escapeHtml(text) || '–'}</pre></div>`;
+      $('#compareList').innerHTML = !isEdit ? '' : findDifferences(change.now, change.item, options).map((row) => `
+        <section class="compare">
+          <h3>${escapeHtml(row.label)}</h3>
+          <div class="compare-sides">${side('Now', row.before, row.code)}${side('New', row.after, row.code)}</div>
+        </section>`).join('') || '<p class="panel-sub">Nothing is different from the live version any more.</p>';
     }
 
     async function load() {
       if (id) {
         const data = await api.get(`/content/${type}/${id}`);
         showType();
-        fill(data.item);
+        change = data.change && { ...data.change, now: data.item };
+        editMode = data.editMode;
+        deleteMode = data.deleteMode;
+        canPublish = type !== 'path' || data.item.steps.some((s) => s.type === 'lesson' && s.status === 'published');
+        // Authors continue with the version they sent
+        fill(change?.item && !can('publish') ? change.item : data.item);
         status = data.comment ? 'rejected' : data.item.status === 'in_review' ? 'review' : data.item.status;
-        editable = data.canEdit && can(type === 'path' ? 'paths' : 'create');
-        canDelete = data.canDelete;
+        editable = Boolean(editMode) && mayWrite();
         showStatus(data.comment);
         setText('editorTitle', data.item.title);
       } else {
@@ -801,7 +885,7 @@
     // Saves the form. Returns false when something is not right yet.
     async function save() {
       try {
-        if (id) await api.put(`/content/${type}/${id}`, read());
+        if (id) await api.put(`/content/${type}/${id}`, read()); // waits for approval when the content is live
         else {
           ({ id } = await api.post(`/content/${type}`, read()));
           history.replaceState(null, '', `?type=${type}&id=${id}`);
@@ -827,8 +911,9 @@
 
     $('#saveBtn').addEventListener('click', (e) => busy(e.currentTarget, async () => {
       if (!(await save())) return;
+      const asked = editMode === 'approval';
       await load(); // new questions get their id
-      showToast('Saved.');
+      showToast(asked ? 'Sent for approval. Learners see the old version until then.' : 'Saved.');
     }));
     $('#submitBtn').addEventListener('click', (e) => busy(e.currentTarget, async () => {
       if (editable && !(await save())) return;
@@ -851,11 +936,39 @@
     $('#deleteBtn').addEventListener('click', (e) => {
       if (!confirmClick(e.currentTarget, 'Click again to delete')) return;
       busy(e.currentTarget, async () => {
-        await api.del(`/content/${type}/${id}`);
+        const { waiting } = await api.del(`/content/${type}/${id}`);
         dirty = false;
+        if (waiting) {
+          await load();
+          showToast('An Administrator decides about the deletion.');
+          return;
+        }
         location.href = 'content-management.html';
       });
     });
+
+    async function decide(decision, message, comment) {
+      await api.put(`/content/changes/${change.id}`, { decision, comment, version: change.version });
+      if (decision === 'approved' && change.action === 'delete') { location.href = 'approvals.html'; return; }
+      await load();
+      showToast(message);
+      showWaiting().catch(() => {});
+    }
+    $('#approveBtn').addEventListener('click', (e) => {
+      const deletes = change.action === 'delete';
+      if (deletes && !confirmClick(e.currentTarget, 'Click again to delete')) return;
+      busy(e.currentTarget, () => decide('approved', 'Approved. Learners can now see the new version.'));
+    });
+    $('#returnBtn').addEventListener('click', async (e) => {
+      const button = e.currentTarget;
+      const comment = await askComment(change.title);
+      if (comment) busy(button, () => decide('sent_back', 'Sent back to the author.', comment));
+    });
+    $('#withdrawBtn').addEventListener('click', (e) => busy(e.currentTarget, async () => {
+      await api.del(`/content/changes/${change.id}`);
+      await load();
+      showToast('Request withdrawn. Nothing was changed.');
+    }));
 
     form.addEventListener('submit', (e) => e.preventDefault());
     form.addEventListener('input', (e) => {
@@ -865,7 +978,7 @@
     });
     field('type').addEventListener('change', (e) => {
       type = e.target.value;
-      editable = can(type === 'path' ? 'paths' : 'create');
+      editable = mayWrite();
       showType();
       showStatus();
       showPreview();
@@ -884,14 +997,6 @@
     });
     window.addEventListener('beforeunload', (e) => { if (dirty && editable) e.preventDefault(); });
 
-    $('#aiBtn').addEventListener('click', (e) => busy(e.currentTarget, async () => {
-      $('#aiList').innerHTML = '';
-      $('#aiStatus').innerHTML = '<span class="material-symbols-outlined spin" aria-hidden="true">progress_activity</span> Reviewing (demo)…';
-      await new Promise((resolve) => setTimeout(resolve, 900));
-      $('#aiList').innerHTML = AI_SAMPLE.map((tip) => `<li class="ai-item">${icon('auto_awesome')}<span>${escapeHtml(tip)}</span></li>`).join('');
-      setText('aiStatus', 'Done. These are sample suggestions only.');
-    }));
-
     showType(); // before the lists arrive, so fields of other types do not flash
     options = await api.get('/content/options');
     field('language').innerHTML = optionList(options.languages.map((name) => [name, name]));
@@ -902,7 +1007,7 @@
       .map((l) => [l.id, l.path ? `${l.title} (${l.path})` : l.title]));
     if (!id) { $('#questionList').innerHTML = questionRow(); $('#testList').innerHTML = testRow(); numberRows(); }
     try { await load(); }
-    catch (err) { editable = false; canDelete = false; showType(); showStatus(); $('#submitBtn').hidden = true; setText('editorTitle', err.message); }
+    catch (err) { editable = false; deleteMode = null; showType(); showStatus(); $('#submitBtn').hidden = true; setText('editorTitle', err.message); }
   }
 
   /* ---------- 10. LEARNING PATHS ---------- */
@@ -919,14 +1024,14 @@
       list.innerHTML = paths.map((p) => `
         <button class="path-option" type="button" data-path-id="${p.id}" aria-pressed="${p.id === path?.id}">
           <span class="path-option-main"><span class="cell-title">${escapeHtml(p.title)}</span></span>
-          ${statusTag(statusOf(p))}
+          <span class="tag-row">${statusTag(statusOf(p))}${p.change ? changeTag(p.change) : ''}</span>
         </button>`).join('') || '<p class="panel-sub">No paths yet. Create one with “New path”.</p>';
     }
 
     function drawSteps() {
       const stops = path.steps.filter((s) => s.milestone).length;
       setText('stepCount', `${plural(path.steps.length, 'step')} · ${stops} of ${MAX_MILESTONES} roadmap stops`);
-      setText('stepHint', dirty ? 'You have unsaved changes.' : path.editable ? 'The flag shows a step on the roadmap.' : 'You cannot change this path.');
+      setText('stepHint', dirty ? 'You have unsaved changes.' : path.editable ? 'The flag shows a step on the roadmap.' : 'You cannot change this path now.');
       $('#savePath').disabled = !dirty;
       const button = (action, name, label, disabled = false, pressed = null) => `
         <button class="btn btn-secondary btn-sm btn-icon" type="button" data-step-do="${action}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"
@@ -956,8 +1061,11 @@
     }
 
     async function open(id) {
-      const { item, choices, canEdit } = await api.get(`/content/path/${id}`);
-      path = { ...item, choices, editable: canEdit && can('paths') };
+      const { item, choices, editMode, change } = await api.get(`/content/path/${id}`);
+      const isAuthor = !can('publish');
+      // Authors continue with the order they sent
+      const steps = (isAuthor && change?.item?.steps) || item.steps;
+      path = { ...item, steps, choices, editable: Boolean(editMode) && can('paths'), asks: editMode === 'approval' };
       dirty = false;
       setText('pathFormTitle', path.title);
       const shown = statusOf(paths.find((p) => p.id === id) || path);
@@ -965,6 +1073,19 @@
       $('#pathStatus').textContent = STATUS_LABELS[shown];
       $('#pathDetails').href = editorLink({ type: 'path', id });
       $('#pathEditor').hidden = false;
+      setText('savePathText', path.asks ? 'Send for approval' : 'Save order');
+
+      const waits = change?.state === 'pending';
+      const live = item.steps.some((s) => s.type === 'lesson' && s.status === 'published');
+      const moves = { in_review: item.status === 'draft' && can('submit') && !waits, published: item.status === 'in_review' && can('publish'),
+        draft: item.status === 'in_review' && can('approve') };
+      $$('[data-path-move]').forEach((button) => { button.hidden = !moves[button.dataset.pathMove]; });
+      $('[data-path-move="published"]').disabled = !live;
+      const note = change && waits ? `${CHANGE_LABELS[change.action].pending}. ${isAuthor ? 'Learners see the old version until an Administrator approves it. Open “Details” to withdraw it.' : 'Open “Details” to compare it and decide.'}`
+        : change ? `Sent back: ${change.comment}`
+          : item.status === 'in_review' && !live ? `${EMPTY_PATH} Learners would see an empty path.` : '';
+      $('#pathNote').hidden = !note;
+      $('#pathNote p').textContent = note;
       $$('[data-path-edit]').forEach((el) => { el.hidden = !path.editable; });
       drawPaths();
       drawSteps();
@@ -1002,11 +1123,30 @@
     $('#savePath').addEventListener('click', async (e) => {
       await busy(e.currentTarget, async () => {
         await api.put(`/content/path/${path.id}/steps`, { steps: path.steps.map(({ type, id, milestone }) => ({ type, id, milestone })) });
+        const asked = path.asks;
         dirty = false;
-        showToast('Order saved.');
+        await reload();
+        showToast(asked ? 'Sent for approval. Learners see the old order until then.' : 'Order saved.');
       });
       drawSteps();
     });
+    async function reload() {
+      await loadContent();
+      paths = content.filter((item) => item.type === 'path');
+      await open(path.id);
+    }
+    $$('[data-path-move]').forEach((button) => button.addEventListener('click', async () => {
+      if (dirty) { showToast('Save the order first.'); return; }
+      const to = button.dataset.pathMove;
+      const comment = to === 'draft' ? await askComment(path.title) : undefined;
+      if (comment === null) return;
+      await busy(button, async () => {
+        await changeStatus({ type: 'path', id: path.id }, to, comment);
+        showToast({ in_review: 'Submitted for review.', published: 'Published. Learners can now see this path.', draft: 'Sent back to the author.' }[to]);
+        await reload();
+        await showWaiting();
+      });
+    }));
     window.addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
 
     try {

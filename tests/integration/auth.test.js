@@ -1,4 +1,5 @@
 const { app, db, request, PASSWORD, emailFor, createUser, loginAs, cleanUp } = require('./helpers');
+const adminUsers = require('../../src/models/admin_users.model');
 
 afterAll(cleanUp);
 
@@ -77,7 +78,7 @@ describe('a logged-in session', () => {
 
   test('a deactivated account is logged out at once and cannot log in', async () => {
     const agent = await loginAs('inactive');
-    await db.query('UPDATE users SET is_active = FALSE WHERE id = ?', [agent.user.id]);
+    await adminUsers.updateActive(agent.user.id, false);
     expect((await agent.get('/api/auth/me')).status).toBe(401);
     const again = await agent.post('/api/auth/login').send({ email: agent.user.email, password: PASSWORD });
     expect(again.status).toBe(403);
@@ -86,8 +87,20 @@ describe('a logged-in session', () => {
   test('a changed role works at once', async () => {
     const agent = await loginAs('demoted', 'administrator');
     expect((await agent.get('/api/admin/stats')).status).toBe(200);
-    await db.query("UPDATE users SET role_id = (SELECT id FROM roles WHERE name = 'student') WHERE id = ?", [agent.user.id]);
+    await adminUsers.updateRole(agent.user.id, await adminUsers.findRoleId('student'));
     expect((await agent.get('/api/admin/stats')).status).toBe(403);
+  });
+
+  test('a tab that still shows another account cannot change anything', async () => {
+    const agent = await loginAs('tab-one');
+    const second = await createUser('tab-two');
+    const before = (await agent.get('/api/auth/me')).headers['x-account'];
+    expect(before).toBe(String(agent.user.id));
+    await agent.post('/api/auth/login').send({ email: second.email, password: PASSWORD });
+    const res = await agent.get('/api/auth/me').set('X-Account', before);
+    expect(res.status).toBe(409);
+    expect(res.body.otherAccount).toEqual({ fullName: 'Autotest tab-two', role: 'student' });
+    expect((await agent.get('/api/auth/me')).status).toBe(200);
   });
 
   test('requests from another website are refused', async () => {
@@ -108,7 +121,7 @@ describe('pages', () => {
   });
 
   test('public pages stay open', async () => {
-    for (const url of ['/', '/pages/login.html', '/pages/signup.html', '/pages/legal.html', '/pages/forgot-password.html', '/css/global.css']) {
+    for (const url of ['/', '/pages/login.html', '/pages/signup.html', '/pages/legal.html', '/css/global.css']) {
       expect([url, (await request(app).get(url)).status]).toEqual([url, 200]);
     }
   });

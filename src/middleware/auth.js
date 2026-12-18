@@ -16,6 +16,21 @@ async function refreshUser(req, res, next) {
   next();
 }
 
+// A browser has one login for all its tabs. The page sends the account it was opened with,
+// so a tab that still shows another account cannot do anything in the name of the new one.
+function sameAccountOnly(req, res, next) {
+  const { user } = req.session;
+  const expected = req.get('x-account');
+  if (user && expected && expected !== String(user.id)) {
+    return res.status(409).json({
+      message: 'You are logged in with another account now. Reload the page.',
+      otherAccount: { fullName: user.fullName, role: user.role },
+    });
+  }
+  if (user) res.set('X-Account', String(user.id));
+  next();
+}
+
 // Blocks changes sent from another website (extra protection on top of the sameSite cookie)
 function sameOriginOnly(req, res, next) {
   const origin = req.get('origin');
@@ -54,4 +69,4 @@ function requirePermission(key) {
   };
 }
 
-module.exports = { refreshUser, sameOriginOnly, requireLogin, requireRole, requirePermission };
+module.exports = { refreshUser, sameAccountOnly, sameOriginOnly, requireLogin, requireRole, requirePermission };

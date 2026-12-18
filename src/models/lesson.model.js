@@ -15,7 +15,7 @@ async function findPublished(id, connection = db) {
 
 async function markOpened(userId, lessonId) {
   await db.query(
-    `INSERT INTO lesson_progress (user_id, lesson_id) VALUES (?, ?)
+    `INSERT INTO lesson_progress (user_id, lesson_id) SELECT ?, id FROM lessons WHERE id = ? AND status = 'published'
      ON DUPLICATE KEY UPDATE last_opened_at = CURRENT_TIMESTAMP`,
     [userId, lessonId]
   );
@@ -30,6 +30,12 @@ async function markTaskDone(connection, userId, lessonId) {
 }
 
 // Keeps the best grade. `passed` also completes the lesson. grade is null for a lesson without a quiz.
+async function findGrade(connection, userId, lessonId) {
+  const [[row]] = await connection.query(
+    'SELECT best_grade AS grade FROM lesson_progress WHERE user_id = ? AND lesson_id = ?', [userId, lessonId]);
+  return row?.grade ?? null;
+}
+
 async function saveResult(connection, userId, lessonId, grade, passed) {
   await connection.query(
     `INSERT INTO lesson_progress (user_id, lesson_id, best_grade, completed_at)
@@ -56,4 +62,4 @@ async function resetPath(connection, userId, pathId) {
   await connection.query(`DELETE FROM lesson_progress WHERE user_id = ? AND lesson_id IN (${lessons})`, [userId, pathId]);
 }
 
-module.exports = { findPublished, markOpened, markTaskDone, saveResult, resetPath };
+module.exports = { findPublished, markOpened, markTaskDone, findGrade, saveResult, resetPath };

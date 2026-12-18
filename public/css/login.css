@@ -369,3 +369,7 @@ body{overflow:hidden}
   .divider{display:none}
   .m-brand{display:inline-flex}
 }
+
+/* Someone is already logged in */
+.stack-login{display:flex;flex-direction:column;gap:1rem}
+.auth-card [hidden]{display:none}

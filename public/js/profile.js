@@ -2,6 +2,7 @@
 
 const minuteLabels = { 15: '15 min', 30: '30 min', 60: '1 hour', 90: '1.5 hours' };
 let options = {};            // all the choices a student can pick from, sent by the server
+let comingSoon = [];         // languages without lessons
 
 const byId = (id) => document.getElementById(id);
 
@@ -41,6 +42,10 @@ function renderGroup(group) {
       b.className = 'chip' + (picked ? ' selected' : '');
       b.setAttribute('aria-pressed', String(picked));
       b.textContent = labelOf(group, value);
+      if (group === 'langs' && comingSoon.includes(value)) {
+        b.disabled = true;
+        b.insertAdjacentHTML('beforeend', ' <small>Coming soon</small>');
+      }
       b.addEventListener('click', () => toggle(group, value));
       box.appendChild(b);
     });
@@ -136,6 +141,7 @@ byId('cancelBtn').addEventListener('click', () => {
 
 api.get('/profile').then(({ profile, options: choices }) => {
   options = { langs: choices.languages, goals: choices.goals, days: choices.days, minutes: choices.minutes };
+  comingSoon = choices.comingSoon;
   saved = {
     name: profile.fullName, email: profile.email, langs: [profile.language],
     goals: profile.goals, days: profile.days, minutes: profile.minutes

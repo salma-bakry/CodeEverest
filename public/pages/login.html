@@ -62,6 +62,14 @@ try{if(localStorage.getItem('sx-theme')==='light')document.documentElement.class
         <p class="muted sub">Pick up right where you left off.</p>
       </div>
 
+      <!-- Shown instead of the form when someone is already logged in -->
+      <div class="stack-login" id="already" hidden>
+        <p>You are logged in as <b id="who"></b>.</p>
+        <a class="btn btn-primary btn-lg btn-block" id="continue" href="#">Continue</a>
+        <button class="btn btn-secondary btn-lg btn-block" id="another" type="button">Log in with another account</button>
+        <p class="muted small">A browser has one login for all its tabs. To use two accounts at the same time, open one of them in a private window.</p>
+      </div>
+
       <!-- GitHub and Google login are not built yet, so their buttons are not shown -->
 
       <div class="field">
@@ -72,10 +80,7 @@ try{if(localStorage.getItem('sx-theme')==='light')document.documentElement.class
       </div>
 
       <div class="field">
-        <div class="row row-between" style="gap:.5rem">
-          <label class="label" for="pw">Password</label>
-          <a href="forgot-password.html" class="small link" id="forgot">Forgot password?</a>
-        </div>
+        <label class="label" for="pw">Password</label>
         <div class="pw">
           <input class="input" id="pw" type="password" placeholder="••••••••" autocomplete="current-password">
           <button type="button" class="btn btn-icon" id="eye" aria-label="Show password">
@@ -83,6 +88,7 @@ try{if(localStorage.getItem('sx-theme')==='light')document.documentElement.class
           </button>
         </div>
         <span class="err" id="e2"></span>
+        <span class="muted small">Forgot your password? Ask an administrator.</span>
       </div>
 
       <label class="check">
@@ -182,6 +188,17 @@ $('#eye').onclick=()=>{
   $('#pw').type=show?'text':'password';
   $('#eye .icon').textContent=show?'visibility_off':'visibility';
 };
+
+/* ---- already logged in: continue, or choose another account ---- */
+const fields=[...document.querySelectorAll('#f > .field, #f > .check, #go')];
+const showForm=show=>{fields.forEach(x=>x.hidden=!show);$('#already').hidden=show};
+api.get('/auth/me').then(({user,home})=>{
+  if($('#email').value||$('#pw').value)return;   // already typing
+  $('#who').textContent=user.fullName+' ('+api.ROLE_NAMES[user.role]+')';
+  $('#continue').href=home;
+  showForm(false);
+}).catch(()=>{});                                // nobody is logged in
+$('#another').onclick=()=>{showForm(true);$('#email').focus()};
 
 /* ---- validation + log in ---- */
 const bad=(id,eid,msg)=>{

@@ -5,15 +5,15 @@ const { currentStreak, levelFor } = require('../services/learning_rules.service'
 
 // Runs `work` in a transaction that locks this user's row, so two requests of the same
 // user happen one after the other and XP is never paid twice.
-// READ COMMITTED is needed: by default TiDB would read the data as it was before waiting.
+// (db.js sets READ COMMITTED, which this needs.)
 async function withUserLock(userId, work) {
   const connection = await db.getConnection();
   try {
-    await connection.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
     await connection.beginTransaction();
     await connection.query('SELECT id FROM users WHERE id = ? FOR UPDATE', [userId]);
     const result = await work(connection);
-    await connection.commit();
+    if (result?.status >= 400) await connection.rollback(); // the work found a problem
+    else await connection.commit();
     return result;
   } catch (error) {
     await connection.rollback();
@@ -68,6 +68,16 @@ async function findPath(languageId, difficulty, connection = db) {
     [languageId, difficulty]
   );
   return rows[0] ?? null;
+}
+
+// The languages with "ready": students can start there, because a path with a lesson is published
+async function findLanguages() {
+  const [rows] = await db.query(
+    `SELECT l.id, l.name, EXISTS (
+       SELECT 1 FROM learning_paths p JOIN path_steps s ON s.path_id = p.id JOIN lessons x ON x.id = s.lesson_id
+       WHERE p.language_id = l.id AND p.status = 'published' AND x.status = 'published') AS ready
+     FROM programming_languages l ORDER BY l.id`);
+  return rows.map((row) => ({ ...row, ready: Boolean(row.ready) }));
 }
 
 async function setPath(userId, pathId, connection = db) {
@@ -151,4 +161,4 @@ async function awardAchievements(connection, userId, languageId) {
   return fresh.map(({ id, ...achievement }) => achievement);
 }
 
-module.exports = { withUserLock, findLearner, findPath, setPath, addXp, touchStreak, findTotals, awardAchievements };
+module.exports = { withUserLock, findLearner, findPath, findLanguages, setPath, addXp, touchStreak, findTotals, awardAchievements };

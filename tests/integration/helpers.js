@@ -45,6 +45,7 @@ async function cleanUp() {
     for (const table of tables) await db.query(`DELETE FROM ${table} WHERE user_id IN (?)`, [ids]);
     await db.query('DELETE FROM activity_log WHERE actor_id IN (?)', [ids]);
     await db.query('DELETE FROM content_reviews WHERE actor_id IN (?)', [ids]);
+    await db.query('DELETE FROM content_changes WHERE author_id IN (?) OR decided_by IN (?)', [ids, ids]);
     await db.query('DELETE FROM report_exports WHERE requested_by IN (?)', [ids]);
     // Only the logins of this run: another test file may be using its own right now
     await db.query("DELETE FROM sessions WHERE JSON_EXTRACT(data, '$.user.id') IN (?)", [ids]);

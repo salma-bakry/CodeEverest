@@ -1,4 +1,5 @@
 const db = require('../db');
+const { forgetUser } = require('./auth.model');
 const { escapeLike } = require('../services/search.service');
 
 const SELECT_USER = `
@@ -66,6 +67,7 @@ async function create({ fullName, email, passwordHash, roleId }) {
 
 async function updateDetails(id, { fullName, email }) {
   await db.query('UPDATE users SET full_name = ?, email = ? WHERE id = ?', [fullName, email, id]);
+  forgetUser(id);
 }
 
 async function updatePasswordHash(id, passwordHash) {
@@ -79,14 +81,17 @@ async function endSessions(id) {
 
 async function updateActive(id, isActive) {
   await db.query('UPDATE users SET is_active = ? WHERE id = ?', [isActive, id]);
+  forgetUser(id);
 }
 
 async function updateRole(id, roleId) {
   await db.query('UPDATE users SET role_id = ? WHERE id = ?', [roleId, id]);
+  forgetUser(id);
 }
 
 async function remove(id) {
   await db.query('DELETE FROM users WHERE id = ?', [id]);
+  forgetUser(id);
 }
 
 module.exports = {

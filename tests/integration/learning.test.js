@@ -56,9 +56,24 @@ describe('getting started', () => {
     expect(result.body).toMatchObject({ score: 5, total: 5, path: { title: 'Python Fundamentals' } });
   });
 
-  test('a language without a path is saved as "coming soon"', async () => {
+  test('a language without lessons is coming soon, and the server refuses it', async () => {
     const agent = await loginAs('cpp');
-    expect((await onboard(agent, 'C++')).body.path).toBeNull();
+    const { body } = await agent.get('/api/profile/languages');
+    const ready = Object.fromEntries(body.languages.map((l) => [l.name, l.ready]));
+    expect(ready).toMatchObject({ Python: true, 'C++': false });
+    const refused = await onboard(agent, 'C++');
+    expect([refused.status, refused.body.errors.language]).toEqual([400, 'This language is coming soon. Choose another one.']);
+    expect((await agent.get('/api/profile/placement?language=C%2B%2B')).status).toBe(400);
+    expect((await agent.post('/api/profile/placement').send({ level: 'beginner', language: 'C++', answers: [] })).status).toBe(400);
+
+    // Someone who chose it earlier keeps it
+    await db.query(
+      "INSERT INTO learner_profiles (user_id, level, language_id) SELECT ?, 'beginner', id FROM programming_languages WHERE name = 'C++'", [agent.user.id]);
+    const { profile, options } = (await agent.get('/api/profile')).body;
+    expect(options.comingSoon).not.toContain('C++');
+    const save = (language) => agent.put('/api/profile').send({ fullName: profile.fullName, email: profile.email, language, ...preferences });
+    expect((await save('C++')).status).toBe(200);
+    expect((await save('HTML & CSS')).body.errors).toHaveProperty('language');
     expect((await agent.get('/api/learning/path')).body.path).toBeNull();
     expect((await agent.get('/api/roadmap')).body.stops).toEqual([]);
     expect((await agent.get('/api/progress')).status).toBe(200);
@@ -129,10 +144,24 @@ describe('lessons and quizzes', () => {
     expect(body.units[0].lessons[1]).toMatchObject({ done: false, grade: 50 });
     expect(body.lastLessonId).toBe(lessonId);
 
-    const practice = await takeQuiz(agent, { practiceOf: failed.quiz.attemptId, count: 3 });
-    expect(practice.quiz.isPractice).toBe(true);
-    expect(practice.result.bonusXp).toBe(0);
-    expect((await agent.get('/api/learning/path')).body.units[0].lessons[1].done).toBe(false);
+  });
+
+  test('a practice round can raise the grade and complete the lesson, but never lowers the grade', async () => {
+    const agent = await learner('practice');
+    const lessonId = agent.lessons[1].id;
+    const shown = async () => (await agent.get('/api/learning/path')).body.units[0].lessons[1];
+    const failed = await takeQuiz(agent, { lessonId, difficulty: 1, count: 2 }, (i) => i === 0);
+    expect(failed.result).toMatchObject({ previousGrade: null, bestGrade: 50 });
+
+    const worse = await takeQuiz(agent, { practiceOf: failed.quiz.attemptId, count: 3 }, () => false);
+    expect(worse.quiz.isPractice).toBe(true);
+    expect(worse.result).toMatchObject({ score: 0, previousGrade: 50, bestGrade: 50, bonusXp: 0 });
+    expect(await shown()).toMatchObject({ done: false, grade: 50 });
+
+    const better = await takeQuiz(agent, { practiceOf: failed.quiz.attemptId, count: 3 });
+    expect(better.result).toMatchObject({ score: 100, passed: true, previousGrade: 50, bestGrade: 100 });
+    expect(better.result.bonusXp).toBeGreaterThan(0);
+    expect(await shown()).toMatchObject({ done: true, grade: 100 });
   });
 
   test('rules of one quiz', async () => {

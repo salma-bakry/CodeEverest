@@ -1,7 +1,10 @@
 const db = require('../db');
+const { shortCache } = require('../services/short_cache.service');
+
+const keysOfRole = shortCache();
 
 // The permission keys of one role, for example ['create', 'paths', 'submit']
-async function findKeys(roleName) {
+const findKeys = (roleName) => keysOfRole.through(roleName, async () => {
   const [rows] = await db.query(
     `SELECT p.perm_key AS permKey FROM role_permissions rp
      JOIN permissions p ON p.id = rp.permission_id
@@ -9,7 +12,7 @@ async function findKeys(roleName) {
     [roleName]
   );
   return rows.map((row) => row.permKey);
-}
+});
 
 // [{ key, label, lockedForAdmin, roles: ['administrator', ...] }]
 async function findAll() {
@@ -47,6 +50,7 @@ async function saveChanges(changes) {
       );
     }
     await connection.commit();
+    keysOfRole.forgetWhere(() => true);
   } catch (error) {
     await connection.rollback();
     throw error;

@@ -1,6 +1,7 @@
 // Reading and saving one lesson, quiz, challenge or learning path in the editor
 const db = require('../db');
 const { CHALLENGE_KINDS, CONTENT_TYPES } = require('../services/content_workflow.service');
+const { notDeleted } = require('./content.model');
 const { parseTaskCheck, showTaskCheck } = require('../validators/content.validator');
 
 /* ---------- Reading ---------- */
@@ -9,7 +10,7 @@ async function findPath(id) {
   const [[rows], [steps], [units]] = await Promise.all([
     db.query(
       `SELECT p.id, p.title, p.summary, p.difficulty, p.status, l.name AS language
-       FROM learning_paths p JOIN programming_languages l ON l.id = p.language_id WHERE p.id = ?`, [id]),
+       FROM learning_paths p JOIN programming_languages l ON l.id = p.language_id WHERE p.id = ? AND ${notDeleted('path', 'p.id')}`, [id]),
     db.query(
       `SELECT CASE WHEN s.lesson_id IS NOT NULL THEN 'lesson' WHEN s.quiz_id IS NOT NULL THEN 'quiz'
                    WHEN c.kind = 'boss_fight' THEN 'boss_fight' ELSE 'challenge' END AS type,
@@ -34,13 +35,13 @@ async function findPath(id) {
 async function findStepChoices(pathId) {
   const [rows] = await db.query(
     `SELECT 'lesson' AS type, id, title, CAST(status AS CHAR) AS status, CAST(difficulty AS CHAR) AS difficulty
-     FROM lessons WHERE path_id = ?
+     FROM lessons WHERE path_id = ? AND ${notDeleted('lesson', 'lessons.id')}
      UNION ALL
      SELECT 'quiz', q.id, q.title, CAST(q.status AS CHAR), CAST(q.difficulty AS CHAR)
-     FROM quizzes q JOIN lessons l ON l.id = q.lesson_id WHERE l.path_id = ?
+     FROM quizzes q JOIN lessons l ON l.id = q.lesson_id WHERE l.path_id = ? AND ${notDeleted('quiz', 'q.id')}
      UNION ALL
      SELECT IF(c.kind = 'boss_fight', 'boss_fight', 'challenge'), c.id, c.title, CAST(c.status AS CHAR), CAST(c.difficulty AS CHAR)
-     FROM challenges c JOIN learning_paths p ON p.language_id = c.language_id WHERE p.id = ?`,
+     FROM challenges c JOIN learning_paths p ON p.language_id = c.language_id WHERE p.id = ? AND ${notDeleted('challenge', 'c.id')}`,
     [pathId, pathId, pathId]
   );
   return rows;
@@ -50,7 +51,7 @@ async function findLesson(id) {
   const [[row]] = await db.query(
     `SELECT l.id, l.title, l.summary, l.difficulty, l.status, l.path_id AS pathId, u.title AS unit, l.explanation, l.details,
             l.example_code AS exampleCode, l.task_text AS task, l.task_checks AS taskChecks, l.minutes
-     FROM lessons l LEFT JOIN units u ON u.id = l.unit_id WHERE l.id = ?`, [id]);
+     FROM lessons l LEFT JOIN units u ON u.id = l.unit_id WHERE l.id = ? AND ${notDeleted('lesson', 'l.id')}`, [id]);
   return row ? { ...row, taskChecks: JSON.parse(row.taskChecks || '[]').map(showTaskCheck).join('\n') } : null;
 }
 
@@ -58,7 +59,7 @@ async function findQuiz(id) {
   const [[rows], [options]] = await Promise.all([
     db.query(
       `SELECT q.id, q.title, q.summary, q.difficulty, q.status, q.lesson_id AS lessonId, l.title AS lessonTitle
-       FROM quizzes q LEFT JOIN lessons l ON l.id = q.lesson_id WHERE q.id = ?`, [id]),
+       FROM quizzes q LEFT JOIN lessons l ON l.id = q.lesson_id WHERE q.id = ? AND ${notDeleted('quiz', 'q.id')}`, [id]),
     db.query(
       `SELECT q.id, q.topic, q.difficulty, q.question_text AS text, q.explanation, o.option_text AS optionText, o.is_correct AS isCorrect
        FROM questions q LEFT JOIN question_options o ON o.question_id = q.id
@@ -81,7 +82,7 @@ async function findChallenge(id, type) {
     db.query(
       `SELECT c.id, c.title, c.instructions, c.difficulty, c.status, l.name AS language, c.starter_code AS starterCode,
               c.example_input AS exampleInput, c.example_output AS exampleOutput, c.xp_reward AS xp
-       FROM challenges c JOIN programming_languages l ON l.id = c.language_id WHERE c.id = ? AND c.kind = ?`,
+       FROM challenges c JOIN programming_languages l ON l.id = c.language_id WHERE c.id = ? AND c.kind = ? AND ${notDeleted('challenge', 'c.id')}`,
       [id, CHALLENGE_KINDS[type]]),
     db.query(
       `SELECT input_text AS input, expected_output AS expected, is_hidden AS hidden
@@ -103,11 +104,12 @@ const find = (type, id) => FINDERS[type](id, type);
 async function findOptions() {
   const [[languages], [paths], [units], [lessons]] = await Promise.all([
     db.query('SELECT name FROM programming_languages ORDER BY id'),
-    db.query('SELECT id, title FROM learning_paths ORDER BY title'),
+    db.query(`SELECT p.id, p.title FROM learning_paths p WHERE ${notDeleted('path', 'p.id')} ORDER BY p.title`),
     db.query('SELECT path_id AS pathId, title FROM units ORDER BY position'),
     db.query(
       `SELECT l.id, l.title, p.title AS path, q.id AS quizId FROM lessons l
-       LEFT JOIN learning_paths p ON p.id = l.path_id LEFT JOIN quizzes q ON q.lesson_id = l.id ORDER BY p.title, l.title`),
+       LEFT JOIN learning_paths p ON p.id = l.path_id LEFT JOIN quizzes q ON q.lesson_id = l.id
+       WHERE ${notDeleted('lesson', 'l.id')} ORDER BY p.title, l.title`),
   ]);
   return {
     languages: languages.map((row) => row.name),
@@ -308,18 +310,110 @@ function save({ type, id = null, status, input, authorId }) {
   return withLockedItem({ type, id, status }, (connection) => SAVERS[type](connection, id, input, authorId, type));
 }
 
+// Saves new values inside a transaction that has already locked the content
+const applyInput = (connection, type, id, input) => SAVERS[type](connection, id, input, undefined, type);
+
+async function applySteps(connection, pathId, steps) {
+  await connection.query('DELETE FROM path_steps WHERE path_id = ?', [pathId]);
+  if (!steps.length) return;
+  const idIf = (step, ...types) => (types.includes(step.type) ? step.id : null);
+  await connection.query(
+    'INSERT INTO path_steps (path_id, position, lesson_id, quiz_id, challenge_id, is_milestone) VALUES ?',
+    [steps.map((step, position) => [
+      pathId, position, idIf(step, 'lesson'), idIf(step, 'quiz'), idIf(step, 'challenge', 'boss_fight'), step.milestone === true])]);
+}
+
 function saveSteps({ pathId, status, steps }) {
   return withLockedItem({ type: 'path', id: pathId, status }, async (connection) => {
-    await connection.query('DELETE FROM path_steps WHERE path_id = ?', [pathId]);
-    if (steps.length) {
-      const idIf = (step, ...types) => (types.includes(step.type) ? step.id : null);
-      await connection.query(
-        'INSERT INTO path_steps (path_id, position, lesson_id, quiz_id, challenge_id, is_milestone) VALUES ?',
-        [steps.map((step, position) => [
-          pathId, position, idIf(step, 'lesson'), idIf(step, 'quiz'), idIf(step, 'challenge', 'boss_fight'), step.milestone === true])]);
+    await applySteps(connection, pathId, steps);
+    return true;
+  });
+}
+
+// Tries to save and then undoes it, so the author sees every problem before an administrator does
+async function trySaving({ type, id, status, input }) {
+  const worked = new Error('Undo the test');
+  try {
+    return await withLockedItem({ type, id, status }, async (connection) => {
+      await applyInput(connection, type, id, input);
+      throw worked;
+    });
+  } catch (error) {
+    if (error !== worked) throw error;
+    return true;
+  }
+}
+
+/* ---------- Deleting ---------- */
+
+const ANSWERED = 'SELECT 1 FROM quiz_attempt_questions x JOIN questions n ON n.id = x.question_id JOIN quizzes z ON z.id = n.quiz_id';
+const SUBMITTED = ['SELECT 1 FROM submissions WHERE challenge_id = ? LIMIT 1'];
+// Finds out whether students have results for this content
+const RESULTS = {
+  path: ['SELECT 1 FROM enrollments WHERE path_id = ? LIMIT 1', 'SELECT 1 FROM learner_profiles WHERE path_id = ? LIMIT 1',
+    'SELECT 1 FROM certificates WHERE path_id = ? LIMIT 1'],
+  lesson: [`SELECT 1 FROM lesson_progress WHERE lesson_id = ?
+            AND (best_grade IS NOT NULL OR completed_at IS NOT NULL OR task_done_at IS NOT NULL) LIMIT 1`,
+    `${ANSWERED} WHERE z.lesson_id = ? LIMIT 1`],
+  quiz: [`${ANSWERED} WHERE z.id = ? LIMIT 1`],
+  challenge: SUBMITTED,
+  boss_fight: SUBMITTED,
+};
+
+async function hasResults(connection, type, id) {
+  for (const sql of RESULTS[type]) {
+    const [rows] = await connection.query(sql, [id]);
+    if (rows.length) return true;
+  }
+  return false;
+}
+
+// Content that students have results for: off the site and out of every path, but the results stay
+async function hide(connection, type, id) {
+  await connection.query(`UPDATE ${CONTENT_TYPES[type]} SET status = 'draft' WHERE id = ?`, [id]);
+  if (type === 'lesson') {
+    await connection.query(
+      'DELETE FROM path_steps WHERE lesson_id = ? OR quiz_id IN (SELECT id FROM quizzes WHERE lesson_id = ?)', [id, id]);
+    await connection.query(
+      `INSERT INTO content_changes (content_type, content_id, title, action, state)
+       SELECT 'quiz', id, title, 'delete', 'approved' FROM quizzes WHERE lesson_id = ?`, [id]);
+    await connection.query("UPDATE quizzes SET status = 'draft' WHERE lesson_id = ?", [id]);
+  }
+  if (type === 'quiz') {
+    await connection.query('DELETE FROM path_steps WHERE quiz_id = ?', [id]);
+    await connection.query('UPDATE quizzes SET lesson_id = NULL WHERE id = ?', [id]); // the lesson can get a new quiz
+  }
+  if (type === 'challenge' || type === 'boss_fight') await connection.query('DELETE FROM path_steps WHERE challenge_id = ?', [id]);
+}
+
+// Returns true when the content is only hidden. Then an approved 'delete' in content_changes must say so.
+async function applyDelete(connection, type, id) {
+  if (type === 'lesson') { // its quiz goes with it, and so do open requests for that quiz
+    await connection.query(
+      `DELETE FROM content_changes WHERE content_type = 'quiz' AND state <> 'approved'
+       AND content_id IN (SELECT id FROM quizzes WHERE lesson_id = ?)`, [id]);
+  }
+  const keep = await hasResults(connection, type, id);
+  if (keep) await hide(connection, type, id);
+  else await connection.query(`DELETE FROM ${CONTENT_TYPES[type]} WHERE id = ?`, [id]);
+  return keep;
+}
+
+// Deletes at once. Returns null when the status changed meanwhile.
+function remove({ type, item, userId }) {
+  return withLockedItem({ type, id: item.id, status: item.status }, async (connection) => {
+    await connection.query(
+      `DELETE FROM content_changes WHERE content_type = ? AND content_id = ? AND state = 'sent_back'`, [type, item.id]);
+    if (await applyDelete(connection, type, item.id)) {
+      await connection.query('INSERT INTO content_changes SET ?, decided_at = CURRENT_TIMESTAMP', {
+        content_type: type, content_id: item.id, title: item.title, action: 'delete', state: 'approved', decided_by: userId,
+      });
     }
     return true;
   });
 }
 
-module.exports = { find, findStepChoices, findOptions, save, saveSteps };
+module.exports = {
+  find, findStepChoices, findOptions, save, saveSteps, trySaving, remove,
+  withLockedItem, applyInput, applySteps, applyDelete,
+};

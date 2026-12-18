@@ -6,6 +6,9 @@
   <title>Learning paths · Code Everest</title>
   <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=block">
   <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/global.css" />
   <link rel="stylesheet" href="../css/components.css" />
@@ -153,9 +156,24 @@
                 <h2 class="card-title" id="pathFormTitle"></h2>
                 <span class="status draft" id="pathStatus">Draft</span>
               </div>
-              <a class="btn btn-secondary btn-sm" id="pathDetails" href="content-editor.html?type=path">
-                <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>Details and review
-              </a>
+              <div class="action-row">
+                <button class="btn btn-primary btn-sm" type="button" data-path-move="in_review" hidden>
+                  <span class="material-symbols-outlined" aria-hidden="true">send</span>Send for review
+                </button>
+                <button class="btn btn-primary btn-sm" type="button" data-path-move="published" hidden>
+                  <span class="material-symbols-outlined" aria-hidden="true">publish</span>Publish
+                </button>
+                <button class="btn btn-secondary btn-sm" type="button" data-path-move="draft" hidden>
+                  <span class="material-symbols-outlined" aria-hidden="true">undo</span>Send back
+                </button>
+                <a class="btn btn-secondary btn-sm" id="pathDetails" href="content-editor.html?type=path">
+                  <span class="material-symbols-outlined" aria-hidden="true">edit_note</span><span>Details</span>
+                </a>
+              </div>
+            </div>
+            <div class="notice" id="pathNote" hidden>
+              <span class="material-symbols-outlined" aria-hidden="true">info</span>
+              <p></p>
             </div>
 
             <div>
@@ -178,7 +196,7 @@
             <div class="step-footer">
               <p id="stepHint" role="status"></p>
               <button class="btn btn-primary btn-sm" type="button" id="savePath" data-path-edit>
-                <span class="material-symbols-outlined" aria-hidden="true">save</span>Save order
+                <span class="material-symbols-outlined" aria-hidden="true">save</span><span id="savePathText">Save order</span>
               </button>
             </div>
           </div>

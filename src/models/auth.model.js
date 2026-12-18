@@ -1,4 +1,7 @@
 const db = require('../db');
+const { shortCache } = require('../services/short_cache.service');
+
+const users = shortCache();
 
 async function findByEmail(email) {
   const [rows] = await db.query(
@@ -12,7 +15,7 @@ async function findByEmail(email) {
 }
 
 // { id, fullName, role } or null when the account is missing or deactivated
-async function findActiveById(id) {
+const findActiveById = (id) => users.through(id, async () => {
   const [rows] = await db.query(
     `SELECT u.id, u.full_name AS fullName, r.name AS role
      FROM users u JOIN roles r ON r.id = u.role_id
@@ -20,11 +23,14 @@ async function findActiveById(id) {
     [id]
   );
   return rows[0] ?? null;
-}
+});
+
+// Call this after an account was changed
+const forgetUser = (id) => users.forget(id);
 
 async function hasLearnerProfile(userId) {
   const [rows] = await db.query('SELECT 1 FROM learner_profiles WHERE user_id = ?', [userId]);
   return rows.length > 0;
 }
 
-module.exports = { findByEmail, findActiveById, hasLearnerProfile };
+module.exports = { findByEmail, findActiveById, forgetUser, hasLearnerProfile };

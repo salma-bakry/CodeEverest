@@ -13,6 +13,9 @@ router.get('/overview', content.overview);
 router.get('/items', content.listAll);
 router.get('/decisions', content.listDecisions);
 router.get('/options', content.showOptions);
+// Requests of authors to change published content
+router.put('/changes/:id', content.decideChange);
+router.delete('/changes/:id', requirePermission('submit'), content.withdrawChange);
 router.put('/path/:id/steps', requirePermission('paths'), content.updateSteps);
 
 router.get('/:type', content.listItems);

@@ -1,10 +1,5 @@
 const db = require('../db');
 
-async function findLanguageId(name) {
-  const [rows] = await db.query('SELECT id FROM programming_languages WHERE name = ?', [name]);
-  return rows[0]?.id ?? null;
-}
-
 // Everything the profile page can offer
 async function findOptions() {
   const [[languages], [goals]] = await Promise.all([
@@ -46,4 +41,4 @@ async function save(connection, userId, { level, placementScore, languageId, pat
   }
 }
 
-module.exports = { findLanguageId, findOptions, findChoices, save };
+module.exports = { findOptions, findChoices, save };

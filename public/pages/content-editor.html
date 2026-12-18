@@ -6,6 +6,9 @@
   <title>Content editor · Code Everest</title>
   <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=block">
   <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/global.css" />
   <link rel="stylesheet" href="../css/components.css" />
@@ -134,7 +137,7 @@
 
         <div class="notice" id="readonlyNote" hidden>
           <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-          <p>You can read this content but not change it. Authors edit drafts. An administrator can send content back to draft.</p>
+          <p id="readonlyText"></p>
         </div>
 
         <!-- Page header -->
@@ -147,9 +150,34 @@
               <h1 class="h2" id="editorTitle">New content</h1>
               <span class="status draft" id="statusTag">Draft</span>
             </div>
-            <p class="text-muted fs">Write the material, run the AI check, then send it through approval.</p>
+            <p class="text-muted fs">Write the material, then send it through approval.</p>
           </div>
         </div>
+
+        <!-- An author wants to change or delete live content (filled by admin.js) -->
+        <article class="card" id="changeCard" aria-labelledby="changeTitle" hidden>
+          <div class="panel-head">
+            <div>
+              <div class="header-title">
+                <h2 class="card-title" id="changeTitle"></h2>
+                <span class="status pending" id="changeTag"></span>
+              </div>
+              <p class="panel-sub" id="changeText"></p>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-primary btn-sm" type="button" id="approveBtn" hidden>
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>Approve
+              </button>
+              <button class="btn btn-secondary btn-sm" type="button" id="returnBtn" hidden>
+                <span class="material-symbols-outlined" aria-hidden="true">undo</span>Send back
+              </button>
+              <button class="btn btn-secondary btn-sm" type="button" id="withdrawBtn" hidden>
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>Withdraw
+              </button>
+            </div>
+          </div>
+          <div class="compare-list" id="compareList"></div>
+        </article>
 
         <div class="editor-layout">
 
@@ -310,7 +338,7 @@
             </form>
           </article>
 
-          <!-- ===== RIGHT: workflow, AI, preview ===== -->
+          <!-- ===== RIGHT: workflow, preview ===== -->
           <div class="side-stack">
 
             <!-- Approval workflow -->
@@ -342,28 +370,11 @@
                   <span class="material-symbols-outlined" aria-hidden="true">visibility_off</span>Unpublish
                 </button>
                 <button class="btn btn-secondary btn-sm" type="button" id="deleteBtn" hidden>
-                  <span class="material-symbols-outlined" aria-hidden="true">delete</span>Delete draft
+                  <span class="material-symbols-outlined" aria-hidden="true">delete</span>Delete
                 </button>
               </div>
 
-              <p class="panel-sub">Content Authors write and submit. Only Administrators publish or send back.</p>
-            </article>
-
-            <!-- AI review -->
-            <article class="card" aria-labelledby="aiTitle">
-              <div class="panel-head">
-                <div>
-                  <h2 class="card-title" id="aiTitle">AI review</h2>
-                  <p class="panel-sub">Checks clarity, code and accessibility</p>
-                </div>
-                <button class="btn btn-secondary btn-sm" type="button" id="aiBtn">
-                  <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>Run review
-                </button>
-              </div>
-
-              <p class="ai-status" id="aiStatus" aria-live="polite"></p>
-              <ul class="ai-list" id="aiList"></ul>
-              <p class="panel-sub">Demo: these are sample suggestions.</p>
+              <p class="panel-sub">Content Authors can change and delete everything. For published content, an Administrator approves it first.</p>
             </article>
 
             <!-- Code preview -->

@@ -7,6 +7,9 @@
   <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
   <!-- Load order: variables, global, components, then this page's css -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=block">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/components.css">
@@ -37,9 +40,6 @@
           <span><span class="material-symbols-outlined text-secondary">bolt</span>0 XP</span>
         </div>
         <span class="header-divider"></span>
-        <a class="ic" href="progress.html#activityTitle" title="Recent activity" aria-label="Recent activity">
-          <span class="material-symbols-outlined">notifications</span>
-        </a>
         <button class="ic" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">
           <span class="material-symbols-outlined">light_mode</span>
         </button>

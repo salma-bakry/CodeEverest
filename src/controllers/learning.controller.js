@@ -1,3 +1,4 @@
+const db = require('../db');
 const learners = require('../models/learner.model');
 const lessons = require('../models/lesson.model');
 const paths = require('../models/path.model');
@@ -54,9 +55,9 @@ async function showPath(req, res) {
 }
 
 async function showLesson(req, res) {
-  const lesson = await lessonOr404(req.params.id, res);
+  const id = parseId(req.params.id);
+  const [lesson] = await Promise.all([lessonOr404(id, res), id && lessons.markOpened(req.learner.id, id)]);
   if (!lesson) return;
-  await lessons.markOpened(req.learner.id, lesson.id);
   const { taskChecks, quizId, details, ...rest } = lesson;
   res.json({
     lesson: {
@@ -171,24 +172,23 @@ async function answerQuestion(req, res) {
   const attemptId = parseId(req.params.id);
   const questionId = parseId(req.body?.questionId);
   const optionId = req.body?.optionId;
-  const userId = req.learner.id;
-  if (!attemptId || !questionId) return res.status(404).json({ message: 'Question not found.' });
+  const userId = req.session.user.id;
+  const question = attemptId && questionId && (await quizzes.findAttemptQuestion(userId, attemptId, questionId));
+  if (!question) return res.status(404).json({ message: 'Question not found.' });
+  if (!question.optionIds.includes(optionId)) return res.status(400).json({ message: 'Choose one of the answers.' });
 
-  const result = await learners.withUserLock(userId, async (connection) => {
-    const attempt = await quizzes.findAttempt(attemptId, userId, connection);
-    const question = attempt && (await quizzes.findAttemptQuestion(connection, attemptId, questionId));
-    if (!question) return { status: 404, message: 'Question not found.' };
-    if (question.isAnswered) return { status: 409, message: 'You already answered this question.' };
-    if (!question.optionIds.includes(optionId)) return { status: 400, message: 'Choose one of the answers.' };
-
-    const isCorrect = optionId === question.correctOptionId;
-    const amount = rules.XP.QUESTION[question.difficulty] ?? rules.XP.QUESTION[0];
-    const xp = isCorrect ? await learners.addXp(connection, userId, amount, 'quiz_question', questionId) : 0;
-    await quizzes.saveAnswer(connection, { attemptId, questionId, optionId, isCorrect, xp });
-    return { isCorrect, correctOptionId: question.correctOptionId, explanation: question.explanation, xp };
-  });
-  if (result.status) return res.status(result.status).json({ message: result.message });
-  res.json(result);
+  const isCorrect = optionId === question.correctOptionId;
+  const answer = { attemptId, questionId, optionId, isCorrect, xp: 0 };
+  // Saving checks again that the question is still open, so a double click counts once
+  const saved = isCorrect
+    ? await learners.withUserLock(userId, async (connection) => {
+      const amount = rules.XP.QUESTION[question.difficulty] ?? rules.XP.QUESTION[0];
+      answer.xp = await learners.addXp(connection, userId, amount, 'quiz_question', questionId);
+      return (await quizzes.saveAnswer(connection, answer)) || { status: 409 };
+    })
+    : await quizzes.saveAnswer(db, answer);
+  if (saved !== true) return res.status(409).json({ message: 'You already answered this question.' });
+  res.json({ isCorrect, correctOptionId: question.correctOptionId, explanation: question.explanation, xp: answer.xp });
 }
 
 async function finishQuiz(req, res) {
@@ -198,7 +198,7 @@ async function finishQuiz(req, res) {
 
   const result = await learners.withUserLock(learner.id, async (connection) => {
     const attempt = await quizzes.findAttempt(attemptId, learner.id, connection);
-    if (!attempt) return { status: 404, message: 'Quiz not found.' };
+    if (!attempt?.lessonId) return { status: 404, message: 'Quiz not found.' }; // or deleted meanwhile
     if (attempt.finishedAt) return { status: 409, message: 'This quiz is already finished.' };
     if (attempt.answered < attempt.total) return { status: 409, message: 'Answer every question first.' };
 
@@ -207,24 +207,26 @@ async function finishQuiz(req, res) {
     let bonusXp = 0;
     let pathFinished = false;
 
-    // Practice rounds never change the grade
-    if (!attempt.isPractice) {
-      await lessons.saveResult(connection, learner.id, attempt.lessonId, score, passed);
-      if (score === 100) {
-        bonusXp += await learners.addXp(connection, learner.id, rules.XP.PERFECT_QUIZ, 'perfect_quiz', attempt.lessonId);
-      }
-      const lesson = passed && (await lessons.findPublished(attempt.lessonId, connection));
-      if (lesson) {
-        const done = await completeLesson(connection, learner, lesson);
-        bonusXp += done.xp;
-        pathFinished = done.pathFinished;
-      }
+    // The best grade counts. A practice round can raise it too.
+    const [previousGrade, lesson] = await Promise.all([
+      lessons.findGrade(connection, learner.id, attempt.lessonId),
+      passed ? lessons.findPublished(attempt.lessonId) : null,
+    ]);
+    await lessons.saveResult(connection, learner.id, attempt.lessonId, score, passed);
+    if (score === 100) {
+      bonusXp += await learners.addXp(connection, learner.id, rules.XP.PERFECT_QUIZ, 'perfect_quiz', attempt.lessonId);
+    }
+    if (lesson) {
+      const done = await completeLesson(connection, learner, lesson);
+      bonusXp += done.xp;
+      pathFinished = done.pathFinished;
     }
     await quizzes.finishAttempt(connection, attempt.id, score, bonusXp);
     await learners.touchStreak(connection, learner.id);
     const achievements = await learners.awardAchievements(connection, learner.id, learner.languageId);
     return {
       score, passed, correct: attempt.correct, total: attempt.total,
+      previousGrade, bestGrade: Math.max(previousGrade ?? 0, score),
       bonusXp, earnedXp: attempt.xpEarned + bonusXp, pathFinished, achievements,
     };
   });

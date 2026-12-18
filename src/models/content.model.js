@@ -9,9 +9,16 @@ function sourceOf(type) {
   return { table: CONTENT_TYPES[type], where: kind ? 'kind = ?' : '1 = 1', values: kind ? [kind] : [] };
 }
 
+// SQL that leaves out content which was deleted but kept for the results of students
+function notDeleted(type, column) {
+  const types = CHALLENGE_KINDS[type] ? "'challenge', 'boss_fight'" : `'${type}'`;
+  return `NOT EXISTS (SELECT 1 FROM content_changes gone WHERE gone.content_type IN (${types})
+    AND gone.content_id = ${column} AND gone.action = 'delete' AND gone.state = 'approved')`;
+}
+
 async function countByStatus(type) {
   const { table, where, values } = sourceOf(type);
-  const [rows] = await db.query(`SELECT status, COUNT(*) AS total FROM ${table} WHERE ${where} GROUP BY status`, values);
+  const [rows] = await db.query(`SELECT status, COUNT(*) AS total FROM ${table} WHERE ${where} AND ${notDeleted(type, `${table}.id`)} GROUP BY status`, values);
   return rows;
 }
 
@@ -19,16 +26,16 @@ async function findByStatus(type, status) {
   const { table, where, values } = sourceOf(type);
   const [rows] = await db.query(
     `SELECT id, title, status, created_at AS createdAt FROM ${table}
-     WHERE ${where} ${status ? 'AND status = ?' : ''} ORDER BY id`,
+     WHERE ${where} AND ${notDeleted(type, `${table}.id`)} ${status ? 'AND status = ?' : ''} ORDER BY id`,
     status ? [...values, status] : values
   );
   return rows;
 }
 
-// Everything in one list. Challenges have no author or "updated" column,
+// Everything in one list, with open change requests. Challenges have no author or "updated" column,
 // so those come from their review history.
 async function findAll() {
-  const [[items], [reviews]] = await Promise.all([
+  const [[items], [reviews], [changes], [ready]] = await Promise.all([
     db.query(
       `SELECT 'path' AS type, p.id, p.title, NULL AS path, CAST(p.difficulty AS CHAR) AS difficulty, CAST(p.status AS CHAR) AS status,
               p.updated_at AS updatedAt, u.full_name AS author
@@ -53,9 +60,20 @@ async function findAll() {
          FROM content_reviews r LEFT JOIN users u ON u.id = r.actor_id
        ) latest WHERE place = 1`
     ),
+    db.query(
+      `SELECT c.id, c.content_type AS type, c.content_id AS contentId, c.action, c.state, c.comment, c.updated_at AS updatedAt,
+              u.full_name AS author
+       FROM content_changes c LEFT JOIN users u ON u.id = c.author_id WHERE c.state <> 'approved' OR c.action = 'delete'`),
+    db.query(
+      `SELECT DISTINCT s.path_id AS pathId FROM path_steps s JOIN lessons l ON l.id = s.lesson_id AND l.status = 'published'`),
   ]);
+  const keyOf = (change) => `${change.type}:${change.contentId}`;
+  const deleted = new Set(changes.filter((change) => change.state === 'approved').map(keyOf));
+  const open = new Map(changes.filter((change) => change.state !== 'approved').map((change) => [keyOf(change), change]));
+  const readyPaths = new Set(ready.map((row) => row.pathId));
   const latest = new Map(reviews.map((r) => [`${r.type}:${r.id}`, r]));
   return items
+    .filter((item) => !deleted.has(`${item.type}:${item.id}`))
     .map((item) => {
       const review = latest.get(`${item.type}:${item.id}`);
       const sentBack = item.status === 'draft' && review?.fromStatus === 'in_review';
@@ -65,6 +83,8 @@ async function findAll() {
         updatedAt: review && review.createdAt > item.updatedAt ? review.createdAt : item.updatedAt,
         sentBack,
         comment: sentBack ? review.comment : null,
+        change: open.get(`${item.type}:${item.id}`) ?? null,
+        canPublish: item.type !== 'path' || readyPaths.has(item.id), // an empty path cannot go live
       };
     })
     .sort((a, b) => b.updatedAt - a.updatedAt || a.title.localeCompare(b.title));
@@ -128,12 +148,6 @@ async function wasPublished(type, id) {
   return rows.length > 0;
 }
 
-async function removeDraft(type, id) {
-  const { table, where, values } = sourceOf(type);
-  const [result] = await db.query(`DELETE FROM ${table} WHERE ${where} AND id = ? AND status = 'draft'`, [...values, id]);
-  return result.affectedRows > 0;
-}
-
 module.exports = {
-  countByStatus, findByStatus, findAll, findStatus, changeStatus, findDecisions, findSentBackComment, wasPublished, removeDraft,
+  countByStatus, findByStatus, findAll, findStatus, changeStatus, findDecisions, findSentBackComment, wasPublished, notDeleted,
 };

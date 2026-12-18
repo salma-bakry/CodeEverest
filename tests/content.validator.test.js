@@ -1,5 +1,5 @@
-const { cleanContent, validateContent, getSubmitProblems, validateSteps, parseTaskCheck } = require('../src/validators/content.validator');
-const { canEdit, permissionFor } = require('../src/services/content_workflow.service');
+const { cleanContent, validateContent, getSubmitProblems, getPublishProblems, validateSteps, parseTaskCheck } = require('../src/validators/content.validator');
+const { editMode, deleteMode, permissionFor } = require('../src/services/content_workflow.service');
 const { canChange } = require('../src/services/permission_rules.service');
 const { taskIsSolved } = require('../src/services/learning_rules.service');
 
@@ -26,7 +26,14 @@ describe('content rules', () => {
     expect(Object.keys(getSubmitProblems('lesson', { summary: '', pathId: null, explanation: '' }))).toEqual(['summary', 'pathId', 'explanation']);
     expect(getSubmitProblems('quiz', { summary: 'x', questions: [question()] })).toHaveProperty('questions');
     expect(getSubmitProblems('boss_fight', { instructions: 'x', tests: [] })).toHaveProperty('tests');
-    expect(getSubmitProblems('path', { summary: 'x', steps: [{ type: 'quiz' }] })).toHaveProperty('steps');
+  });
+
+  test('an empty path can wait for review, but cannot go live', () => {
+    const path = (...steps) => ({ summary: 'x', steps });
+    expect(getSubmitProblems('path', path())).toEqual({});
+    expect(getPublishProblems('path', path())).toHaveProperty('steps');
+    expect(getPublishProblems('path', path({ type: 'lesson', status: 'in_review' }, { type: 'quiz', status: 'published' }))).toHaveProperty('steps');
+    expect(getPublishProblems('path', path({ type: 'lesson', status: 'published' }))).toEqual({});
   });
 
   test('a path only takes known steps, once, with at most 11 roadmap stops', () => {
@@ -54,9 +61,12 @@ describe('content rules', () => {
   });
 
   test('authors edit drafts only and can never get administrator permissions', () => {
-    expect(['draft', 'in_review', 'published'].map((s) => canEdit(s, 'content_author'))).toEqual([true, false, false]);
-    expect(canEdit('published', 'administrator')).toBe(true);
-    expect(canEdit('draft', 'student')).toBe(false);
+    expect(['draft', 'in_review', 'published'].map((s) => editMode(s, 'content_author'))).toEqual(['now', 'now', 'approval']);
+    expect(editMode('published', 'administrator')).toBe('now');
+    expect(editMode('draft', 'student')).toBeNull();
+    expect(deleteMode('draft', 'content_author', false)).toBe('now');
+    expect(deleteMode('draft', 'content_author', true)).toBe('approval');
+    expect(deleteMode('published', 'administrator', true)).toBe('now');
     expect([permissionFor('draft', 'in_review'), permissionFor('in_review', 'published'), permissionFor('in_review', 'draft'), permissionFor('published', 'draft')])
       .toEqual(['submit', 'publish', 'approve', 'publish']);
     expect(canChange({ key: 'publish' }, 'content_author')).toBe(false);

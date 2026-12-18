@@ -13,6 +13,9 @@
     } catch (e) {}
   </script>
 
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=block">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/components.css">
@@ -326,7 +329,7 @@
     /* ==========================================================
        10. SCREEN 2 · LOADING (radar animation)
        ========================================================== */
-    function qLoad(subtitle, after) {
+    function qLoad(subtitle, request, after) {
       qRender(`
         <div class="qload">
           <div class="radar">
@@ -388,20 +391,22 @@
           <p class="qstat" id="qstat">Reading the lesson…</p>
         </div>`);
 
-      // fake progress: 28 ticks x 100ms ≈ 2.8s, then run `after`
+      // The bar slows down and waits until the questions are ready (at least half a second), then runs `after`
       const steps = ['Reading the lesson…', 'Choosing questions that fit you…', 'Mixing up the answers…', 'Almost ready…'];
       let t = 0;
+      let ready = false;
+      request.catch(() => {}).then(() => { ready = true; });
       clearInterval(qs.timer);
       qs.timer = setInterval(() => {
         const bar = $('#qp');
         if (!bar) { clearInterval(qs.timer); return; }
 
         t++;
-        const pct = Math.min(100, t * 100 / 28);
+        const pct = 95 * (1 - Math.exp(-t / 5));
         bar.style.width = pct + '%';
         $('#qstat').textContent = steps[Math.min(3, Math.floor(pct / 26))];
 
-        if (t >= 28) { clearInterval(qs.timer); after(); }
+        if (t >= 5 && ready) { clearInterval(qs.timer); after(); }
       }, 100);
     }
 
@@ -417,9 +422,8 @@
       const request = api.post('/learning/quizzes', weak
         ? { practiceOf: qs.attemptId, count: qs.n }
         : { lessonId: L[qs.i].id, difficulty: qs.diff, count: qs.n });
-      request.catch(() => {});   // shown after the animation
 
-      qLoad(subtitle, async () => {
+      qLoad(subtitle, request, async () => {
         try {
           const quiz = await request;
           qs.attemptId = quiz.attemptId;
@@ -501,10 +505,9 @@
       qs.weak = weak.map(r => r.t);
 
       // The server saved the grade, the XP and the completed lesson
-      if (!qs.practice) {
-        L[i].grade = Math.max(L[i].grade ?? 0, pct);
-        L[i].done = L[i].done || pass;
-      }
+      const { previousGrade, bestGrade } = result;
+      L[i].grade = bestGrade;
+      L[i].done = L[i].done || pass;
       if (result.bonusXp > 0) toast('Lesson bonus +' + result.bonusXp + ' XP', 'bolt');
       result.achievements.forEach((a, n) => setTimeout(() => toast('Achievement earned: ' + a.title, a.icon), 1500 * (n + 1)));
       refreshStats();
@@ -514,11 +517,11 @@
 
       // copy
       const msg = pct >= 90 ? 'Outstanding!' : pct >= 75 ? 'Great job!' : pct >= 60 ? 'Nice work!' : 'Keep climbing!';
-      const note = qs.practice
-        ? 'Practice round: your grade stays the same.'
-        : pass
-          ? 'Passed — this lesson is checked off ✓'
-          : 'You need 60% to check this lesson off. You can try again.';
+      const best = previousGrade === null ? `Your grade: ${bestGrade}%.`
+        : bestGrade > previousGrade ? `New best grade: ${bestGrade}%.`
+        : `Your best grade is still ${bestGrade}%.`;
+      const note = best + (pass ? ' Passed — this lesson is checked off ✓'
+        : L[i].done ? '' : ' You need 60% to check this lesson off. You can try again.');
 
       const stat = r => r.p >= 67 ? ['Strong', 'ok'] : r.p >= 34 ? ['Developing', 'mid'] : ['Needs work', 'bad'];
 

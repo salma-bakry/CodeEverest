@@ -149,7 +149,7 @@ function validateContent(type, input) {
   return errors;
 }
 
-// What is still missing before students may see it. Works for saved content and for new input.
+// What is still missing before it can be reviewed. Works for saved content and for new input.
 function getSubmitProblems(type, item) {
   const errors = {};
   if (isChallenge(type)) {
@@ -165,9 +165,16 @@ function getSubmitProblems(type, item) {
   if (type === 'quiz' && item.questions.length < MIN_QUESTIONS) {
     errors.questions = `Add at least ${MIN_QUESTIONS} questions first.`;
   }
-  if (type === 'path' && item.steps && !item.steps.some((step) => step.type === 'lesson')) {
-    errors.steps = 'Add at least one lesson to this path first.';
-  }
+  return errors;
+}
+
+const hasLiveLesson = (steps) => steps.some((step) => step.type === 'lesson' && step.status === 'published');
+
+// What is still missing before content can go live. A path may wait for review while it is empty,
+// but students must find at least one lesson in it.
+function getPublishProblems(type, item) {
+  const errors = getSubmitProblems(type, item);
+  if (type === 'path' && !hasLiveLesson(item.steps)) errors.steps = 'Publish at least one lesson of this path first.';
   return errors;
 }
 
@@ -191,6 +198,7 @@ module.exports = {
   cleanContent,
   validateContent,
   getSubmitProblems,
+  getPublishProblems,
   validateSteps,
   parseTaskCheck,
   showTaskCheck,

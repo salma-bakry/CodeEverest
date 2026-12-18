@@ -48,10 +48,15 @@ function permissionFor(from, to) {
   return from === 'in_review' && to === 'draft' ? 'approve' : 'publish';
 }
 
-// Authors change drafts only. An administrator may also correct content that is already live.
-function canEdit(status, role) {
-  return role === ROLES.ADMIN || (role === ROLES.AUTHOR && status === 'draft');
+// How a role may change content: 'now', 'approval' (an administrator decides first) or null (not at all)
+function editMode(status, role) {
+  if (role === ROLES.ADMIN) return 'now';
+  if (role !== ROLES.AUTHOR) return null;
+  return status === 'published' ? 'approval' : 'now';
 }
+
+// Content that students could see before counts as published, also when it is a draft again
+const deleteMode = (status, role, wasPublished) => editMode(wasPublished ? 'published' : status, role);
 
 module.exports = {
   CONTENT_TYPES,
@@ -61,5 +66,6 @@ module.exports = {
   isContentStatus,
   getTransitionProblem,
   permissionFor,
-  canEdit,
+  editMode,
+  deleteMode,
 };

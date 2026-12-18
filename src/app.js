@@ -5,7 +5,7 @@ const db = require('./db');
 const sessionMiddleware = require('./config/session');
 const { securityHeaders } = require('./config/security');
 const { pageGuard } = require('./middleware/page_guard');
-const { refreshUser, sameOriginOnly } = require('./middleware/auth');
+const { refreshUser, sameAccountOnly, sameOriginOnly } = require('./middleware/auth');
 const { apiNotFound, handleErrors } = require('./middleware/errors');
 
 // The app without "listen", so the tests can load it too (server.js starts it)
@@ -30,7 +30,7 @@ app.get('/api/health', async (req, res) => {
 // Only the API and the HTML pages need to know who is logged in.
 // Styles, scripts and images skip this, so they load without database queries.
 const withUser = [sessionMiddleware, refreshUser];
-app.use('/api', sameOriginOnly, withUser);
+app.use('/api', sameOriginOnly, withUser, sameAccountOnly);
 app.use('/pages', withUser);
 
 // Checks protected pages before the static files are sent

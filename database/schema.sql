@@ -222,6 +222,28 @@ CREATE TABLE IF NOT EXISTS content_reviews (
   FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
+-- What authors want to change on published content. It goes live when an administrator approves it.
+-- An approved 'delete' also hides content that could not be removed, because students have results for it.
+CREATE TABLE IF NOT EXISTS content_changes (
+  id           INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  content_type ENUM('path', 'lesson', 'quiz', 'challenge', 'boss_fight') NOT NULL,
+  content_id   INT UNSIGNED NOT NULL,
+  title        VARCHAR(150) NOT NULL,
+  action       ENUM('edit', 'delete') NOT NULL,
+  data         MEDIUMTEXT,                -- JSON: the new values of an edit
+  state        ENUM('pending', 'sent_back', 'approved') NOT NULL DEFAULT 'pending',
+  version      INT UNSIGNED NOT NULL DEFAULT 1,  -- goes up when the author changes the request
+  comment      TEXT,
+  author_id    INT UNSIGNED NULL,
+  decided_by   INT UNSIGNED NULL,
+  decided_at   TIMESTAMP NULL,
+  created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_content (content_type, content_id),
+  FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL,
+  FOREIGN KEY (decided_by) REFERENCES users(id) ON DELETE SET NULL
+);
+
 -- =====================================================================
 -- 3. LEARNING
 -- =====================================================================
@@ -287,7 +309,7 @@ CREATE TABLE IF NOT EXISTS quiz_attempts (
   quiz_id        INT UNSIGNED NOT NULL,
   difficulty     TINYINT UNSIGNED NOT NULL DEFAULT 0,
   question_count TINYINT UNSIGNED NOT NULL,
-  is_practice    BOOLEAN NOT NULL DEFAULT FALSE,   -- "weak point" round: does not change the grade
+  is_practice    BOOLEAN NOT NULL DEFAULT FALSE,   -- "weak points" round
   score_pct      TINYINT UNSIGNED NULL,
   xp_earned      INT UNSIGNED NOT NULL DEFAULT 0,
   started_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

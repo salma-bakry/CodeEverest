@@ -8,12 +8,26 @@
 (function () {
   const LOGIN_PAGE = '/pages/login.html';
 
+  const ROLE_NAMES = { student: 'Student', content_author: 'Content Author', administrator: 'Administrator' };
+
+  // A browser has one login for all its tabs. This tab remembers the account it was opened with,
+  // and the server refuses its requests when another account has logged in since.
+  let account = null;
+  function rememberAccount(id) {
+    if (!id || id === account) return;
+    account = id;
+    try { localStorage.setItem('ce-account', id); } catch (e) { /* the server still checks it */ }
+  }
+
   async function request(method, path, body) {
+    const headers = body === undefined ? {} : { 'Content-Type': 'application/json' };
+    const entersAccount = path === '/auth/login' || path === '/auth/register';
+    if (account && !entersAccount) headers['X-Account'] = account;
     let response;
     try {
       response = await fetch('/api' + path, {
         method,
-        headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+        headers,
         body: body === undefined ? undefined : JSON.stringify(body)
       });
     } catch (e) {
@@ -21,6 +35,8 @@
     }
 
     const data = await response.json().catch(() => ({}));
+    if (data.otherAccount) showOtherAccount(data.otherAccount);
+    else if (!entersAccount) rememberAccount(response.headers.get('X-Account'));
     if (response.ok) return data;
 
     // The login ended: go back to the login page
@@ -35,9 +51,47 @@
   }
 
   async function logout() {
-    try { await request('POST', '/auth/logout'); } catch (e) { /* go to the login page anyway */ }
+    try {
+      await request('POST', '/auth/logout');
+      localStorage.removeItem('ce-account');
+    } catch (e) {
+      if (document.getElementById('otherAccount')) return;  // the other account stays logged in
+    }
     location.href = LOGIN_PAGE;
   }
+
+  // Covers the page, so nothing can be done in the name of the wrong account
+  function showOtherAccount({ fullName, role }) {
+    if (document.getElementById('otherAccount')) return;
+    const box = document.createElement('div');
+    box.id = 'otherAccount';
+    box.setAttribute('role', 'alertdialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-labelledby', 'otherAccountTitle');
+    box.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:16px;background:rgb(0 0 0/.65)';
+    box.innerHTML = `
+      <div style="max-width:440px;padding:24px;border-radius:12px;background:#161d1a;color:#e7efe9;border:1px solid #3c4a43;font:15px/1.6 Inter,sans-serif">
+        <h2 id="otherAccountTitle" style="margin:0 0 8px;font-size:19px">Another account is logged in</h2>
+        <p style="margin:0 0 8px">You are now logged in as <b>${escapeHtml(fullName)}</b> (${ROLE_NAMES[role] || 'User'}) in this browser. Reload to continue.</p>
+        <p style="margin:0 0 16px;color:#a9b8af">To use two accounts at the same time, open one of them in a private window.</p>
+        <button type="button" class="btn btn-primary">Reload</button>
+      </div>`;
+    const button = box.querySelector('button');
+    button.onclick = () => location.reload();
+    box.addEventListener('keydown', (e) => { if (e.key === 'Tab') e.preventDefault(); }); // there is only one button
+    document.body.append(box);
+    button.focus();
+  }
+
+  // Another tab logged in or out: ask the server who is logged in now
+  function checkAccount() {
+    let current = account;
+    try { current = localStorage.getItem('ce-account'); } catch (e) { /* nothing to compare */ }
+    if (account && current !== account) request('GET', '/auth/me').catch(() => { /* request() shows the notice */ });
+  }
+  window.addEventListener('storage', (e) => { if (e.key === 'ce-account') checkAccount(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkAccount(); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) checkAccount(); });
 
   // Makes text safe to put inside HTML
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
@@ -55,7 +109,7 @@
     put: (path, body = {}) => request('PUT', path, body),
     patch: (path, body = {}) => request('PATCH', path, body),
     del: (path) => request('DELETE', path),
-    logout, escapeHtml, formatText, fillHeader
+    logout, escapeHtml, formatText, fillHeader, ROLE_NAMES
   };
 
   // Shows the real name, streak and XP in the page header

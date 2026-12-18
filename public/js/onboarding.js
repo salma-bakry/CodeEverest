@@ -87,7 +87,7 @@ async function choosePath() {
   el('pathName').textContent = state.path;
   el('pathWhy').textContent = result.path
     ? 'You picked ' + language + ' and scored ' + result.score + ' out of ' + result.total + ' on the test.'
-    : 'There is no ' + language + ' path yet. You can continue and practice in the Playground, or go back and choose Python to start today.';
+    : 'There is no ' + language + ' path yet. Go back and choose another language to start today.';
 }
 
 // Save everything and fill the summary
@@ -177,4 +177,20 @@ backBtn.addEventListener('click', () => {
   if (step > 1) showStep(step - 1);
 });
 
+// Languages without lessons are shown, but cannot be chosen yet
+async function showLanguages() {
+  const box = el('langChips');
+  try {
+    const { languages } = await api.get('/profile/languages');
+    box.innerHTML = languages.map(({ name, ready }) => {
+      const value = api.escapeHtml(name);
+      return '<button type="button" class="chip" data-group="langs" data-value="' + value + '"' + (ready ? ' aria-pressed="false"' : ' disabled') + '>'
+        + value + (ready ? '' : ' <small>Coming soon</small>') + '</button>';
+    }).join('');
+  } catch (err) {
+    box.textContent = err.message;
+  }
+}
+
 showStep(1);
+showLanguages();
