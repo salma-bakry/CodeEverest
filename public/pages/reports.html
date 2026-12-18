@@ -6,6 +6,9 @@
   <title>Reports · Code Everest</title>
   <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=block">
   <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/global.css" />
   <link rel="stylesheet" href="../css/components.css" />
@@ -26,7 +29,7 @@
       </a>
 
       <nav class="admin-nav">
-        <div class="admin-nav-group">
+        <div class="admin-nav-group admin-only">
           <h2>Overview</h2>
           <ul>
             <li class="admin-only">
@@ -64,7 +67,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true">route</span>Learning paths
               </a>
             </li>
-            <li>
+            <li class="admin-only">
               <a class="admin-link" href="approvals.html">
                 <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Review queue
               </a>
@@ -85,12 +88,7 @@
               </a>
             </li>
             <li>
-              <button class="admin-link" type="button" id="resetDemo">
-                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>Reset demo data
-              </button>
-            </li>
-            <li>
-              <a class="admin-link" href="login.html">
+              <a class="admin-link" href="login.html" data-logout>
                 <span class="material-symbols-outlined" aria-hidden="true">logout</span>Log out
               </a>
             </li>
@@ -112,38 +110,30 @@
 
         <div class="admin-topbar-actions">
           <div class="role-select-wrap">
-            <label class="sr-only" for="roleSwitch">Demo role</label>
-            <select class="select select-role" id="roleSwitch">
-              <option value="admin">Demo: Administrator</option>
-              <option value="author">Demo: Content Author</option>
-            </select>
+            <span class="role-tag" id="roleName"></span>
           </div>
 
           <button class="ic" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">
             <span class="icon material-symbols-outlined">light_mode</span>
           </button>
 
-          <a class="ic" href="approvals.html" aria-label="Notifications">
+          <a class="ic admin-only" href="approvals.html" title="Review queue" aria-label="Review queue">
             <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
-            <span class="notif-dot" aria-hidden="true"></span>
+            <span class="notif-dot" id="waitingDot" aria-hidden="true" hidden></span>
           </a>
 
-          <div class="avatar" aria-label="Logged in as Karim Fathy">KF</div>
+          <div class="avatar" id="adminAvatar"></div>
         </div>
       </header>
 
       <div class="admin-content">
-        <div class="notice author-only" role="note">
-          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
-          <p>Reports is only available to Administrators. Switch the demo role to Administrator to view this page.</p>
-        </div>
 
         <section class="page-stack admin-only" aria-label="Reports">
 
           <div class="page-header">
             <div>
               <h1 class="h2">Reports</h1>
-              <p class="text-muted fs">Export authorized reports as CSV or PDF.</p>
+              <p class="text-muted fs">Export reports as CSV files. They open in Excel and Google Sheets.</p>
             </div>
           </div>
 
@@ -157,7 +147,7 @@
             <article class="card" aria-labelledby="genTitle">
               <div>
                 <h2 class="card-title" id="genTitle">Generate a report</h2>
-                <p class="panel-sub">Choose the report, the period and the format.</p>
+                <p class="panel-sub">Choose the report and the period.</p>
               </div>
               <form id="reportForm" class="report-form">
                 <div class="field">
@@ -168,10 +158,6 @@
                   <label for="repRange">Period</label>
                   <select class="select" id="repRange"></select>
                 </div>
-                <div class="field">
-                  <label for="repFormat">Format</label>
-                  <select class="select" id="repFormat"></select>
-                </div>
                 <button class="btn btn-primary btn-sm" type="submit">
                   <span class="material-symbols-outlined" aria-hidden="true">download</span>Generate export
                 </button>
@@ -181,7 +167,7 @@
             <article class="card" aria-labelledby="histTitle">
               <div>
                 <h2 class="card-title" id="histTitle">Export history</h2>
-                <p class="panel-sub">Demo: exports are listed here but no file is created.</p>
+                <p class="panel-sub">Every download uses the newest data.</p>
               </div>
               <div class="table-wrap">
                 <table class="admin-table">
@@ -189,10 +175,8 @@
                     <tr>
                       <th scope="col">Report</th>
                       <th scope="col">Period</th>
-                      <th scope="col">Format</th>
                       <th scope="col">Requested by</th>
                       <th scope="col">Created</th>
-                      <th scope="col">Status</th>
                       <th scope="col"><span class="sr-only">Actions</span></th>
                     </tr>
                   </thead>
@@ -210,6 +194,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="../js/api.js" defer></script>
   <script src="../js/common.js" defer></script>
   <script src="../js/admin.js" defer></script>
 </body>

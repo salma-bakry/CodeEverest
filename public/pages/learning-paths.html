@@ -6,6 +6,9 @@
   <title>Learning paths · Code Everest</title>
   <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=block">
   <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/global.css" />
   <link rel="stylesheet" href="../css/components.css" />
@@ -26,7 +29,7 @@
       </a>
 
       <nav class="admin-nav">
-        <div class="admin-nav-group">
+        <div class="admin-nav-group admin-only">
           <h2>Overview</h2>
           <ul>
             <li class="admin-only">
@@ -64,7 +67,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true">route</span>Learning paths
               </a>
             </li>
-            <li>
+            <li class="admin-only">
               <a class="admin-link" href="approvals.html">
                 <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Review queue
               </a>
@@ -85,12 +88,7 @@
               </a>
             </li>
             <li>
-              <button class="admin-link" type="button" id="resetDemo">
-                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>Reset demo data
-              </button>
-            </li>
-            <li>
-              <a class="admin-link" href="login.html">
+              <a class="admin-link" href="login.html" data-logout>
                 <span class="material-symbols-outlined" aria-hidden="true">logout</span>Log out
               </a>
             </li>
@@ -112,32 +110,23 @@
 
         <div class="admin-topbar-actions">
           <div class="role-select-wrap">
-            <label class="sr-only" for="roleSwitch">Demo role</label>
-            <select class="select select-role" id="roleSwitch">
-              <option value="admin">Demo: Administrator</option>
-              <option value="author">Demo: Content Author</option>
-            </select>
+            <span class="role-tag" id="roleName"></span>
           </div>
 
           <button class="ic" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">
             <span class="icon material-symbols-outlined">light_mode</span>
           </button>
 
-          <a class="ic" href="approvals.html" aria-label="Notifications">
+          <a class="ic admin-only" href="approvals.html" title="Review queue" aria-label="Review queue">
             <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
-            <span class="notif-dot" aria-hidden="true"></span>
+            <span class="notif-dot" id="waitingDot" aria-hidden="true" hidden></span>
           </a>
 
-          <div class="avatar" aria-label="Logged in as Karim Fathy">KF</div>
+          <div class="avatar" id="adminAvatar"></div>
         </div>
       </header>
 
       <div class="admin-content">
-
-        <div class="notice admin-only" id="adminReadonlyNote">
-          <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-          <p>Administrators can see how paths are organized but cannot change them. Authors organize paths.</p>
-        </div>
 
         <div class="page-header">
           <div>
@@ -145,9 +134,9 @@
             <p class="text-muted fs">Choose a path and set the order of its steps. Learners follow this order on the roadmap.</p>
           </div>
           <div class="page-header-actions">
-            <button class="btn btn-primary btn-sm author-only" type="button" id="newPathBtn">
+            <a class="btn btn-primary btn-sm" href="content-editor.html?type=path" data-need="paths" hidden>
               <span class="material-symbols-outlined" aria-hidden="true">add</span>New path
-            </button>
+            </a>
           </div>
         </div>
 
@@ -156,24 +145,35 @@
           <article class="card" aria-labelledby="pathsTitle">
             <div>
               <h2 class="card-title" id="pathsTitle">Paths</h2>
-              <p class="panel-sub">Select a path to edit it.</p>
+              <p class="panel-sub">Select a path to see its steps.</p>
             </div>
             <div class="path-options" id="pathOptions"></div>
           </article>
 
           <div class="card path-editor" id="pathEditor" hidden aria-labelledby="pathFormTitle">
-            <div>
-              <h2 class="card-title" id="pathFormTitle">Path details</h2>
-            </div>
-            <div class="form-grid two">
-              <div class="field span-2">
-                <label for="pathName">Path name</label>
-                <input class="input input-field" id="pathName" type="text" />
-              </div>
-              <div class="field">
-                <span>Status</span>
+            <div class="panel-head">
+              <div class="header-title">
+                <h2 class="card-title" id="pathFormTitle"></h2>
                 <span class="status draft" id="pathStatus">Draft</span>
               </div>
+              <div class="action-row">
+                <button class="btn btn-primary btn-sm" type="button" data-path-move="in_review" hidden>
+                  <span class="material-symbols-outlined" aria-hidden="true">send</span>Send for review
+                </button>
+                <button class="btn btn-primary btn-sm" type="button" data-path-move="published" hidden>
+                  <span class="material-symbols-outlined" aria-hidden="true">publish</span>Publish
+                </button>
+                <button class="btn btn-secondary btn-sm" type="button" data-path-move="draft" hidden>
+                  <span class="material-symbols-outlined" aria-hidden="true">undo</span>Send back
+                </button>
+                <a class="btn btn-secondary btn-sm" id="pathDetails" href="content-editor.html?type=path">
+                  <span class="material-symbols-outlined" aria-hidden="true">edit_note</span><span>Details</span>
+                </a>
+              </div>
+            </div>
+            <div class="notice" id="pathNote" hidden>
+              <span class="material-symbols-outlined" aria-hidden="true">info</span>
+              <p></p>
             </div>
 
             <div>
@@ -182,7 +182,7 @@
             </div>
             <ol class="step-list" id="stepList" aria-labelledby="stepsTitle"></ol>
 
-            <div class="add-row author-only">
+            <div class="add-row" data-path-edit>
               <label class="sr-only" for="addStep">Content to add</label>
               <select class="select" id="addStep"></select>
               <button class="btn btn-secondary btn-sm" type="button" id="addStepBtn">
@@ -194,9 +194,9 @@
             </div>
 
             <div class="step-footer">
-              <p>Saved in this browser (demo).</p>
-              <button class="btn btn-primary btn-sm author-only" type="button" id="savePath">
-                <span class="material-symbols-outlined" aria-hidden="true">save</span>Save order
+              <p id="stepHint" role="status"></p>
+              <button class="btn btn-primary btn-sm" type="button" id="savePath" data-path-edit>
+                <span class="material-symbols-outlined" aria-hidden="true">save</span><span id="savePathText">Save order</span>
               </button>
             </div>
           </div>
@@ -209,6 +209,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="../js/api.js" defer></script>
   <script src="../js/common.js" defer></script>
   <script src="../js/admin.js" defer></script>
 </body>

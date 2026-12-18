@@ -6,6 +6,9 @@
   <title>Content management · Code Everest</title>
   <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=block">
   <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/global.css" />
   <link rel="stylesheet" href="../css/components.css" />
@@ -28,7 +31,7 @@
       </a>
 
       <nav class="admin-nav">
-        <div class="admin-nav-group">
+        <div class="admin-nav-group admin-only">
           <h2>Overview</h2>
           <ul>
             <li class="admin-only">
@@ -66,7 +69,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true">route</span>Learning paths
               </a>
             </li>
-            <li>
+            <li class="admin-only">
               <a class="admin-link" href="approvals.html">
                 <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Review queue
               </a>
@@ -87,12 +90,7 @@
               </a>
             </li>
             <li>
-              <button class="admin-link" type="button" id="resetDemo">
-                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>Reset demo data
-              </button>
-            </li>
-            <li>
-              <a class="admin-link" href="login.html">
+              <a class="admin-link" href="login.html" data-logout>
                 <span class="material-symbols-outlined" aria-hidden="true">logout</span>Log out
               </a>
             </li>
@@ -120,23 +118,19 @@
 
         <div class="admin-topbar-actions">
           <div class="role-select-wrap">
-            <label class="sr-only" for="roleSwitch">Demo role</label>
-            <select class="select select-role" id="roleSwitch">
-              <option value="admin">Demo: Administrator</option>
-              <option value="author">Demo: Content Author</option>
-            </select>
+            <span class="role-tag" id="roleName"></span>
           </div>
 
           <button class="ic" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">
             <span class="icon material-symbols-outlined">light_mode</span>
           </button>
 
-          <a class="ic" href="approvals.html" aria-label="Notifications">
+          <a class="ic admin-only" href="approvals.html" title="Review queue" aria-label="Review queue">
             <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
-            <span class="notif-dot" aria-hidden="true"></span>
+            <span class="notif-dot" id="waitingDot" aria-hidden="true" hidden></span>
           </a>
 
-          <div class="avatar" aria-label="Logged in as Karim Fathy">KF</div>
+          <div class="avatar" id="adminAvatar"></div>
         </div>
       </header>
 
@@ -145,10 +139,10 @@
         <div class="page-header">
           <div>
             <h1 class="h2">Content management</h1>
-            <p class="text-muted fs">Learning paths, lessons, quizzes, exercises and Boss Fights.</p>
+            <p class="text-muted fs">Learning paths, lessons, quizzes, challenges and Boss Fights.</p>
           </div>
           <div class="page-header-actions">
-            <a class="btn btn-primary btn-sm author-only" href="content-editor.html">
+            <a class="btn btn-primary btn-sm" href="content-editor.html" data-need="create" hidden>
               <span class="material-symbols-outlined" aria-hidden="true">add</span>New content
             </a>
           </div>
@@ -161,7 +155,7 @@
               <span class="stat-label">Published</span>
               <span class="icon-tile success"><span class="material-symbols-outlined" aria-hidden="true">publish</span></span>
             </div>
-            <p class="stat-value" id="cntPublished">0</p>
+            <p class="stat-value" data-count="published">0</p>
           </article>
 
           <article class="card stat-card">
@@ -169,7 +163,7 @@
               <span class="stat-label">In review</span>
               <span class="icon-tile info"><span class="material-symbols-outlined" aria-hidden="true">rate_review</span></span>
             </div>
-            <p class="stat-value" id="cntReview">0</p>
+            <p class="stat-value" data-count="review">0</p>
           </article>
 
           <article class="card stat-card">
@@ -177,15 +171,15 @@
               <span class="stat-label">Drafts</span>
               <span class="icon-tile warn"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span></span>
             </div>
-            <p class="stat-value" id="cntDraft">0</p>
+            <p class="stat-value" data-count="draft">0</p>
           </article>
 
           <article class="card stat-card">
             <div class="stat-top">
-              <span class="stat-label">Rejected</span>
+              <span class="stat-label">Sent back</span>
               <span class="icon-tile danger"><span class="material-symbols-outlined" aria-hidden="true">block</span></span>
             </div>
-            <p class="stat-value" id="cntRejected">0</p>
+            <p class="stat-value" data-count="rejected">0</p>
           </article>
         </section>
 
@@ -203,9 +197,9 @@
                 <option value="all">All statuses</option>
                 <option value="draft">Draft</option>
                 <option value="review">In review</option>
-                <option value="approved">Approved</option>
                 <option value="published">Published</option>
-                <option value="rejected">Rejected</option>
+                <option value="rejected">Sent back</option>
+                <option value="change">Change waiting</option>
               </select>
             </div>
           </div>
@@ -215,8 +209,8 @@
             <button class="tab" type="button" data-type-tab="path" aria-pressed="false">Learning paths</button>
             <button class="tab" type="button" data-type-tab="lesson" aria-pressed="false">Lessons</button>
             <button class="tab" type="button" data-type-tab="quiz" aria-pressed="false">Quizzes</button>
-            <button class="tab" type="button" data-type-tab="exercise" aria-pressed="false">Exercises</button>
-            <button class="tab" type="button" data-type-tab="boss" aria-pressed="false">Boss Fights</button>
+            <button class="tab" type="button" data-type-tab="challenge" aria-pressed="false">Challenges</button>
+            <button class="tab" type="button" data-type-tab="boss_fight" aria-pressed="false">Boss Fights</button>
           </div>
 
           <div class="table-wrap">
@@ -241,6 +235,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="../js/api.js" defer></script>
   <script src="../js/common.js" defer></script>
   <script src="../js/admin.js" defer></script>
 </body>

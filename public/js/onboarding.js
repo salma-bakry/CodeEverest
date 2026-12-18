@@ -1,28 +1,13 @@
-// The storage name. If Dashboard expects another name, change ONLY this line.
-const STORAGE_KEY = 'codeEverestOnboarding';
-
-// Question 1 depends on the language. "answer" is the number of the correct option (0 = first).
-const firstQuestions = {
-  'Python': { q: 'What does print("Hi") do?', options: ['Shows Hi on the screen', 'Saves Hi in a file', 'Deletes Hi', 'Draws Hi'], answer: 0 },
-  'C++': { q: 'What does cout << "Hi"; do?', options: ['Shows Hi on the screen', 'Saves Hi in a file', 'Deletes Hi', 'Draws Hi'], answer: 0 },
-  'JavaScript': { q: 'What does console.log("Hi") do?', options: ['Shows Hi in the console', 'Saves Hi in a file', 'Deletes Hi', 'Draws Hi'], answer: 0 },
-  'HTML & CSS': { q: 'What is HTML used for?', options: ['Building the structure of a web page', 'Doing math', 'Storing a database', 'Editing photos'], answer: 0 }
-};
-
-// The other 4 questions work for every language.
-const commonQuestions = [
-  { q: 'What is a variable?', options: ['A broken line of code', 'A name that stores a value', 'A type of computer', 'A color'], answer: 1 },
-  { q: 'What does a loop do?', options: ['Stops the program', 'Repeats code many times', 'Deletes code', 'Makes code faster'], answer: 1 },
-  { q: 'What does "if x > 5" check?', options: ['If x is smaller than 5', 'If x equals 5', 'If x is bigger than 5', 'If x is a word'], answer: 2 },
-  { q: 'What is a function?', options: ['A reusable block of code', 'A keyboard key', 'An error message', 'A file name'], answer: 0 }
-];
+/* onboarding.js - "getting started": about you, placement test, path, schedule, summary.
+   The questions come from the server, and the server counts the score and chooses the path. */
 
 // Nice names for the level chips (shown in the summary)
 const LEVEL_LABELS = { beginner: 'Complete beginner', some: 'I know a little', advanced: 'I have experience' };
 
 const LAST_STEP = 5;
 
-let questions = [];   // filled when the test starts (see startTestIfNeeded)
+let questions = [];   // { id, text, options: [{ id, text }] }, filled when the test starts (see startTestIfNeeded)
+let testLanguage = ''; // the language these questions belong to
 let answers = [];     // answers[i] = number of the option picked for question i (kept so Back/Next never double counts)
 
 // Everything the student chooses is kept here.
@@ -44,17 +29,20 @@ function setShown(node, shown) {
   node.style.display = shown ? '' : 'none';
 }
 
-// Build the 5 questions (the first one matches the chosen language).
+// Get the 5 questions (the first one matches the chosen language).
 // If the student already started a test for the same language, keep their answers.
-function startTestIfNeeded() {
-  const first = firstQuestions[state.langs[0]] || firstQuestions['Python'];
-  if (questions[0] === first) return;
-  questions = [first, ...commonQuestions];
+async function startTestIfNeeded() {
+  const language = state.langs[0];
+  if (testLanguage === language) return;
+  ({ questions } = await api.get('/profile/placement?language=' + encodeURIComponent(language)));
+  testLanguage = language;
   answers = [];
   q = 0;
   picked = null;
-  state.score = 0;
 }
+
+// The answers in the form the server expects
+const answerList = () => questions.map((item, i) => ({ questionId: item.id, optionId: item.options[answers[i]]?.id }));
 
 // Is the Next button allowed right now? (each step has its own rule)
 function canGo() {
@@ -84,23 +72,29 @@ function showStep(n) {
 function renderQuestion() {
   const item = questions[q];
   el('qCount').textContent = 'Question ' + (q + 1) + ' of ' + questions.length;
-  el('qText').textContent = item.q;
+  el('qText').textContent = item.text;
   el('qOptions').innerHTML = item.options
-    .map((text, i) => '<button type="button" class="opt' + (picked === i ? ' selected' : '') + '" data-i="' + i + '">' + text + '</button>')
+    .map((option, i) => '<button type="button" class="opt' + (picked === i ? ' selected' : '') + '" data-i="' + i + '">' + api.escapeHtml(option.text) + '</button>')
     .join('');
 }
 
-// Simple rules: the language + level/score decide the path
-function choosePath() {
-  const lang = state.langs[0];
-  const word = (state.level === 'advanced' || state.score >= 4) ? 'Intermediate' : 'Fundamentals';
-  state.path = lang + ' ' + word;
+// The server counts the score and finds the path for the language, level and score
+async function choosePath() {
+  const language = state.langs[0];
+  const result = await api.post('/profile/placement', { level: state.level, language, answers: answerList() });
+  state.score = result.score;
+  state.path = result.path ? result.path.title : language + ' (coming soon)';
   el('pathName').textContent = state.path;
-  el('pathWhy').textContent = 'You picked ' + lang + ' and scored ' + state.score + ' out of ' + questions.length + ' on the test.';
+  el('pathWhy').textContent = result.path
+    ? 'You picked ' + language + ' and scored ' + result.score + ' out of ' + result.total + ' on the test.'
+    : 'There is no ' + language + ' path yet. Go back and choose another language to start today.';
 }
 
-// Fill the summary and save the answers in the browser
-function finish() {
+// Save everything and fill the summary
+async function finish() {
+  await api.post('/profile/onboarding', {
+    level: state.level, language: state.langs[0], goals: state.goals, days: state.days, minutes: state.minutes, answers: answerList()
+  });
   const rows = [
     ['Level', LEVEL_LABELS[state.level] || state.level],
     ['Goals', state.goals.join(', ') || 'None picked'],
@@ -111,9 +105,8 @@ function finish() {
     ['Time per day', state.minutes + ' min']
   ];
   el('summary').innerHTML = rows
-    .map((r) => '<li class="sum-row"><span class="text-muted">' + r[0] + '</span><b>' + r[1] + '</b></li>')
+    .map((r) => '<li class="sum-row"><span class="text-muted">' + r[0] + '</span><b>' + api.escapeHtml(r[1]) + '</b></li>')
     .join('');
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) { /* ignore */ }
 }
 
 // One click listener for everything clickable
@@ -147,10 +140,19 @@ document.addEventListener('click', (e) => {
   }
 });
 
-nextBtn.addEventListener('click', () => {
+nextBtn.addEventListener('click', async () => {
   if (step >= LAST_STEP || nextBtn.disabled) return;      // nothing comes after the last step
+  nextBtn.disabled = true;                                // no second click while the server answers
+  try {
+    await goNext();
+  } catch (err) {
+    el('stepLabel').textContent = err.message;
+    updateNext();
+  }
+});
 
-  if (step === 1) startTestIfNeeded();
+async function goNext() {
+  if (step === 1) await startTestIfNeeded();
 
   if (step === 2) {
     answers[q] = picked;                                  // remember the answer (no score counting here)
@@ -158,15 +160,13 @@ nextBtn.addEventListener('click', () => {
       q++; picked = answers[q] ?? null; renderQuestion(); updateNext();
       return;
     }
-    // last question done: count the score from all saved answers, so going Back and Next never adds extra points
-    state.score = answers.filter((a, i) => a === questions[i].answer).length;
   }
 
   const n = step + 1;
-  if (n === 3) choosePath();
-  if (n === LAST_STEP) finish();
+  if (n === 3) await choosePath();
+  if (n === LAST_STEP) await finish();
   showStep(n);
-});
+}
 
 backBtn.addEventListener('click', () => {
   if (step === 2 && q > 0) {                              // inside the test: go to the previous question
@@ -177,4 +177,20 @@ backBtn.addEventListener('click', () => {
   if (step > 1) showStep(step - 1);
 });
 
+// Languages without lessons are shown, but cannot be chosen yet
+async function showLanguages() {
+  const box = el('langChips');
+  try {
+    const { languages } = await api.get('/profile/languages');
+    box.innerHTML = languages.map(({ name, ready }) => {
+      const value = api.escapeHtml(name);
+      return '<button type="button" class="chip" data-group="langs" data-value="' + value + '"' + (ready ? ' aria-pressed="false"' : ' disabled') + '>'
+        + value + (ready ? '' : ' <small>Coming soon</small>') + '</button>';
+    }).join('');
+  } catch (err) {
+    box.textContent = err.message;
+  }
+}
+
 showStep(1);
+showLanguages();

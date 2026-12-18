@@ -1,51 +1,12 @@
-// Where the profile is saved in the browser
-const PROFILE_KEY = 'codeEverestProfile';
-// Where onboarding saved its answers (see js/onboarding.js)
-const ONBOARDING_KEY = 'codeEverestOnboarding';
+/* profile.js - the profile page. Data comes from GET /api/profile and is saved with PUT. */
 
-// All the choices a student can pick from
-const options = {
-  langs: ['Python', 'JavaScript', 'C++', 'HTML & CSS'],
-  goals: ['Get a job', 'Build projects', 'Pass a course', 'Learn for fun'],
-  days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-  minutes: [15, 30, 60, 90]
-};
 const minuteLabels = { 15: '15 min', 30: '30 min', 60: '1 hour', 90: '1.5 hours' };
+let options = {};            // all the choices a student can pick from, sent by the server
+let comingSoon = [];         // languages without lessons
 
 const byId = (id) => document.getElementById(id);
 
-// Read something from the browser's storage (returns null if nothing is there)
-function read(key) {
-  try { return JSON.parse(localStorage.getItem(key)); } catch (err) { return null; }
-}
-
-// Decide what profile to start with
-function loadProfile() {
-  const sample = {
-    name: 'Alex Student',
-    email: 'alex@example.com',
-    langs: ['Python'],
-    goals: ['Get a job'],
-    days: ['Mon', 'Wed', 'Fri'],
-    minutes: 30
-  };
-  const saved = read(PROFILE_KEY);              // 1) a profile the student already saved
-  if (saved) return { ...sample, ...saved };
-
-  const ob = read(ONBOARDING_KEY);              // 2) answers from onboarding
-  if (ob) {
-    return {
-      ...sample,
-      langs: ob.langs && ob.langs.length ? ob.langs : sample.langs,
-      goals: ob.goals && ob.goals.length ? ob.goals : sample.goals,
-      days: ob.days && ob.days.length ? ob.days : sample.days,
-      minutes: ob.minutes || sample.minutes
-    };
-  }
-  return sample;                                // 3) just the sample data
-}
-
-let saved = loadProfile();   // the real, saved profile
+let saved = null;            // the real, saved profile
 let draft = null;            // the copy being edited (only exists while editing)
 let editing = false;
 let toastTimer = null;
@@ -81,6 +42,10 @@ function renderGroup(group) {
       b.className = 'chip' + (picked ? ' selected' : '');
       b.setAttribute('aria-pressed', String(picked));
       b.textContent = labelOf(group, value);
+      if (group === 'langs' && comingSoon.includes(value)) {
+        b.disabled = true;
+        b.insertAdjacentHTML('beforeend', ' <small>Coming soon</small>');
+      }
       b.addEventListener('click', () => toggle(group, value));
       box.appendChild(b);
     });
@@ -136,8 +101,8 @@ byId('editBtn').addEventListener('click', () => {
   render();
 });
 
-// Save Changes: check, then keep the draft
-byId('saveBtn').addEventListener('click', () => {
+// Save Changes: check, send to the server, then keep the draft
+byId('saveBtn').addEventListener('click', async () => {
   const name = byId('nameInput').value.trim();
   const email = byId('emailInput').value.trim();
   const error = byId('errorMsg');
@@ -147,10 +112,22 @@ byId('saveBtn').addEventListener('click', () => {
 
   draft.name = name;
   draft.email = email;
+  byId('saveBtn').disabled = true;
+  try {
+    await api.put('/profile', {
+      fullName: name, email, language: draft.langs[0], goals: draft.goals, days: draft.days, minutes: draft.minutes
+    });
+  } catch (err) {
+    error.textContent = err.message;
+    error.hidden = false;
+    return;
+  } finally {
+    byId('saveBtn').disabled = false;
+  }
+  error.hidden = true;
   saved = draft;
   draft = null;
   editing = false;
-  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(saved)); } catch (err) { /* ignore */ }
   render();
   showToast();
 });
@@ -162,4 +139,15 @@ byId('cancelBtn').addEventListener('click', () => {
   render();
 });
 
-render();
+api.get('/profile').then(({ profile, options: choices }) => {
+  options = { langs: choices.languages, goals: choices.goals, days: choices.days, minutes: choices.minutes };
+  comingSoon = choices.comingSoon;
+  saved = {
+    name: profile.fullName, email: profile.email, langs: [profile.language],
+    goals: profile.goals, days: profile.days, minutes: profile.minutes
+  };
+  render();
+}).catch((err) => {
+  byId('nameView').textContent = err.message;
+  byId('editBtn').hidden = true;
+});

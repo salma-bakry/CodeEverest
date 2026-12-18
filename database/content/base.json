@@ -1,0 +1,239 @@
+{
+  "goals": [
+    "Get a job",
+    "Build projects",
+    "Pass a course",
+    "Learn for fun"
+  ],
+  "achievements": [
+    {
+      "code": "first_steps",
+      "title": "First steps",
+      "description": "Complete your first lesson.",
+      "icon": "flag"
+    },
+    {
+      "code": "streak_7",
+      "title": "7-day streak",
+      "description": "Learn for 7 days in a row.",
+      "icon": "local_fire_department"
+    },
+    {
+      "code": "quiz_ace",
+      "title": "Quiz ace",
+      "description": "Score 90% or more on a quiz.",
+      "icon": "grade"
+    },
+    {
+      "code": "bug_squasher",
+      "title": "Bug squasher",
+      "description": "Solve 10 coding challenges.",
+      "icon": "bug_report"
+    },
+    {
+      "code": "streak_30",
+      "title": "30-day streak",
+      "description": "Learn for 30 days in a row.",
+      "icon": "whatshot"
+    },
+    {
+      "code": "boss_slayer",
+      "title": "Boss slayer",
+      "description": "Beat your first Boss Fight.",
+      "icon": "shield"
+    },
+    {
+      "code": "practice_master",
+      "title": "Practice master",
+      "description": "Solve every Playground challenge in your language.",
+      "icon": "terminal"
+    },
+    {
+      "code": "summit",
+      "title": "Summit reached",
+      "description": "Finish your whole learning path.",
+      "icon": "landscape"
+    }
+  ],
+  "placement": [
+    {
+      "language": "Python",
+      "text": "What does print(\"Hi\") do?",
+      "options": [
+        "Shows Hi on the screen",
+        "Saves Hi in a file",
+        "Deletes Hi",
+        "Draws Hi"
+      ],
+      "correct": 0
+    },
+    {
+      "language": "C++",
+      "text": "What does cout << \"Hi\"; do?",
+      "options": [
+        "Shows Hi on the screen",
+        "Saves Hi in a file",
+        "Deletes Hi",
+        "Draws Hi"
+      ],
+      "correct": 0
+    },
+    {
+      "language": "JavaScript",
+      "text": "What does console.log(\"Hi\") do?",
+      "options": [
+        "Shows Hi in the console",
+        "Saves Hi in a file",
+        "Deletes Hi",
+        "Draws Hi"
+      ],
+      "correct": 0
+    },
+    {
+      "language": "HTML & CSS",
+      "text": "What is HTML used for?",
+      "options": [
+        "Building the structure of a web page",
+        "Doing math",
+        "Storing a database",
+        "Editing photos"
+      ],
+      "correct": 0
+    },
+    {
+      "language": null,
+      "text": "What is a variable?",
+      "options": [
+        "A broken line of code",
+        "A name that stores a value",
+        "A type of computer",
+        "A color"
+      ],
+      "correct": 1
+    },
+    {
+      "language": null,
+      "text": "What does a loop do?",
+      "options": [
+        "Stops the program",
+        "Repeats code many times",
+        "Deletes code",
+        "Makes code faster"
+      ],
+      "correct": 1
+    },
+    {
+      "language": null,
+      "text": "What does \"if x > 5\" check?",
+      "options": [
+        "If x is smaller than 5",
+        "If x equals 5",
+        "If x is bigger than 5",
+        "If x is a word"
+      ],
+      "correct": 2
+    },
+    {
+      "language": null,
+      "text": "What is a function?",
+      "options": [
+        "A reusable block of code",
+        "A keyboard key",
+        "An error message",
+        "A file name"
+      ],
+      "correct": 0
+    }
+  ],
+  "hints": [
+    {
+      "language": "JavaScript",
+      "challenge": "Greet the user",
+      "hints": [
+        "Think about what the function should give back, not what it shows on the screen.",
+        "Join two pieces of text together: the greeting and the name.",
+        "Try: `return \"Hello, \" + name;`"
+      ]
+    },
+    {
+      "language": "JavaScript",
+      "challenge": "Sum of a list",
+      "hints": [
+        "You need a variable that starts at 0 and grows as you look at each number.",
+        "Use a loop to visit every number in the array and add it to your variable.",
+        "Start with `let total = 0`, then loop and do `total += number`, then `return total`."
+      ]
+    },
+    {
+      "language": "JavaScript",
+      "challenge": "Even or odd",
+      "hints": [
+        "Even numbers can be divided by 2 with nothing left over.",
+        "The `%` operator gives you the remainder of a division.",
+        "Try: `return n % 2 === 0;`"
+      ]
+    }
+  ],
+  "permissions": [
+    {
+      "key": "view-stats",
+      "label": "View dashboard statistics",
+      "author": false,
+      "lockedForAdmin": false
+    },
+    {
+      "key": "manage-users",
+      "label": "Manage user accounts",
+      "author": false,
+      "lockedForAdmin": false
+    },
+    {
+      "key": "manage-roles",
+      "label": "Assign roles and permissions",
+      "author": false,
+      "lockedForAdmin": true
+    },
+    {
+      "key": "reports",
+      "label": "Export reports",
+      "author": false,
+      "lockedForAdmin": false
+    },
+    {
+      "key": "activity",
+      "label": "View platform activity log",
+      "author": false,
+      "lockedForAdmin": false
+    },
+    {
+      "key": "create",
+      "label": "Create and edit content",
+      "author": true,
+      "lockedForAdmin": false
+    },
+    {
+      "key": "paths",
+      "label": "Organize learning paths",
+      "author": true,
+      "lockedForAdmin": false
+    },
+    {
+      "key": "submit",
+      "label": "Submit content for review",
+      "author": true,
+      "lockedForAdmin": false
+    },
+    {
+      "key": "approve",
+      "label": "Approve or reject content",
+      "author": false,
+      "lockedForAdmin": false
+    },
+    {
+      "key": "publish",
+      "label": "Publish approved content",
+      "author": false,
+      "lockedForAdmin": false
+    }
+  ]
+}

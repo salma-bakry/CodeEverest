@@ -1,0 +1,2376 @@
+{
+  "language": "Python",
+  "path": {
+    "title": "Python Fundamentals",
+    "summary": "Start from zero and climb to your first small project.",
+    "difficulty": "beginner"
+  },
+  "units": [
+    {
+      "title": "Unit 1 · Python Basics",
+      "lessons": [
+        {
+          "title": "Hello, Python",
+          "summary": "Use print() to show output on the screen.",
+          "explanation": "A function is a named action. `print()` takes whatever you put inside the parentheses and shows it on screen. Text must sit inside quotes so Python reads it as a string, not as a command.",
+          "details": [
+            "When you write `print('Hello, Everest!')`, you are calling a built-in function. Python looks up the name `print`, sees the parentheses, and runs the function with everything inside them as its input, called an argument. Its job is to send text to the standard output, which is the console in a terminal or the Output panel here. You can pass several arguments separated by commas and print puts a space between them: `print('Base', 5364)` shows `Base 5364`.",
+            "Quotes matter. Text in quotes is a string literal, a sequence of characters Python stores exactly as written. Without quotes, Python assumes `Hello` is the name of something it should already know and raises a `NameError`. Single and double quotes both work; pick one style and stay consistent. Use double quotes around text that contains an apostrophe, and single quotes around text that contains double quotes.",
+            "**Common mistakes:** forgetting the closing parenthesis or quote, writing `Print` with a capital letter (Python is case-sensitive), and pasting curly quotes from a word processor. Read an error message from the bottom up: Python reports the line number and usually the exact problem."
+          ],
+          "exampleCode": "print(\"Hello, Everest!\")",
+          "task": "Change the message to your name and run it.",
+          "taskChecks": [
+            [
+              "print\\(\\s*([\"'])(?!Hello, Everest!\\1).+\\1\\s*\\)",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "print()",
+              "difficulty": 0,
+              "text": "What does print('Hello') do?",
+              "options": [
+                "Shows Hello on the screen",
+                "Saves Hello to a file",
+                "Deletes Hello",
+                "Asks the user for input"
+              ],
+              "correct": 0,
+              "explanation": "print() sends its argument to the output."
+            },
+            {
+              "topic": "Strings",
+              "difficulty": 0,
+              "text": "Which is a valid string literal?",
+              "options": [
+                "Hello",
+                "'Hello'",
+                "(Hello)",
+                "<Hello>"
+              ],
+              "correct": 1,
+              "explanation": "Strings are wrapped in quotes."
+            },
+            {
+              "topic": "print()",
+              "difficulty": 1,
+              "text": "What does print('a', 'b') display?",
+              "options": [
+                "ab",
+                "a b",
+                "a,b",
+                "'a' 'b'"
+              ],
+              "correct": 1,
+              "explanation": "print separates its arguments with a space."
+            },
+            {
+              "topic": "Errors",
+              "difficulty": 1,
+              "text": "Which call raises a NameError?",
+              "options": [
+                "print('Hi')",
+                "print(Hi)",
+                "print('Hi', 'Yo')",
+                "print()"
+              ],
+              "correct": 1,
+              "explanation": "Without quotes, Hi is treated as a variable name that does not exist."
+            },
+            {
+              "topic": "Errors",
+              "difficulty": 2,
+              "text": "Why does Print('x') fail?",
+              "options": [
+                "Python is case-sensitive",
+                "The quotes are wrong",
+                "A colon is missing",
+                "x is undefined"
+              ],
+              "correct": 0,
+              "explanation": "The function is spelled print in lowercase."
+            },
+            {
+              "topic": "Strings",
+              "difficulty": 2,
+              "text": "What does print('5' + '5') show?",
+              "options": [
+                "10",
+                "55",
+                "Error",
+                "5 5"
+              ],
+              "correct": 1,
+              "explanation": "Adding two strings joins them."
+            }
+          ]
+        },
+        {
+          "title": "Variables",
+          "summary": "Variables are names that store values.",
+          "explanation": "A variable is a label pointing at a value. Use `=` to assign, then reuse the name anywhere. Names are case-sensitive and cannot start with a digit.",
+          "details": [
+            "A variable is not a box that holds a value; it is a name that points at a value stored in memory. In `height = 8849`, Python creates the integer 8849 and attaches the name `height` to it. Assignment is evaluated right to left: the right side is computed first, then the name is bound to the result. That is why `height = height + 10` is valid: it calculates the new number from the old one, then rebinds the name.",
+            "Good names describe meaning: `summit_height` beats `x`. Python style (PEP 8) uses lowercase words joined by underscores. Names may contain letters, digits and underscores, but cannot start with a digit or use reserved words such as `class` or `for`. Python is dynamically typed, so a name can later point at a value of a different type, but doing that confuses readers, so avoid it.",
+            "**Common mistakes:** using `==` (comparison) when you meant `=` (assignment), misspelling a name so Python raises `NameError`, and using a variable before assigning it. When something behaves oddly, print the variable to see what it really holds."
+          ],
+          "exampleCode": "peak = \"Everest\"\nheight = 8849\nprint(peak, height)",
+          "task": "Add a variable for your age and print it too.",
+          "taskChecks": [
+            [
+              "^\\s*age\\s*=\\s*\\d+",
+              "m"
+            ],
+            [
+              "print\\([^)]*\\bage\\b",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "Assignment",
+              "difficulty": 0,
+              "text": "Which line stores 8849 in a variable named height?",
+              "options": [
+                "8849 = height",
+                "height = 8849",
+                "height == 8849",
+                "set height 8849"
+              ],
+              "correct": 1,
+              "explanation": "Assignment puts the name on the left of a single =."
+            },
+            {
+              "topic": "Naming",
+              "difficulty": 0,
+              "text": "Which is a valid variable name?",
+              "options": [
+                "2peak",
+                "peak-height",
+                "peak_height",
+                "class"
+              ],
+              "correct": 2,
+              "explanation": "Names use letters, digits and underscores, and cannot start with a digit or be a keyword."
+            },
+            {
+              "topic": "Reassigning",
+              "difficulty": 1,
+              "text": "After x = 5 and then x = x + 2, what is x?",
+              "options": [
+                "5",
+                "2",
+                "7",
+                "Error"
+              ],
+              "correct": 2,
+              "explanation": "The right side is evaluated first, then x is rebound to 7."
+            },
+            {
+              "topic": "Naming",
+              "difficulty": 1,
+              "text": "Which name follows Python style?",
+              "options": [
+                "SummitHeight",
+                "summit_height",
+                "summit-height",
+                "summit height"
+              ],
+              "correct": 1,
+              "explanation": "PEP 8 prefers lowercase words joined by underscores."
+            },
+            {
+              "topic": "Assignment",
+              "difficulty": 2,
+              "text": "After a = 3, b = a, a = 10, what does print(b) show?",
+              "options": [
+                "10",
+                "3",
+                "13",
+                "Error"
+              ],
+              "correct": 1,
+              "explanation": "b still points at 3; rebinding a does not change b."
+            },
+            {
+              "topic": "Reassigning",
+              "difficulty": 2,
+              "text": "What happens if you print a name that was never assigned?",
+              "options": [
+                "It prints None",
+                "It prints 0",
+                "NameError",
+                "It prints the name"
+              ],
+              "correct": 2,
+              "explanation": "Using an undefined name raises NameError."
+            }
+          ]
+        },
+        {
+          "title": "Data types",
+          "summary": "Core types: int, float, str and bool.",
+          "explanation": "Every value has a type: `int` for whole numbers, `float` for decimals, `str` for text and `bool` for True or False. `type()` tells you which you have.",
+          "details": [
+            "Python decides how to treat a value from its type. Integers (`int`) have no size limit, so `2 ** 200` works. Floats (`float`) store decimals as binary approximations, so `0.1 + 0.2` gives `0.30000000000000004`; that is normal for computers, not a bug. Strings (`str`) are immutable sequences of characters, and booleans (`bool`) are exactly `True` and `False`.",
+            "You can convert between types with `int('42')`, `float('3.5')`, `str(99)` and `bool(0)`. Conversions can fail: `int('abc')` raises a `ValueError`. Truthiness is also useful: empty strings, empty lists, zero and `None` count as false inside an `if`, while almost everything else counts as true. `input()` always returns a string, so convert it before doing math.",
+            "**Common mistakes:** adding a string to a number (`'5' + 5` raises `TypeError`), comparing floats with `==` instead of allowing a tiny tolerance, and writing `true` in lowercase; `True` and `False` start with a capital letter."
+          ],
+          "exampleCode": "print(type(3), type(3.5), type(\"hi\"), type(True))",
+          "task": "Print type(None) and type([1, 2]).",
+          "taskChecks": [
+            [
+              "type\\(\\s*None\\s*\\)",
+              ""
+            ],
+            [
+              "type\\(\\s*\\[\\s*1\\s*,\\s*2\\s*\\]\\s*\\)",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "Numbers",
+              "difficulty": 0,
+              "text": "What is type(3.5)?",
+              "options": [
+                "int",
+                "str",
+                "float",
+                "bool"
+              ],
+              "correct": 2,
+              "explanation": "Numbers with a decimal point are floats."
+            },
+            {
+              "topic": "Strings & bools",
+              "difficulty": 0,
+              "text": "Which values are booleans?",
+              "options": [
+                "'True' and 'False'",
+                "True and False",
+                "1 and 0 only",
+                "yes and no"
+              ],
+              "correct": 1,
+              "explanation": "Booleans are the capitalized keywords True and False."
+            },
+            {
+              "topic": "Conversion",
+              "difficulty": 1,
+              "text": "What does int('42') return?",
+              "options": [
+                "'42'",
+                "42",
+                "42.0",
+                "An error"
+              ],
+              "correct": 1,
+              "explanation": "int() converts a numeric string to an integer."
+            },
+            {
+              "topic": "Numbers",
+              "difficulty": 1,
+              "text": "What is type(7 / 2)?",
+              "options": [
+                "int",
+                "float",
+                "str",
+                "bool"
+              ],
+              "correct": 1,
+              "explanation": "The / operator always returns a float."
+            },
+            {
+              "topic": "Conversion",
+              "difficulty": 2,
+              "text": "What does '5' + 5 do?",
+              "options": [
+                "Gives 10",
+                "Gives '55'",
+                "Raises TypeError",
+                "Gives 5"
+              ],
+              "correct": 2,
+              "explanation": "Strings and numbers cannot be added directly."
+            },
+            {
+              "topic": "Strings & bools",
+              "difficulty": 2,
+              "text": "Which value counts as false in an if?",
+              "options": [
+                "'0'",
+                "[0]",
+                "[]",
+                "'False'"
+              ],
+              "correct": 2,
+              "explanation": "Empty collections are falsy; non-empty strings and lists are truthy."
+            }
+          ]
+        },
+        {
+          "title": "Operators",
+          "summary": "Arithmetic and comparison operators.",
+          "explanation": "`//` divides and rounds down, `%` gives the remainder and `**` raises to a power. Comparisons like `==` and `>` return True or False.",
+          "details": [
+            "Arithmetic operators follow school-math precedence: `**` first, then `*`, `/`, `//` and `%`, and finally `+` and `-`. Parentheses override this order, so use them freely to make intent obvious. Regular division `/` always returns a float, while floor division `//` discards the fraction: `7 // 2` is 3, and `-7 // 2` is -4 because it rounds toward negative infinity.",
+            "The modulo operator `%` returns the remainder and is the standard tool for questions like 'is this number even?' (`n % 2 == 0`) or 'wrap around after 7 days'. Comparison operators (`==`, `!=`, `<`, `>`, `<=`, `>=`) produce booleans, and `and`, `or`, `not` combine them. Python also allows chained comparisons such as `0 < x < 10`. Shortcuts like `count += 1` update a variable in place.",
+            "**Common mistakes:** confusing `=` with `==`, expecting `/` to return an integer, and forgetting that `and` binds tighter than `or`, which changes the result of long conditions. When in doubt, add parentheses."
+          ],
+          "exampleCode": "print(7 // 2, 7 % 2, 2 ** 5)",
+          "task": "Predict 10 // 3 and 10 % 3 before running.",
+          "taskChecks": [
+            [
+              "10\\s*\\/\\/\\s*3",
+              ""
+            ],
+            [
+              "10\\s*%\\s*3",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "Arithmetic",
+              "difficulty": 0,
+              "text": "What does 7 // 2 give?",
+              "options": [
+                "3.5",
+                "3",
+                "4",
+                "1"
+              ],
+              "correct": 1,
+              "explanation": "Floor division drops the fraction, so 7 // 2 is 3."
+            },
+            {
+              "topic": "Arithmetic",
+              "difficulty": 0,
+              "text": "What is 2 ** 3?",
+              "options": [
+                "6",
+                "8",
+                "5",
+                "9"
+              ],
+              "correct": 1,
+              "explanation": "** raises a number to a power."
+            },
+            {
+              "topic": "Arithmetic",
+              "difficulty": 1,
+              "text": "What is 10 % 4?",
+              "options": [
+                "2",
+                "2.5",
+                "1",
+                "4"
+              ],
+              "correct": 0,
+              "explanation": "The remainder of 10 divided by 4 is 2."
+            },
+            {
+              "topic": "Comparison",
+              "difficulty": 1,
+              "text": "What does 3 == 3.0 return?",
+              "options": [
+                "True",
+                "False",
+                "Error",
+                "None"
+              ],
+              "correct": 0,
+              "explanation": "Python compares numeric values, so they are equal."
+            },
+            {
+              "topic": "Logic",
+              "difficulty": 2,
+              "text": "What is True or False and False?",
+              "options": [
+                "True",
+                "False",
+                "Error",
+                "None"
+              ],
+              "correct": 0,
+              "explanation": "and binds tighter: False and False is False, then True or False is True."
+            },
+            {
+              "topic": "Arithmetic",
+              "difficulty": 2,
+              "text": "What is -7 // 2?",
+              "options": [
+                "-3",
+                "-4",
+                "3",
+                "-3.5"
+              ],
+              "correct": 1,
+              "explanation": "Floor division rounds toward negative infinity."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Unit 2 · Control Flow",
+      "lessons": [
+        {
+          "title": "If / else",
+          "summary": "Branch your code based on conditions.",
+          "explanation": "Python runs the indented block under the first true condition. Indentation is syntax: four spaces mark what belongs inside. Add `elif` for extra branches.",
+          "details": [
+            "A conditional lets a program choose. Python evaluates the expression after `if`; when it is true, the indented block runs and the rest of the chain is skipped. Otherwise it tests each `elif` in order and finally falls to `else`. Only one branch ever runs. The colon at the end of each header line and the consistent four-space indent are required, not optional style.",
+            "In the example, `altitude = 5300` makes `altitude > 5000` true, so the first branch prints 'High camp'. Change the number to 4000 and the `else` branch runs instead. You can nest conditionals, but flat chains of `elif` are easier to read. For a quick value choice, the conditional expression `'High' if altitude > 5000 else 'Low'` fits on one line.",
+            "**Common mistakes:** forgetting the colon, mixing tabs and spaces, writing `if x = 5` instead of `==`, and ordering `elif` branches badly. Test the most specific condition first, because the first true branch wins."
+          ],
+          "exampleCode": "altitude = 5300\nif altitude > 5000:\n    print(\"High camp\")\nelse:\n    print(\"Base area\")",
+          "task": "Add an elif for altitude above 8000 that prints \"Summit zone\".",
+          "taskChecks": [
+            [
+              "elif\\s+altitude\\s*>\\s*8000\\s*:",
+              ""
+            ],
+            [
+              "Summit zone",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "Branches",
+              "difficulty": 0,
+              "text": "Which keyword adds an extra branch between if and else?",
+              "options": [
+                "elseif",
+                "otherwise",
+                "elif",
+                "switch"
+              ],
+              "correct": 2,
+              "explanation": "Python spells it elif."
+            },
+            {
+              "topic": "Indentation",
+              "difficulty": 0,
+              "text": "What marks the code inside an if block?",
+              "options": [
+                "Curly braces",
+                "Indentation",
+                "end if",
+                "Parentheses"
+              ],
+              "correct": 1,
+              "explanation": "Python uses indentation to group code."
+            },
+            {
+              "topic": "Branches",
+              "difficulty": 1,
+              "text": "With x = 5, what prints? if x > 5: print('a') elif x == 5: print('b') else: print('c')",
+              "options": [
+                "a",
+                "b",
+                "c",
+                "Nothing"
+              ],
+              "correct": 1,
+              "explanation": "x > 5 is false and x == 5 is true, so b prints."
+            },
+            {
+              "topic": "Conditions",
+              "difficulty": 1,
+              "text": "Which condition checks that n is between 1 and 10 inclusive?",
+              "options": [
+                "1 <= n <= 10",
+                "1 < n > 10",
+                "n in 1, 10",
+                "n = 1..10"
+              ],
+              "correct": 0,
+              "explanation": "Python allows chained comparisons."
+            },
+            {
+              "topic": "Branches",
+              "difficulty": 2,
+              "text": "For n = 15, what prints? if n % 3 == 0: print('A') elif n % 5 == 0: print('B')",
+              "options": [
+                "A",
+                "B",
+                "A and B",
+                "Nothing"
+              ],
+              "correct": 0,
+              "explanation": "Only the first true branch runs."
+            },
+            {
+              "topic": "Indentation",
+              "difficulty": 2,
+              "text": "What happens if the body under an if is not indented?",
+              "options": [
+                "It runs anyway",
+                "IndentationError",
+                "It is skipped",
+                "Python guesses"
+              ],
+              "correct": 1,
+              "explanation": "Python raises an IndentationError."
+            }
+          ]
+        },
+        {
+          "title": "Loops",
+          "summary": "Repeat work with for and while.",
+          "explanation": "A `for` loop visits each item in a sequence. `range(1, 5)` yields 1 to 4, stopping before 5. A `while` loop repeats as long as its condition stays true.",
+          "details": [
+            "Loops exist so you never copy and paste code. A `for` loop takes an iterable (a list, string, range or anything you can step through) and runs its body once per item, assigning the current item to the loop variable. `range(1, 5)` produces 1, 2, 3, 4: the start is included and the stop is excluded. `range(5)` starts at zero, and a third argument sets the step.",
+            "A `while` loop checks a condition before every round, so it suits situations where you do not know the number of repetitions in advance, such as waiting for valid input. Something inside the loop must eventually make the condition false, otherwise you create an infinite loop. In the example, `camp` becomes 1, 2, 3 and 4 in turn, and each round prints it. `enumerate(items)` gives you both the index and the item.",
+            "**Common mistakes:** off-by-one errors caused by the excluded stop value, changing a list while looping over it, and forgetting to update the variable in a `while` loop. If a program hangs, press Ctrl+C in a terminal to stop it."
+          ],
+          "exampleCode": "for camp in range(1, 5):\n    print(\"Camp\", camp)",
+          "task": "Count down from 4 to 1 with range(4, 0, -1).",
+          "taskChecks": [
+            [
+              "range\\(\\s*4\\s*,\\s*0\\s*,\\s*-1\\s*\\)",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "range()",
+              "difficulty": 0,
+              "text": "What does range(1, 5) produce?",
+              "options": [
+                "1, 2, 3, 4, 5",
+                "1, 2, 3, 4",
+                "0, 1, 2, 3, 4",
+                "2, 3, 4, 5"
+              ],
+              "correct": 1,
+              "explanation": "The start is included and the stop is excluded."
+            },
+            {
+              "topic": "for loops",
+              "difficulty": 0,
+              "text": "How many times does for i in range(3) run?",
+              "options": [
+                "2",
+                "3",
+                "4",
+                "0"
+              ],
+              "correct": 1,
+              "explanation": "range(3) yields 0, 1 and 2."
+            },
+            {
+              "topic": "range()",
+              "difficulty": 1,
+              "text": "What is the last value produced by range(2, 10, 3)?",
+              "options": [
+                "10",
+                "9",
+                "8",
+                "7"
+              ],
+              "correct": 2,
+              "explanation": "The values are 2, 5 and 8."
+            },
+            {
+              "topic": "while loops",
+              "difficulty": 1,
+              "text": "What ends a while loop?",
+              "options": [
+                "Its condition becoming false",
+                "The first print",
+                "Indentation",
+                "The word continue"
+              ],
+              "correct": 0,
+              "explanation": "It repeats while its condition stays true."
+            },
+            {
+              "topic": "while loops",
+              "difficulty": 2,
+              "text": "After i = 0 and while i < 3: i += 1, what is i?",
+              "options": [
+                "2",
+                "3",
+                "0",
+                "It never ends"
+              ],
+              "correct": 1,
+              "explanation": "The loop stops once i reaches 3."
+            },
+            {
+              "topic": "range()",
+              "difficulty": 2,
+              "text": "What does list(range(5, 0, -2)) give?",
+              "options": [
+                "[5, 3, 1]",
+                "[5, 4, 3]",
+                "[4, 2, 0]",
+                "[]"
+              ],
+              "correct": 0,
+              "explanation": "It counts down from 5 by 2 and stops before 0."
+            }
+          ]
+        },
+        {
+          "title": "Break & continue",
+          "summary": "Skip or stop a loop early.",
+          "explanation": "`continue` jumps to the next round; `break` leaves the loop entirely. Use them to ignore unwanted items or to stop once you found what you needed.",
+          "details": [
+            "Sometimes a loop should not run to the end. `break` exits the nearest loop immediately, which is ideal for searching: once you find the item you want, there is no reason to keep checking. `continue` abandons only the current round and jumps back to the top for the next item, which is ideal for skipping values you do not care about.",
+            "Trace the example by hand. For n = 0, 1 and 2 nothing special happens and they print. At n = 3 the `continue` fires, so 3 is never printed. Numbers 4 and 5 print, and at n = 6 the `break` ends the loop, so 6 to 9 are never visited. The output is 0, 1, 2, 4, 5. Loops also support an `else` clause that runs only if the loop finished without hitting `break`, which is neat for 'not found' cases.",
+            "**Common mistakes:** placing `continue` before the code you meant to run, using `break` in a nested loop and expecting it to exit both loops (it only exits the inner one), and overusing both when a clearer `if` condition would do."
+          ],
+          "exampleCode": "for n in range(10):\n    if n == 3:\n        continue\n    if n == 6:\n        break\n    print(n)",
+          "task": "Make the loop skip every even number.",
+          "taskChecks": [
+            [
+              "n\\s*%\\s*2\\s*==\\s*0",
+              ""
+            ],
+            [
+              "continue",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "continue",
+              "difficulty": 0,
+              "text": "What does continue do inside a loop?",
+              "options": [
+                "Stops the whole loop",
+                "Skips to the next round",
+                "Restarts the program",
+                "Exits the function"
+              ],
+              "correct": 1,
+              "explanation": "continue abandons only the current round."
+            },
+            {
+              "topic": "break",
+              "difficulty": 0,
+              "text": "What does break do?",
+              "options": [
+                "Skips one round",
+                "Exits the loop",
+                "Restarts the loop",
+                "Ends the program"
+              ],
+              "correct": 1,
+              "explanation": "break leaves the nearest loop immediately."
+            },
+            {
+              "topic": "Tracing loops",
+              "difficulty": 1,
+              "text": "What shows? for n in range(4): if n == 2: continue; print(n)",
+              "options": [
+                "0 1 2 3",
+                "0 1 3",
+                "0 1",
+                "2 3"
+              ],
+              "correct": 1,
+              "explanation": "The value 2 is skipped."
+            },
+            {
+              "topic": "break",
+              "difficulty": 1,
+              "text": "In nested loops, break exits...",
+              "options": [
+                "Both loops",
+                "The inner loop only",
+                "The program",
+                "Neither loop"
+              ],
+              "correct": 1,
+              "explanation": "break only exits the nearest enclosing loop."
+            },
+            {
+              "topic": "Tracing loops",
+              "difficulty": 2,
+              "text": "What shows? for n in range(5): if n == 3: break; print(n)",
+              "options": [
+                "0 1 2",
+                "0 1 2 3",
+                "3 4",
+                "0 1 2 4"
+              ],
+              "correct": 0,
+              "explanation": "The loop stops at 3 before printing it."
+            },
+            {
+              "topic": "break",
+              "difficulty": 2,
+              "text": "When does a for loop's else clause run?",
+              "options": [
+                "Always",
+                "Only if no break happened",
+                "Only after a break",
+                "Never"
+              ],
+              "correct": 1,
+              "explanation": "Loop else runs when the loop finishes without break."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Unit 3 · Functions",
+      "lessons": [
+        {
+          "title": "Defining functions",
+          "summary": "Package reusable logic with def.",
+          "explanation": "`def` names a reusable block. Parameters are inputs and `return` hands a value back. Call the function with parentheses and arguments.",
+          "details": [
+            "A function is a named, reusable recipe. `def greet(name):` declares the name and its parameters; the indented body runs only when you call `greet('Ada')`. The value after `return` is sent back to the caller and the function ends right there. If there is no `return`, the function gives back `None`.",
+            "Functions let you break a big problem into small testable pieces and give each piece a clear name. Write a one-line docstring in triple quotes under the header to describe what it does. A function should usually do one thing: calculate or print, but not both. Returning a value (instead of printing inside) makes the function reusable, because the caller decides what to do with the result.",
+            "**Common mistakes:** defining a function but never calling it, printing instead of returning, forgetting that parameters are local to the function, and repeating logic instead of calling one helper. Parentheses are required to call: `greet` alone just refers to the function object."
+          ],
+          "exampleCode": "def greet(name):\n    return \"Hi, \" + name\n\nprint(greet(\"Ada\"))",
+          "task": "Write shout(text) that returns text.upper().",
+          "taskChecks": [
+            [
+              "def\\s+shout\\(\\s*\\w+\\s*\\)",
+              ""
+            ],
+            [
+              "\\.upper\\(\\)",
+              ""
+            ],
+            [
+              "return",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "return",
+              "difficulty": 0,
+              "text": "What does a function return when it has no return statement?",
+              "options": [
+                "0",
+                "An empty string",
+                "None",
+                "An error"
+              ],
+              "correct": 2,
+              "explanation": "Without return, Python gives back None."
+            },
+            {
+              "topic": "def & call",
+              "difficulty": 0,
+              "text": "How do you call a function named greet?",
+              "options": [
+                "greet",
+                "greet()",
+                "call greet",
+                "def greet"
+              ],
+              "correct": 1,
+              "explanation": "Parentheses call the function."
+            },
+            {
+              "topic": "return",
+              "difficulty": 1,
+              "text": "With def f(): return 5, what does print(f()) show?",
+              "options": [
+                "f",
+                "5",
+                "None",
+                "An error"
+              ],
+              "correct": 1,
+              "explanation": "The returned value is printed."
+            },
+            {
+              "topic": "Design",
+              "difficulty": 1,
+              "text": "Why return a value instead of printing inside a function?",
+              "options": [
+                "It is required",
+                "The caller can reuse it",
+                "It runs faster",
+                "print is banned"
+              ],
+              "correct": 1,
+              "explanation": "A returned value can be stored, printed or combined by the caller."
+            },
+            {
+              "topic": "def & call",
+              "difficulty": 2,
+              "text": "What does print(greet) show when greet is a function?",
+              "options": [
+                "Hi",
+                "A function object",
+                "None",
+                "An error"
+              ],
+              "correct": 1,
+              "explanation": "Without parentheses you refer to the function itself."
+            },
+            {
+              "topic": "return",
+              "difficulty": 2,
+              "text": "With def f(x): x * 2, what does print(f(3)) show?",
+              "options": [
+                "6",
+                "3",
+                "None",
+                "An error"
+              ],
+              "correct": 2,
+              "explanation": "There is no return statement, so the result is None."
+            }
+          ]
+        },
+        {
+          "title": "Arguments & returns",
+          "summary": "Default arguments and return values.",
+          "explanation": "A default value makes an argument optional. Callers can pass by position or by name, like `climb(5000, step=250)`.",
+          "details": [
+            "Parameters are the names in the definition; arguments are the actual values passed in. Positional arguments match by order, while keyword arguments match by name, so `climb(5000, step=250)` stays clear even when a function has many options. A default such as `step=100` is used whenever the caller leaves that argument out.",
+            "Python functions can return several values at once as a tuple: `return low, high`, then unpack with `lo, hi = bounds()`. Use `*args` to accept any number of positional arguments and `**kwargs` for extra keyword arguments. Be careful with defaults: a default is created once, when the function is defined, so never use a mutable default such as an empty list. Use `None` and create the list inside the body instead.",
+            "**Common mistakes:** passing arguments in the wrong order, supplying the same argument twice, putting a non-default parameter after a default one, and ignoring a return value you needed to store."
+          ],
+          "exampleCode": "def climb(m, step=100):\n    return m + step\n\nprint(climb(5000))",
+          "task": "Call climb with step=250.",
+          "taskChecks": [
+            [
+              "climb\\(\\s*\\d+\\s*,\\s*step\\s*=\\s*250\\s*\\)",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "Defaults",
+              "difficulty": 0,
+              "text": "Given def climb(m, step=100), what does climb(5000) return?",
+              "options": [
+                "5000",
+                "5100",
+                "100",
+                "An error"
+              ],
+              "correct": 1,
+              "explanation": "The default step of 100 is added to 5000."
+            },
+            {
+              "topic": "Keyword args",
+              "difficulty": 0,
+              "text": "Which call passes step by name?",
+              "options": [
+                "climb(5000, 250)",
+                "climb(5000, step=250)",
+                "climb(step, 5000)",
+                "climb[5000]"
+              ],
+              "correct": 1,
+              "explanation": "Keyword arguments use name=value."
+            },
+            {
+              "topic": "Defaults",
+              "difficulty": 1,
+              "text": "Which definition is valid?",
+              "options": [
+                "def f(a=1, b):",
+                "def f(a, b=1):",
+                "def f(a b=1):",
+                "def f(=a):"
+              ],
+              "correct": 1,
+              "explanation": "Parameters with defaults must come after those without."
+            },
+            {
+              "topic": "Return values",
+              "difficulty": 1,
+              "text": "What does return 1, 2 give back?",
+              "options": [
+                "Two separate values",
+                "A tuple (1, 2)",
+                "A list [1, 2]",
+                "Only 1"
+              ],
+              "correct": 1,
+              "explanation": "Multiple returned values come back as a tuple."
+            },
+            {
+              "topic": "Defaults",
+              "difficulty": 2,
+              "text": "Why avoid def f(items=[])?",
+              "options": [
+                "It is a syntax error",
+                "The default list is shared between calls",
+                "It is slower",
+                "Lists cannot be defaults"
+              ],
+              "correct": 1,
+              "explanation": "The default is created once, when the function is defined."
+            },
+            {
+              "topic": "Keyword args",
+              "difficulty": 2,
+              "text": "What does *args collect?",
+              "options": [
+                "Keyword arguments",
+                "Extra positional arguments",
+                "Default values",
+                "Return values"
+              ],
+              "correct": 1,
+              "explanation": "*args gathers extra positional arguments into a tuple."
+            }
+          ]
+        },
+        {
+          "title": "Scope & lambdas",
+          "summary": "Local vs global names and tiny functions.",
+          "explanation": "Names created inside a function are local and vanish when it ends. A `lambda` is a one-line anonymous function, handy for short throwaway logic.",
+          "details": [
+            "Scope decides where a name is visible. Names assigned inside a function are local: they exist only while the function runs. Names defined at the top level are global and can be read from inside functions. Assigning to a global name inside a function creates a new local variable unless you declare `global`, which is rarely a good idea. Pass values in as arguments and return results instead.",
+            "Python looks up names in this order, known as LEGB: Local, Enclosing function, Global, then Built-in. A lambda is an anonymous function limited to one expression: `lambda x: x * 2` is equivalent to a tiny `def` that returns `x * 2`. Lambdas are most useful as quick arguments, for example `sorted(camps, key=lambda c: len(c))`. If the logic needs more than one line, write a normal named function.",
+            "**Common mistakes:** expecting a variable created in a function to exist outside it, accidentally shadowing a built-in such as `list` or `sum` with your own variable, and cramming complicated logic into a lambda."
+          ],
+          "exampleCode": "double = lambda x: x * 2\nprint(double(21))",
+          "task": "Write a lambda that adds 10 to x.",
+          "taskChecks": [
+            [
+              "lambda\\s+x\\s*:\\s*x\\s*\\+\\s*10",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "Scope",
+              "difficulty": 0,
+              "text": "Where is a variable created inside a function visible?",
+              "options": [
+                "Everywhere",
+                "Only inside that function",
+                "Only in other functions",
+                "In every module"
+              ],
+              "correct": 1,
+              "explanation": "Names assigned inside a function are local."
+            },
+            {
+              "topic": "Lambdas",
+              "difficulty": 0,
+              "text": "What is lambda x: x + 1?",
+              "options": [
+                "A loop",
+                "A small anonymous function",
+                "A class",
+                "A module"
+              ],
+              "correct": 1,
+              "explanation": "lambda creates a one-expression function."
+            },
+            {
+              "topic": "Lambdas",
+              "difficulty": 1,
+              "text": "What does (lambda x: x * 2)(4) return?",
+              "options": [
+                "4",
+                "8",
+                "An error",
+                "None"
+              ],
+              "correct": 1,
+              "explanation": "The lambda doubles 4."
+            },
+            {
+              "topic": "Scope",
+              "difficulty": 1,
+              "text": "After def f(): y = 1 and calling f(), what does print(y) do?",
+              "options": [
+                "Prints 1",
+                "Raises NameError",
+                "Prints None",
+                "Prints 0"
+              ],
+              "correct": 1,
+              "explanation": "y is local to f and does not exist outside it."
+            },
+            {
+              "topic": "LEGB lookup",
+              "difficulty": 2,
+              "text": "In the LEGB rule, what does G stand for?",
+              "options": [
+                "Generic",
+                "Global",
+                "Group",
+                "Getter"
+              ],
+              "correct": 1,
+              "explanation": "The order is Local, Enclosing, Global, Built-in."
+            },
+            {
+              "topic": "Scope",
+              "difficulty": 2,
+              "text": "What prints? x = 1, then def f(): x = 2, then f(), then print(x)",
+              "options": [
+                "1",
+                "2",
+                "None",
+                "An error"
+              ],
+              "correct": 0,
+              "explanation": "Assigning inside f creates a new local x."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Unit 4 · Data Structures",
+      "lessons": [
+        {
+          "title": "Lists",
+          "summary": "Ordered, changeable collections.",
+          "explanation": "Lists keep order and can change. Index from 0, use `append` to add, and negative indexes count from the end: `camps[-1]` is the last item.",
+          "details": [
+            "A list is an ordered, mutable sequence written with square brackets. Each item has an index starting at 0, so `camps[0]` is 'Base' and `camps[-1]` is the last item. Slices like `camps[1:3]` return a new list from index 1 up to, not including, 3. Lists can hold any mix of types and can contain other lists.",
+            "Mutable means you can change a list after creating it. `append` adds to the end, `insert` adds at a position, `remove` deletes by value, `pop` deletes by index and returns the item, and `sort()` reorders in place. Use `len(camps)` for the size and `in` to test membership. In the example, `append('Camp 3')` changes the original list, so printing it shows four items.",
+            "**Common mistakes:** reading past the end (`IndexError`), assuming `b = a` makes a copy (both names point at the same list; use `a.copy()`), and writing `x = x.sort()`, which stores `None` because `sort()` returns nothing."
+          ],
+          "exampleCode": "camps = [\"Base\", \"Camp 1\", \"Camp 2\"]\ncamps.append(\"Camp 3\")\nprint(camps)",
+          "task": "Print camps[-1] and len(camps).",
+          "taskChecks": [
+            [
+              "camps\\[\\s*-1\\s*\\]",
+              ""
+            ],
+            [
+              "len\\(\\s*camps\\s*\\)",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "Indexing",
+              "difficulty": 0,
+              "text": "What is camps[-1]?",
+              "options": [
+                "The first item",
+                "The last item",
+                "An error",
+                "The list length"
+              ],
+              "correct": 1,
+              "explanation": "Negative indexes count from the end."
+            },
+            {
+              "topic": "Methods",
+              "difficulty": 0,
+              "text": "Which method adds an item to the end of a list?",
+              "options": [
+                "add",
+                "append",
+                "push",
+                "insert_end"
+              ],
+              "correct": 1,
+              "explanation": "append adds to the end."
+            },
+            {
+              "topic": "Indexing",
+              "difficulty": 1,
+              "text": "What is [10, 20, 30][1:3]?",
+              "options": [
+                "[10, 20]",
+                "[20, 30]",
+                "[20]",
+                "[10, 20, 30]"
+              ],
+              "correct": 1,
+              "explanation": "Slices include the start index and exclude the stop index."
+            },
+            {
+              "topic": "Methods",
+              "difficulty": 1,
+              "text": "What does x = [3, 1, 2].sort() store in x?",
+              "options": [
+                "[1, 2, 3]",
+                "[3, 1, 2]",
+                "None",
+                "An error"
+              ],
+              "correct": 2,
+              "explanation": "sort() works in place and returns None."
+            },
+            {
+              "topic": "Copying",
+              "difficulty": 2,
+              "text": "After b = a (a is a list), b.append(1) changes...",
+              "options": [
+                "Only b",
+                "Both a and b",
+                "Neither",
+                "Raises an error"
+              ],
+              "correct": 1,
+              "explanation": "Both names point at the same list."
+            },
+            {
+              "topic": "Indexing",
+              "difficulty": 2,
+              "text": "What does len([[1, 2], [3]]) return?",
+              "options": [
+                "3",
+                "2",
+                "1",
+                "An error"
+              ],
+              "correct": 1,
+              "explanation": "The list has two items, each of them a list."
+            }
+          ]
+        },
+        {
+          "title": "Dicts & sets",
+          "summary": "Key-value maps and unique collections.",
+          "explanation": "A dict maps keys to values for fast lookup by name. A set stores unique items only, so duplicates vanish.",
+          "details": [
+            "A dictionary stores pairs of keys and values and finds any value instantly by its key, no matter how large it grows. Keys must be unchangeable types such as strings, numbers or tuples. `peak['name']` returns 'Everest'; asking for a missing key raises `KeyError`, while `peak.get('country', 'unknown')` returns a fallback instead.",
+            "Add or update a pair with `peak['country'] = 'Nepal'`, remove one with `del` or `pop`, and loop with `for key, value in peak.items()`. A set is like a dictionary with only keys: it keeps unique items and tests membership very quickly. `set([1, 1, 2])` becomes `{1, 2}`, and set operations such as `|` (union) and `&` (intersection) answer questions like 'which climbers are on both teams?'",
+            "**Common mistakes:** writing `{}` and expecting a set (it is an empty dict; use `set()`), using a list as a key, and assuming sets keep their order."
+          ],
+          "exampleCode": "peak = {\"name\": \"Everest\", \"m\": 8849}\nprint(peak[\"name\"])",
+          "task": "Add a \"country\" key and print it.",
+          "taskChecks": [
+            [
+              "\\[\\s*[\"']country[\"']\\s*\\]\\s*=",
+              ""
+            ],
+            [
+              "print\\([^)]*\\[\\s*[\"']country[\"']\\s*\\]",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "Dicts",
+              "difficulty": 0,
+              "text": "How do you read the value for key name from the dict peak?",
+              "options": [
+                "peak.name",
+                "peak('name')",
+                "peak['name']",
+                "peak{name}"
+              ],
+              "correct": 2,
+              "explanation": "Dicts are indexed with square brackets and the key."
+            },
+            {
+              "topic": "Sets",
+              "difficulty": 0,
+              "text": "What is set([1, 1, 2])?",
+              "options": [
+                "{1, 1, 2}",
+                "{1, 2}",
+                "[1, 2]",
+                "An error"
+              ],
+              "correct": 1,
+              "explanation": "Sets drop duplicates."
+            },
+            {
+              "topic": "Lookups",
+              "difficulty": 1,
+              "text": "What does peak.get('x', 0) return when x is missing?",
+              "options": [
+                "KeyError",
+                "None",
+                "0",
+                "'x'"
+              ],
+              "correct": 2,
+              "explanation": "get returns the fallback value instead of raising an error."
+            },
+            {
+              "topic": "Dicts",
+              "difficulty": 1,
+              "text": "Which can be dictionary keys?",
+              "options": [
+                "Lists",
+                "Strings and numbers",
+                "Only strings",
+                "Nothing"
+              ],
+              "correct": 1,
+              "explanation": "Keys must be unchangeable types."
+            },
+            {
+              "topic": "Sets",
+              "difficulty": 2,
+              "text": "What does {} create?",
+              "options": [
+                "An empty set",
+                "An empty dict",
+                "An empty list",
+                "An error"
+              ],
+              "correct": 1,
+              "explanation": "Use set() to make an empty set."
+            },
+            {
+              "topic": "Lookups",
+              "difficulty": 2,
+              "text": "What does peak['missing'] raise?",
+              "options": [
+                "IndexError",
+                "KeyError",
+                "NameError",
+                "ValueError"
+              ],
+              "correct": 1,
+              "explanation": "A missing dictionary key raises KeyError."
+            }
+          ]
+        },
+        {
+          "title": "Comprehensions",
+          "summary": "Build lists in one expressive line.",
+          "explanation": "`[expr for x in items]` builds a list in one line. Add an `if` to filter, like `[n for n in range(10) if n % 2 == 0]`.",
+          "details": [
+            "A list comprehension builds a new list from an iterable in a single expression. `[n * n for n in range(5)]` reads as 'n squared, for each n from 0 to 4' and yields `[0, 1, 4, 9, 16]`. It does the same as a loop that appends to an empty list, but it is shorter and usually faster.",
+            "Add a condition at the end to filter: `[n for n in range(10) if n % 2 == 0]` keeps even numbers only. The same idea works for dictionaries, `{k: v for ...}`, and sets, `{x for ...}`. Put the result expression first, the loop second and the filter last. Once a comprehension needs nested loops and several conditions, switch to a regular loop; readability beats cleverness.",
+            "**Common mistakes:** building huge lists you only loop over once (use a generator expression with round brackets instead), putting the filter in the wrong place, and using a comprehension only for side effects such as printing."
+          ],
+          "exampleCode": "squares = [n * n for n in range(5)]\nprint(squares)",
+          "task": "Build a list of cubes from 0 to 5.",
+          "taskChecks": [
+            [
+              "(n\\s*\\*\\*\\s*3|n\\s*\\*\\s*n\\s*\\*\\s*n)",
+              ""
+            ],
+            [
+              "range\\(\\s*6\\s*\\)",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "Building lists",
+              "difficulty": 0,
+              "text": "What does [n * n for n in range(3)] give?",
+              "options": [
+                "[0, 1, 4]",
+                "[1, 4, 9]",
+                "[0, 1, 2]",
+                "[0, 2, 4]"
+              ],
+              "correct": 0,
+              "explanation": "n takes 0, 1, 2 and each is squared."
+            },
+            {
+              "topic": "Filtering",
+              "difficulty": 0,
+              "text": "What does [n for n in range(6) if n % 2 == 0] give?",
+              "options": [
+                "[0, 2, 4]",
+                "[1, 3, 5]",
+                "[0, 1, 2]",
+                "[2, 4, 6]"
+              ],
+              "correct": 0,
+              "explanation": "The if keeps only even numbers."
+            },
+            {
+              "topic": "Building lists",
+              "difficulty": 1,
+              "text": "[x + 1 for x in items] is equivalent to...",
+              "options": [
+                "A loop that appends x + 1",
+                "A loop that sums items",
+                "A dictionary",
+                "A filter"
+              ],
+              "correct": 0,
+              "explanation": "A comprehension is a compact loop that builds a list."
+            },
+            {
+              "topic": "Readability",
+              "difficulty": 1,
+              "text": "A comprehension with nested loops and many conditions is best...",
+              "options": [
+                "Kept as it is",
+                "Rewritten as a regular loop",
+                "Turned into a lambda",
+                "Deleted"
+              ],
+              "correct": 1,
+              "explanation": "Readability beats cleverness."
+            },
+            {
+              "topic": "Building lists",
+              "difficulty": 2,
+              "text": "What does {n: n * n for n in range(3)} produce?",
+              "options": [
+                "{0: 0, 1: 1, 2: 4}",
+                "[0, 1, 4]",
+                "{0, 1, 4}",
+                "An error"
+              ],
+              "correct": 0,
+              "explanation": "This is a dictionary comprehension."
+            },
+            {
+              "topic": "Readability",
+              "difficulty": 2,
+              "text": "What does (n for n in range(3)) create?",
+              "options": [
+                "A list",
+                "A tuple",
+                "A generator",
+                "A set"
+              ],
+              "correct": 2,
+              "explanation": "Round brackets create a generator expression."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Unit 5 · Object-Oriented",
+      "lessons": [
+        {
+          "title": "Classes & objects",
+          "summary": "Bundle data and behavior together.",
+          "explanation": "A class is a blueprint; an object is one instance made from it. `__init__` runs on creation and `self` refers to that instance.",
+          "details": [
+            "A class bundles data (attributes) and behavior (methods) into one unit. The class is the blueprint; each call like `Climber('Ada')` builds a separate object. `__init__` is the initializer that runs automatically on creation, and `self` is the object being built, so `self.name = name` stores the argument on that specific climber.",
+            "Methods are functions defined inside the class; Python passes the object automatically as the first parameter, which is why you write `def climb(self):` but call `ada.climb()`. Two objects of the same class keep separate data: changing `ada.name` does not touch `bob.name`. Add `__str__` to control how an object prints. Classes shine when several pieces of data and the functions that use them belong together.",
+            "**Common mistakes:** forgetting `self` in a method definition, forgetting `self.` when reading an attribute, and creating a class when a simple function or dictionary would be clearer."
+          ],
+          "exampleCode": "class Climber:\n    def __init__(self, name):\n        self.name = name\n\nprint(Climber(\"Ada\").name)",
+          "task": "Add a method climb() that prints the name and \"is climbing\".",
+          "taskChecks": [
+            [
+              "def\\s+climb\\(\\s*self\\s*\\)",
+              ""
+            ],
+            [
+              "is climbing",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "self",
+              "difficulty": 0,
+              "text": "What does self refer to inside a method?",
+              "options": [
+                "The class itself",
+                "The current object",
+                "The parent class",
+                "The module"
+              ],
+              "correct": 1,
+              "explanation": "self is the specific object the method was called on."
+            },
+            {
+              "topic": "Classes & objects",
+              "difficulty": 0,
+              "text": "What does Climber('Ada') create?",
+              "options": [
+                "A class",
+                "An object",
+                "A module",
+                "A function"
+              ],
+              "correct": 1,
+              "explanation": "Calling a class builds an instance of it."
+            },
+            {
+              "topic": "Methods",
+              "difficulty": 1,
+              "text": "Which method runs automatically when an object is created?",
+              "options": [
+                "__start__",
+                "__init__",
+                "__make__",
+                "create"
+              ],
+              "correct": 1,
+              "explanation": "__init__ is the initializer."
+            },
+            {
+              "topic": "Methods",
+              "difficulty": 1,
+              "text": "How do you call the method climb on an object ada?",
+              "options": [
+                "climb(ada)",
+                "ada.climb()",
+                "ada->climb()",
+                "Climber.climb"
+              ],
+              "correct": 1,
+              "explanation": "Use dot syntax on the object."
+            },
+            {
+              "topic": "Classes & objects",
+              "difficulty": 2,
+              "text": "If a and b come from one class, does changing a.name change b.name?",
+              "options": [
+                "Yes",
+                "No",
+                "Only for strings",
+                "Only inside __init__"
+              ],
+              "correct": 1,
+              "explanation": "Each object keeps its own attributes."
+            },
+            {
+              "topic": "Methods",
+              "difficulty": 2,
+              "text": "What does __str__ control?",
+              "options": [
+                "How the object prints",
+                "How it is deleted",
+                "Its class",
+                "Its memory address"
+              ],
+              "correct": 0,
+              "explanation": "print() uses __str__ to display an object."
+            }
+          ]
+        },
+        {
+          "title": "Inheritance",
+          "summary": "Reuse and extend existing classes.",
+          "explanation": "A subclass receives everything from its parent, then adds or overrides. Write `class Guide(Climber)` to inherit and use `super()` to call the parent.",
+          "details": [
+            "Inheritance lets a new class start from an existing one. In `class Guide(Climber)`, Guide automatically gets every attribute and method of Climber, and you add only what is different. Climber is the parent (or base) class and Guide is the child. This avoids duplicated code and models an 'is a' relationship: a guide is a climber.",
+            "A child can override a method by defining one with the same name. Call `super().__init__(name)` inside the child's own `__init__` to run the parent's setup before adding extra attributes such as `self.role = 'guide'`. Use `isinstance(obj, Climber)` to check whether an object belongs to a class or one of its descendants. Python also supports multiple inheritance, but keep hierarchies shallow.",
+            "**Common mistakes:** forgetting to call `super().__init__`, which leaves parent attributes missing, using inheritance for a 'has a' relationship (a guide has a radio, so store the radio as an attribute), and building deep chains that are hard to follow."
+          ],
+          "exampleCode": "class Climber:\n    def __init__(self, name):\n        self.name = name\n\nclass Guide(Climber):\n    pass\n\nprint(Guide(\"Ada\").name)",
+          "task": "Give Guide a role attribute using super().__init__.",
+          "taskChecks": [
+            [
+              "class\\s+Guide\\(\\s*Climber\\s*\\)",
+              ""
+            ],
+            [
+              "super\\(\\)\\.__init__",
+              ""
+            ],
+            [
+              "self\\.role",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "Parent & child",
+              "difficulty": 0,
+              "text": "Which line makes Guide inherit from Climber?",
+              "options": [
+                "class Guide(Climber):",
+                "class Guide < Climber:",
+                "class Guide extends Climber:",
+                "Guide = Climber()"
+              ],
+              "correct": 0,
+              "explanation": "The parent goes in parentheses after the class name."
+            },
+            {
+              "topic": "Overriding",
+              "difficulty": 0,
+              "text": "A child method with the same name as the parent's method...",
+              "options": [
+                "Causes an error",
+                "Overrides it",
+                "Is ignored",
+                "Merges both"
+              ],
+              "correct": 1,
+              "explanation": "The child's version replaces the parent's for child objects."
+            },
+            {
+              "topic": "super()",
+              "difficulty": 1,
+              "text": "Why call super().__init__(name) in a child class?",
+              "options": [
+                "To run the parent's setup",
+                "To delete the parent",
+                "To copy the class",
+                "It is required syntax"
+              ],
+              "correct": 0,
+              "explanation": "It initializes the attributes the parent defines."
+            },
+            {
+              "topic": "Parent & child",
+              "difficulty": 1,
+              "text": "Which relationship does inheritance model?",
+              "options": [
+                "has a",
+                "is a",
+                "uses a",
+                "owns a"
+              ],
+              "correct": 1,
+              "explanation": "A guide is a climber."
+            },
+            {
+              "topic": "Parent & child",
+              "difficulty": 2,
+              "text": "If Guide inherits Climber, isinstance(guide, Climber) is...",
+              "options": [
+                "True",
+                "False",
+                "An error",
+                "Depends on the name"
+              ],
+              "correct": 0,
+              "explanation": "Instances of a child class also count as the parent type."
+            },
+            {
+              "topic": "super()",
+              "difficulty": 2,
+              "text": "If a child __init__ forgets super().__init__...",
+              "options": [
+                "Parent attributes may be missing",
+                "It always works",
+                "Python calls it twice",
+                "A SyntaxError occurs"
+              ],
+              "correct": 0,
+              "explanation": "The parent's setup never runs."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Unit 6 · Files & Errors",
+      "lessons": [
+        {
+          "title": "Reading files",
+          "summary": "Open, read and close files safely.",
+          "explanation": "`with` closes the file for you, even when errors happen. `read()` returns everything; looping over `f` gives one line at a time.",
+          "details": [
+            "Programs often read data from disk. `open('notes.txt')` returns a file object; the `with` statement guarantees the file is closed automatically when the block ends, even if an error occurs. The default mode is reading text, and the path is relative to where the program runs, so a missing file raises `FileNotFoundError`.",
+            "There are three common ways to read: `f.read()` returns the whole file as one string, `f.readline()` returns one line, and looping with `for line in f` processes one line at a time without loading everything into memory, which matters for large files. Lines end with a newline character, so use `line.strip()` to clean them. To write, open with mode `'w'` (overwrites) or `'a'` (appends) and call `f.write('text')`.",
+            "**Common mistakes:** opening with `'w'` and wiping a file you meant to keep, getting the file location wrong, and reading a huge file with `read()`. Note that the in-browser sandbox cannot access files on your computer."
+          ],
+          "exampleCode": "with open(\"notes.txt\") as f:\n    print(f.read())",
+          "task": "Loop over f and print each line with .strip().",
+          "taskChecks": [
+            [
+              "for\\s+\\w+\\s+in\\s+f\\s*:",
+              ""
+            ],
+            [
+              "\\.strip\\(\\)",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "with statement",
+              "difficulty": 0,
+              "text": "Why use with open(...) when working with files?",
+              "options": [
+                "It makes the file faster",
+                "It closes the file automatically",
+                "It encrypts the file",
+                "It creates the file twice"
+              ],
+              "correct": 1,
+              "explanation": "with closes the file even if an error occurs."
+            },
+            {
+              "topic": "Reading",
+              "difficulty": 0,
+              "text": "Which reads a file one line at a time?",
+              "options": [
+                "f.read()",
+                "for line in f",
+                "f.all()",
+                "f.load()"
+              ],
+              "correct": 1,
+              "explanation": "Looping over the file avoids loading everything."
+            },
+            {
+              "topic": "Modes & errors",
+              "difficulty": 1,
+              "text": "Which mode appends to a file?",
+              "options": [
+                "'r'",
+                "'w'",
+                "'a'",
+                "'x'"
+              ],
+              "correct": 2,
+              "explanation": "'a' means append."
+            },
+            {
+              "topic": "Modes & errors",
+              "difficulty": 1,
+              "text": "Opening a missing file for reading raises...",
+              "options": [
+                "ValueError",
+                "FileNotFoundError",
+                "KeyError",
+                "NameError"
+              ],
+              "correct": 1,
+              "explanation": "The file cannot be found."
+            },
+            {
+              "topic": "Reading",
+              "difficulty": 2,
+              "text": "What does line.strip() remove?",
+              "options": [
+                "All spaces",
+                "Whitespace and the newline at the ends",
+                "Digits",
+                "Quotes"
+              ],
+              "correct": 1,
+              "explanation": "It trims leading and trailing whitespace."
+            },
+            {
+              "topic": "Modes & errors",
+              "difficulty": 2,
+              "text": "What does mode 'w' do to an existing file?",
+              "options": [
+                "Appends to it",
+                "Overwrites it",
+                "Reads it",
+                "Refuses to open"
+              ],
+              "correct": 1,
+              "explanation": "Writing mode truncates the file first."
+            }
+          ]
+        },
+        {
+          "title": "Exceptions",
+          "summary": "Handle errors with try / except.",
+          "explanation": "`try` runs risky code and `except` catches a specific error so the program keeps going. Catch narrow errors, not everything.",
+          "details": [
+            "An exception is Python's way of reporting that something went wrong at run time. Without handling, the program stops and prints a traceback. A `try` block lets you attempt risky work, and `except ValueError:` catches only that kind of error so the program can recover. In the example, `int('abc')` cannot be converted, so Python jumps straight to the except block and prints a friendly message.",
+            "A complete structure has four parts: `try` (the risky code), `except` (what to do on failure), `else` (runs only when nothing failed) and `finally` (always runs, good for cleanup). Use `except ValueError as e` to read the message. You can raise your own errors with `raise ValueError('height must be positive')` to reject bad input early.",
+            "**Common mistakes:** using a bare `except:` that hides every bug, wrapping huge blocks of code in one try, and swallowing an error silently with `pass`. Catch the narrowest error you expect, and print or log what happened."
+          ],
+          "exampleCode": "try:\n    int(\"abc\")\nexcept ValueError:\n    print(\"Not a number\")",
+          "task": "Add an else: block that prints \"ok\" on success.",
+          "taskChecks": [
+            [
+              "try\\s*:",
+              ""
+            ],
+            [
+              "except\\s+ValueError",
+              ""
+            ],
+            [
+              "else\\s*:",
+              ""
+            ],
+            [
+              "ok",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "except",
+              "difficulty": 0,
+              "text": "Which block runs only when the try block raised an error?",
+              "options": [
+                "else",
+                "finally",
+                "except",
+                "continue"
+              ],
+              "correct": 2,
+              "explanation": "except handles the error; else runs on success."
+            },
+            {
+              "topic": "finally & else",
+              "difficulty": 0,
+              "text": "Which block always runs?",
+              "options": [
+                "else",
+                "finally",
+                "except",
+                "try only"
+              ],
+              "correct": 1,
+              "explanation": "finally runs whether or not an error happened."
+            },
+            {
+              "topic": "except",
+              "difficulty": 1,
+              "text": "Why catch a specific error type?",
+              "options": [
+                "It is faster",
+                "A bare except hides bugs",
+                "It is required",
+                "It looks nicer"
+              ],
+              "correct": 1,
+              "explanation": "Specific handlers avoid hiding unrelated problems."
+            },
+            {
+              "topic": "finally & else",
+              "difficulty": 1,
+              "text": "When does the else block after except run?",
+              "options": [
+                "On any error",
+                "Only when no error occurred",
+                "Always",
+                "Never"
+              ],
+              "correct": 1,
+              "explanation": "else runs when the try block finished cleanly."
+            },
+            {
+              "topic": "Raising",
+              "difficulty": 2,
+              "text": "Which line raises your own error?",
+              "options": [
+                "throw ValueError('x')",
+                "raise ValueError('x')",
+                "error ValueError('x')",
+                "except ValueError('x')"
+              ],
+              "correct": 1,
+              "explanation": "Python uses the raise keyword."
+            },
+            {
+              "topic": "except",
+              "difficulty": 2,
+              "text": "What does int('abc') raise?",
+              "options": [
+                "TypeError",
+                "ValueError",
+                "KeyError",
+                "NameError"
+              ],
+              "correct": 1,
+              "explanation": "The string cannot be converted to an integer."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Unit 7 · Summit",
+      "lessons": [
+        {
+          "title": "Modules & pip",
+          "summary": "Import code and install packages.",
+          "explanation": "`import` loads someone else’s code. The standard library ships with Python; `pip install` fetches third-party packages.",
+          "details": [
+            "A module is simply a Python file whose code you can reuse. `import math` loads the standard-library math module, and you reach its contents with a dot: `math.sqrt(81)` returns 9.0. You can also import only what you need, `from math import sqrt`, or give a module a short alias, `import numpy as np`.",
+            "Python ships with a large standard library: `random`, `datetime`, `json`, `os`, `pathlib` and many more. For anything else there is PyPI, the public package index, and `pip install requests` downloads a package into your environment. Use a virtual environment (`python -m venv .venv`) for each project so dependencies do not clash, and list them in a `requirements.txt` file. Your own files are modules too: `import tools` loads `tools.py`.",
+            "**Common mistakes:** naming your file after a module (a file called `random.py` breaks `import random`), installing packages into the wrong Python, and using `from x import *`, which hides where names come from."
+          ],
+          "exampleCode": "import math\nprint(math.sqrt(81))",
+          "task": "Import random and print random.randint(1, 6).",
+          "taskChecks": [
+            [
+              "import\\s+random",
+              ""
+            ],
+            [
+              "random\\.randint\\(\\s*1\\s*,\\s*6\\s*\\)",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "pip",
+              "difficulty": 0,
+              "text": "What does pip install do?",
+              "options": [
+                "Imports a module",
+                "Downloads and installs a package",
+                "Runs a script",
+                "Deletes a package"
+              ],
+              "correct": 1,
+              "explanation": "pip fetches packages from PyPI."
+            },
+            {
+              "topic": "import",
+              "difficulty": 0,
+              "text": "What does import math do?",
+              "options": [
+                "Installs math",
+                "Loads the math module",
+                "Deletes math",
+                "Runs pip"
+              ],
+              "correct": 1,
+              "explanation": "It makes the module's contents available."
+            },
+            {
+              "topic": "import",
+              "difficulty": 1,
+              "text": "Which line imports only sqrt from math?",
+              "options": [
+                "import sqrt",
+                "from math import sqrt",
+                "math.sqrt import",
+                "use math.sqrt"
+              ],
+              "correct": 1,
+              "explanation": "from module import name."
+            },
+            {
+              "topic": "Environments",
+              "difficulty": 1,
+              "text": "Why use a virtual environment?",
+              "options": [
+                "Faster code",
+                "To keep project dependencies separate",
+                "Python requires it",
+                "To hide code"
+              ],
+              "correct": 1,
+              "explanation": "Each project gets its own packages."
+            },
+            {
+              "topic": "import",
+              "difficulty": 2,
+              "text": "A file named random.py in your project may...",
+              "options": [
+                "Speed up imports",
+                "Break import random",
+                "Be ignored",
+                "Be required"
+              ],
+              "correct": 1,
+              "explanation": "Your file shadows the standard-library module."
+            },
+            {
+              "topic": "pip",
+              "difficulty": 2,
+              "text": "Where does pip download packages from by default?",
+              "options": [
+                "GitHub issues",
+                "PyPI",
+                "Your desktop",
+                "A random server"
+              ],
+              "correct": 1,
+              "explanation": "PyPI is the public package index."
+            }
+          ]
+        },
+        {
+          "title": "Final project",
+          "summary": "Combine everything in one program.",
+          "explanation": "Combine variables, loops, functions and a class into one small program, such as a climb tracker. Plan first, build small and run often.",
+          "details": [
+            "The summit project is where the separate ideas join. A good first project is a climb tracker: a `Climber` class stores a name and a list of camps reached, a function formats a progress report, a loop walks through the camps, and a dictionary maps each camp to its altitude. Planning on paper first saves hours: list the data you need, the actions the program performs, and what the output should look like.",
+            "Build in small steps and run after every step. Start with the class and one print statement. Add a method, test it. Add a loop, test it. Handle bad input with `try` and `except` so a typo does not crash the program. When it works, tidy it: rename unclear variables, split long functions, add a docstring to each and remove repeated code. If you get stuck, shrink the problem until the smallest piece works, then grow it again.",
+            "**Common mistakes:** writing everything at once and not knowing which part broke, skipping the plan, and not reading error messages carefully. The traceback names the file, the line and the cause. Finish by saving the project to a file and re-running it from scratch."
+          ],
+          "exampleCode": "# Build your summit project here\n",
+          "task": "Build a Climber class that stores camps in a list and prints progress.",
+          "taskChecks": [
+            [
+              "class\\s+Climber",
+              ""
+            ],
+            [
+              "\\[\\s*\\]|list\\(",
+              ""
+            ],
+            [
+              "def\\s+\\w+\\(\\s*self",
+              ""
+            ],
+            [
+              "print\\(",
+              ""
+            ]
+          ],
+          "minutes": 5,
+          "questions": [
+            {
+              "topic": "Building",
+              "difficulty": 0,
+              "text": "What is the best approach for a larger program?",
+              "options": [
+                "Write it all at once",
+                "Build and test in small steps",
+                "Skip planning",
+                "Avoid functions"
+              ],
+              "correct": 1,
+              "explanation": "Small tested steps make bugs easy to find."
+            },
+            {
+              "topic": "Planning",
+              "difficulty": 0,
+              "text": "What should you do before coding a larger program?",
+              "options": [
+                "Plan the data and actions",
+                "Write everything at once",
+                "Skip testing",
+                "Delete comments"
+              ],
+              "correct": 0,
+              "explanation": "A short plan saves hours."
+            },
+            {
+              "topic": "Debugging",
+              "difficulty": 1,
+              "text": "Where does a traceback show the cause of an error?",
+              "options": [
+                "In the last lines",
+                "Nowhere",
+                "Only at the first import",
+                "Only in logs"
+              ],
+              "correct": 0,
+              "explanation": "Read it from the bottom up."
+            },
+            {
+              "topic": "Building",
+              "difficulty": 1,
+              "text": "After a method works, a good next step is to...",
+              "options": [
+                "Test it, then add the next piece",
+                "Rewrite it",
+                "Delete it",
+                "Ignore it"
+              ],
+              "correct": 0,
+              "explanation": "Small tested steps keep bugs easy to find."
+            },
+            {
+              "topic": "Debugging",
+              "difficulty": 2,
+              "text": "If you are stuck, a good strategy is to...",
+              "options": [
+                "Shrink the problem",
+                "Copy randomly",
+                "Add more code",
+                "Give up"
+              ],
+              "correct": 0,
+              "explanation": "Make the smallest piece work, then grow it."
+            },
+            {
+              "topic": "Planning",
+              "difficulty": 2,
+              "text": "What makes a program easier to maintain?",
+              "options": [
+                "Clear names and small functions",
+                "Very long functions",
+                "One-letter names",
+                "No docstrings"
+              ],
+              "correct": 0,
+              "explanation": "Readable structure helps future you."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "challenges": [
+    {
+      "title": "Boss Fight · Unit 1",
+      "difficulty": "medium",
+      "kind": "boss_fight",
+      "xp": 60,
+      "instructions": "Write a function `summit_report(name, height)` that returns the text `NAME is HEIGHT m, or KM km`. `KM` is the height divided by 1000 with `//`, so only whole kilometers count. The lines `def` and `return` are explained in Unit 3: here you only fill in the text.",
+      "starterCode": "def summit_report(name, height):\n    km = 0  # TODO: whole kilometers, use //\n    return \"\"  # TODO: join name, height and km into one text\n\n\nprint(summit_report(\"Everest\", 8849))\n",
+      "exampleInput": "summit_report(\"Everest\", 8849)",
+      "exampleOutput": "Everest is 8849 m, or 8 km",
+      "tests": [
+        {
+          "input": "summit_report(\"Everest\", 8849)",
+          "expected": "Everest is 8849 m, or 8 km",
+          "hidden": false
+        },
+        {
+          "input": "summit_report(\"K2\", 8611)",
+          "expected": "K2 is 8611 m, or 8 km",
+          "hidden": false
+        },
+        {
+          "input": "summit_report(\"Hill\", 450)",
+          "expected": "Hill is 450 m, or 0 km",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "`8849 // 1000` gives 8: it divides and drops the rest.",
+        "Numbers must become text before you can join them with `+`. `str(height)` does that.",
+        "Try: `return name + \" is \" + str(height) + \" m, or \" + str(km) + \" km\"`"
+      ]
+    },
+    {
+      "title": "FizzBuzz",
+      "difficulty": "medium",
+      "kind": "practice",
+      "xp": 30,
+      "instructions": "Write a function `fizzbuzz(n)`. Return `\"Fizz\"` when `n` can be divided by 3, `\"Buzz\"` when it can be divided by 5 and `\"FizzBuzz\"` when it can be divided by both. Otherwise return the number itself.",
+      "starterCode": "def fizzbuzz(n):\n    # TODO: check 3 and 5 together first, then 3, then 5\n    return n\n\n\nfor n in range(1, 16):\n    print(fizzbuzz(n))\n",
+      "exampleInput": "fizzbuzz(6)",
+      "exampleOutput": "Fizz",
+      "tests": [
+        {
+          "input": "fizzbuzz(3)",
+          "expected": "Fizz",
+          "hidden": false
+        },
+        {
+          "input": "fizzbuzz(10)",
+          "expected": "Buzz",
+          "hidden": false
+        },
+        {
+          "input": "fizzbuzz(15)",
+          "expected": "FizzBuzz",
+          "hidden": false
+        },
+        {
+          "input": "fizzbuzz(7)",
+          "expected": "7",
+          "hidden": false
+        },
+        {
+          "input": "fizzbuzz(90)",
+          "expected": "FizzBuzz",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "`n % 3 == 0` is True when `n` can be divided by 3.",
+        "The order matters. Check for both numbers first, or 15 stops at \"Fizz\".",
+        "Start with: `if n % 15 == 0: return \"FizzBuzz\"`, then one `if` for 3 and one for 5."
+      ]
+    },
+    {
+      "title": "Boss Fight · Unit 2",
+      "difficulty": "medium",
+      "kind": "boss_fight",
+      "xp": 60,
+      "instructions": "Write a function `count_high_camps(altitudes)` that takes a list of altitudes and returns how many are above 5000. Ignore negative numbers, they are sensor errors. Stop counting when you meet a `0`, it marks the end of the route.",
+      "starterCode": "def count_high_camps(altitudes):\n    count = 0\n    for altitude in altitudes:\n        # TODO: stop at 0, skip negative numbers, count the ones above 5000\n        pass\n    return count\n\n\nprint(count_high_camps([5364, 6065, -1, 4200, 0, 7000]))\n",
+      "exampleInput": "count_high_camps([5364, 6065, -1, 4200, 0, 7000])",
+      "exampleOutput": "2",
+      "tests": [
+        {
+          "input": "count_high_camps([5364, 6065, -1, 4200, 0, 7000])",
+          "expected": "2",
+          "hidden": false
+        },
+        {
+          "input": "count_high_camps([])",
+          "expected": "0",
+          "hidden": false
+        },
+        {
+          "input": "count_high_camps([5000, 5001])",
+          "expected": "1",
+          "hidden": false
+        },
+        {
+          "input": "count_high_camps([0, 8000, 8000])",
+          "expected": "0",
+          "hidden": true
+        },
+        {
+          "input": "count_high_camps([-9000, 5100, 5200])",
+          "expected": "2",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "You need three checks inside the loop: one with `break`, one with `continue` and one that adds 1.",
+        "Check for `0` first and use `break`. Nothing after it may be counted.",
+        "Last check: `if altitude > 5000: count += 1`"
+      ]
+    },
+    {
+      "title": "Greet the user",
+      "difficulty": "easy",
+      "kind": "practice",
+      "xp": 20,
+      "instructions": "Write a function `greet(name)` that returns the text `\"Hello, \"` followed by the name.",
+      "starterCode": "def greet(name):\n    # TODO: return \"Hello, \" followed by the name\n    pass\n\n\nprint(greet(\"World\"))\n",
+      "exampleInput": "greet(\"World\")",
+      "exampleOutput": "Hello, World",
+      "tests": [
+        {
+          "input": "greet(\"World\")",
+          "expected": "Hello, World",
+          "hidden": false
+        },
+        {
+          "input": "greet(\"Sam\")",
+          "expected": "Hello, Sam",
+          "hidden": false
+        },
+        {
+          "input": "greet(\"\")",
+          "expected": "Hello, ",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Think about what the function should give back, not what it shows on the screen.",
+        "Join two pieces of text together: the greeting and the name.",
+        "Try: `return \"Hello, \" + name`"
+      ]
+    },
+    {
+      "title": "Even or odd",
+      "difficulty": "easy",
+      "kind": "practice",
+      "xp": 20,
+      "instructions": "Write a function `is_even(n)` that returns `True` when a number is even and `False` when it is odd.",
+      "starterCode": "def is_even(n):\n    # TODO: return True if n is even, otherwise False\n    pass\n\n\nprint(is_even(4))\n",
+      "exampleInput": "is_even(4)",
+      "exampleOutput": "True",
+      "tests": [
+        {
+          "input": "is_even(4)",
+          "expected": "True",
+          "hidden": false
+        },
+        {
+          "input": "is_even(7)",
+          "expected": "False",
+          "hidden": false
+        },
+        {
+          "input": "is_even(0)",
+          "expected": "True",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Even numbers can be divided by 2 with nothing left over.",
+        "The `%` operator gives you the remainder of a division.",
+        "Try: `return n % 2 == 0`"
+      ]
+    },
+    {
+      "title": "Sum of a list",
+      "difficulty": "medium",
+      "kind": "practice",
+      "xp": 30,
+      "instructions": "Write a function `sum_list(numbers)` that returns the **total** of all the numbers in a list. An empty list should return `0`.",
+      "starterCode": "def sum_list(numbers):\n    # TODO: add up every number and return the total\n    pass\n\n\nprint(sum_list([1, 2, 3, 4]))\n",
+      "exampleInput": "sum_list([1, 2, 3, 4])",
+      "exampleOutput": "10",
+      "tests": [
+        {
+          "input": "sum_list([1, 2, 3, 4])",
+          "expected": "10",
+          "hidden": false
+        },
+        {
+          "input": "sum_list([])",
+          "expected": "0",
+          "hidden": false
+        },
+        {
+          "input": "sum_list([-5, 5])",
+          "expected": "0",
+          "hidden": true
+        },
+        {
+          "input": "sum_list([2.5, 2.5, 1])",
+          "expected": "6.0",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "You need a variable that starts at 0 and grows as you look at each number.",
+        "Use a loop to visit every number in the list and add it to your variable.",
+        "Start with `total = 0`, then loop and do `total += number`, then `return total`."
+      ]
+    },
+    {
+      "title": "Boss Fight · Unit 4",
+      "difficulty": "hard",
+      "kind": "boss_fight",
+      "xp": 80,
+      "instructions": "Write a function `tallest(mountains)`. It gets a dictionary of mountain names and heights, and returns a list with the names of the mountains that are 8000 m or higher, **tallest first**.",
+      "starterCode": "def tallest(mountains):\n    # TODO: keep the names with a height of 8000 or more, tallest first\n    return []\n\n\nprint(tallest({\"K2\": 8611, \"Everest\": 8849, \"Denali\": 6190}))\n",
+      "exampleInput": "tallest({\"K2\": 8611, \"Everest\": 8849, \"Denali\": 6190})",
+      "exampleOutput": "['Everest', 'K2']",
+      "tests": [
+        {
+          "input": "tallest({\"K2\": 8611, \"Everest\": 8849, \"Denali\": 6190})",
+          "expected": "['Everest', 'K2']",
+          "hidden": false
+        },
+        {
+          "input": "tallest({\"Denali\": 6190})",
+          "expected": "[]",
+          "hidden": false
+        },
+        {
+          "input": "tallest({\"A\": 8000, \"B\": 7999, \"C\": 9000})",
+          "expected": "['C', 'A']",
+          "hidden": true
+        },
+        {
+          "input": "tallest({})",
+          "expected": "[]",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "A comprehension can keep only some names: `[name for name in mountains if ...]`.",
+        "`mountains[name]` is the height. Compare it with `>= 8000`.",
+        "Sort with: `sorted(names, key=lambda name: mountains[name], reverse=True)`"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "lesson": "Hello, Python",
+      "milestone": false
+    },
+    {
+      "lesson": "Variables",
+      "milestone": true
+    },
+    {
+      "lesson": "Data types",
+      "milestone": false
+    },
+    {
+      "quiz": "Data types",
+      "milestone": true
+    },
+    {
+      "lesson": "Operators",
+      "milestone": false
+    },
+    {
+      "challenge": "Boss Fight · Unit 1",
+      "milestone": true
+    },
+    {
+      "lesson": "If / else",
+      "milestone": true
+    },
+    {
+      "lesson": "Loops",
+      "milestone": true
+    },
+    {
+      "challenge": "FizzBuzz",
+      "milestone": true
+    },
+    {
+      "lesson": "Break & continue",
+      "milestone": false
+    },
+    {
+      "challenge": "Boss Fight · Unit 2",
+      "milestone": true
+    },
+    {
+      "lesson": "Defining functions",
+      "milestone": true
+    },
+    {
+      "challenge": "Greet the user",
+      "milestone": false
+    },
+    {
+      "challenge": "Even or odd",
+      "milestone": false
+    },
+    {
+      "lesson": "Arguments & returns",
+      "milestone": false
+    },
+    {
+      "lesson": "Scope & lambdas",
+      "milestone": false
+    },
+    {
+      "lesson": "Lists",
+      "milestone": true
+    },
+    {
+      "challenge": "Sum of a list",
+      "milestone": false
+    },
+    {
+      "lesson": "Dicts & sets",
+      "milestone": false
+    },
+    {
+      "lesson": "Comprehensions",
+      "milestone": false
+    },
+    {
+      "challenge": "Boss Fight · Unit 4",
+      "milestone": true
+    },
+    {
+      "lesson": "Classes & objects",
+      "milestone": false
+    },
+    {
+      "lesson": "Inheritance",
+      "milestone": false
+    },
+    {
+      "lesson": "Reading files",
+      "milestone": false
+    },
+    {
+      "lesson": "Exceptions",
+      "milestone": false
+    },
+    {
+      "lesson": "Modules & pip",
+      "milestone": false
+    },
+    {
+      "lesson": "Final project",
+      "milestone": true
+    }
+  ]
+}

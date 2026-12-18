@@ -6,6 +6,9 @@
   <title>Platform activity · Code Everest</title>
   <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=block">
   <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/global.css" />
   <link rel="stylesheet" href="../css/components.css" />
@@ -26,7 +29,7 @@
       </a>
 
       <nav class="admin-nav">
-        <div class="admin-nav-group">
+        <div class="admin-nav-group admin-only">
           <h2>Overview</h2>
           <ul>
             <li class="admin-only">
@@ -64,7 +67,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true">route</span>Learning paths
               </a>
             </li>
-            <li>
+            <li class="admin-only">
               <a class="admin-link" href="approvals.html">
                 <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Review queue
               </a>
@@ -85,12 +88,7 @@
               </a>
             </li>
             <li>
-              <button class="admin-link" type="button" id="resetDemo">
-                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>Reset demo data
-              </button>
-            </li>
-            <li>
-              <a class="admin-link" href="login.html">
+              <a class="admin-link" href="login.html" data-logout>
                 <span class="material-symbols-outlined" aria-hidden="true">logout</span>Log out
               </a>
             </li>
@@ -116,31 +114,23 @@
 
         <div class="admin-topbar-actions">
           <div class="role-select-wrap">
-            <label class="sr-only" for="roleSwitch">Demo role</label>
-            <select class="select select-role" id="roleSwitch">
-              <option value="admin">Demo: Administrator</option>
-              <option value="author">Demo: Content Author</option>
-            </select>
+            <span class="role-tag" id="roleName"></span>
           </div>
 
           <button class="ic" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">
             <span class="icon material-symbols-outlined">light_mode</span>
           </button>
 
-          <a class="ic" href="approvals.html" aria-label="Notifications">
+          <a class="ic admin-only" href="approvals.html" title="Review queue" aria-label="Review queue">
             <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
-            <span class="notif-dot" aria-hidden="true"></span>
+            <span class="notif-dot" id="waitingDot" aria-hidden="true" hidden></span>
           </a>
 
-          <div class="avatar" aria-label="Logged in as Karim Fathy">KF</div>
+          <div class="avatar" id="adminAvatar"></div>
         </div>
       </header>
 
       <div class="admin-content">
-        <div class="notice author-only" role="note">
-          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
-          <p>Platform activity is only available to Administrators. Switch the demo role to Administrator to view this page.</p>
-        </div>
 
         <section class="page-stack admin-only" aria-label="Platform activity">
 
@@ -150,9 +140,9 @@
               <p class="text-muted fs">Audit log of account, content, access and security events.</p>
             </div>
             <div class="page-header-actions">
-              <button class="btn btn-secondary btn-sm" type="button" data-report="activity" data-format="CSV">
+              <a class="btn btn-secondary btn-sm" href="reports.html">
                 <span class="material-symbols-outlined" aria-hidden="true">download</span>Export CSV
-              </button>
+              </a>
             </div>
           </div>
 
@@ -210,6 +200,7 @@
                 <tbody id="actBody"></tbody>
               </table>
             </div>
+              <div class="step-footer" id="actPager" hidden></div>
           </article>
 
         </section>
@@ -220,6 +211,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="../js/api.js" defer></script>
   <script src="../js/common.js" defer></script>
   <script src="../js/admin.js" defer></script>
 </body>

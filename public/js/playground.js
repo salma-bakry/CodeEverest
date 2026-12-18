@@ -1,17 +1,16 @@
 /* ==========================================================================
    playground.js  |  Code Everest
 
-   IMPORTANT: this file does NOT run the student's code. Browser JavaScript
-   can't run Python or C++. Everything after "Run code" is a DEMO: we look at
-   the text of the code with a simple pattern check and show ready-made results.
-   A real runner (backend / execution API) can replace the demo parts later.
+   Challenges come from GET /api/playground/challenges. Python and JavaScript
+   really run in the browser (see code-runner.js). C++ stays a demo in Free play:
+   it only shows the text of simple cout lines.
 
    Sections:
      1. Shortcuts & element references
-     2. Data (challenges, starter code, hints)
+     2. Data (languages, starter code)
      3. State (what the page remembers)
      4. Editor (line numbers + syntax colors)
-     5. Demo checking
+     5. C++ demo output
      6. Showing results (console, tests, feedback)
      7. Run / Submit / Reset
      8. Switching mode, language, challenge
@@ -66,92 +65,29 @@
   const RUN_HTML = el.runBtn.innerHTML;
 
 
-  /* ---------- 2. Data ----------
-     Each challenge has:
-       tests    -> the rows shown in the "Test cases" list
-       solution -> a pattern a correct answer contains (used by the demo check)
-       hints    -> 3 hints, from gentle to almost-the-answer
-       starter  -> the code the student starts with, per language */
-  const CHALLENGES = {
-    greet: {
-      title: 'Greet the user',
-      difficulty: 'easy',
-      text: 'Write a function <code class="inline">greet(name)</code> that returns the text <code class="inline">"Hello, "</code> followed by the name.',
-      exampleInput: 'greet("World")',
-      exampleOutput: 'Hello, World',
-      tests: [
-        { name: 'greet("World")', expected: 'Hello, World' },
-        { name: 'greet("Sam")', expected: 'Hello, Sam' },
-        { name: 'greet("")', expected: 'Hello, ' }
-      ],
-      solution: /return[^\n]*Hello, [^\n]*name/,
-      hints: [
-        'Think about what the function should give back, not what it shows on the screen.',
-        'Join two pieces of text together: the greeting and the name.',
-        'Try: return "Hello, " + name'
-      ],
-      starter: {
-        python: 'def greet(name):\n    # TODO: return "Hello, " followed by the name\n    pass\n\n\nprint(greet("World"))\n',
-        cpp: '#include <iostream>\n#include <string>\nusing namespace std;\n\nstring greet(string name) {\n    // TODO: return "Hello, " followed by the name\n    return "";\n}\n\nint main() {\n    cout << greet("World") << endl;\n    return 0;\n}\n'
-      }
-    },
-
-    sum: {
-      title: 'Sum of a list',
-      difficulty: 'medium',
-      text: 'Write a function that takes a list of numbers and returns the <b>total</b> of all of them. An empty list should return <code class="inline">0</code>.',
-      exampleInput: '[1, 2, 3, 4]',
-      exampleOutput: '10',
-      tests: [
-        { name: 'sum of [1, 2, 3, 4]', expected: '10' },
-        { name: 'sum of []', expected: '0' },
-        { name: 'sum of [-5, 5]', expected: '0' }
-      ],
-      solution: /\+=|\bsum\s*\(\s*numbers|accumulate/,
-      hints: [
-        'You need a variable that starts at 0 and grows as you look at each number.',
-        'Use a loop to visit every number in the list and add it to your variable.',
-        'Start with total = 0, then loop and do total += number, then return total.'
-      ],
-      starter: {
-        python: 'def sum_list(numbers):\n    # TODO: add up every number and return the total\n    return 0\n\n\nprint(sum_list([1, 2, 3, 4]))\n',
-        cpp: '#include <iostream>\n#include <vector>\nusing namespace std;\n\nint sumList(vector<int> numbers) {\n    // TODO: add up every number and return the total\n    return 0;\n}\n\nint main() {\n    vector<int> nums = {1, 2, 3, 4};\n    cout << sumList(nums) << endl;\n    return 0;\n}\n'
-      }
-    },
-
-    even: {
-      title: 'Even or odd',
-      difficulty: 'easy',
-      text: 'Write a function that returns <code class="inline">true</code> when a number is even and <code class="inline">false</code> when it is odd.',
-      exampleInput: '4',
-      exampleOutput: 'true (4 is even)',
-      tests: [
-        { name: 'is 4 even?', expected: 'true' },
-        { name: 'is 7 even?', expected: 'false' },
-        { name: 'is 0 even?', expected: 'true' }
-      ],
-      solution: /%\s*2/,
-      hints: [
-        'Even numbers can be divided by 2 with nothing left over.',
-        'The % operator gives you the remainder of a division.',
-        'Try: return n % 2 == 0'
-      ],
-      starter: {
-        python: 'def is_even(n):\n    # TODO: return True if n is even, otherwise False\n    return False\n\n\nprint(is_even(4))\n',
-        cpp: '#include <iostream>\nusing namespace std;\n\nbool isEven(int n) {\n    // TODO: return true if n is even, otherwise false\n    return false;\n}\n\nint main() {\n    cout << isEven(4) << endl;\n    return 0;\n}\n'
-      }
-    }
+  /* ---------- 2. Data ---------- */
+  // key in the language list -> name in the database and the file name
+  const LANGUAGES = {
+    python: { name: 'Python', file: 'main.py' },
+    javascript: { name: 'JavaScript', file: 'main.js' },
+    cpp: { name: 'C++', file: 'main.cpp' }
   };
+
+  // All published challenges: { id, language, title, instructions, difficulty, kind, starterCode,
+  //   exampleInput, exampleOutput, xp, hints, tests: [{ id, input, expected, hidden }], solved, lastCode }
+  let challenges = [];
 
   // Starter code for Free play mode (no challenge)
   const FREE_STARTER = {
     python: '# Free play: write anything you like.\nprint("Hello, Code Everest!")\nprint("Edit me and press Run code.")\n',
+    javascript: '// Free play: write anything you like.\nconsole.log("Hello, Code Everest!");\nconsole.log("Edit me and press Run code.");\n',
     cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello, Code Everest!" << endl;\n    return 0;\n}\n'
   };
 
   // Words that get the "keyword" color, per language
   const KEYWORDS = {
     python: new Set(['def', 'return', 'if', 'elif', 'else', 'for', 'while', 'in', 'not', 'and', 'or', 'import', 'from', 'class', 'True', 'False', 'None', 'pass', 'break', 'continue']),
+    javascript: new Set(['function', 'return', 'if', 'else', 'for', 'while', 'do', 'const', 'let', 'var', 'of', 'in', 'new', 'class', 'extends', 'true', 'false', 'null', 'undefined', 'break', 'continue', 'switch', 'case', 'throw', 'try', 'catch', 'typeof', 'this', 'async', 'await']),
     cpp: new Set(['int', 'bool', 'string', 'vector', 'double', 'float', 'char', 'void', 'return', 'if', 'else', 'for', 'while', 'true', 'false', 'using', 'namespace', 'std', 'const', 'auto', 'cout', 'cin', 'endl'])
   };
 
@@ -161,17 +97,19 @@
 
   /* ---------- 3. State ---------- */
   let mode = 'practice';       // 'practice' or 'free'
-  let lang = 'python';         // 'python' or 'cpp'
-  let challengeId = 'greet';   // which challenge is open
-  let busy = false;            // true while the fake "run" is happening
-  let lastResult = null;       // result of the last run (the chat uses it to explain errors)
+  let lang = 'python';         // 'python', 'javascript' or 'cpp'
+  let challengeId = null;      // which challenge is open
+  let busy = false;            // true while code is running
+  let lastResult = null;       // 'ok', or what went wrong in the last run (the chat uses it)
 
   const savedCode = {};        // keeps the student's code for each challenge + language
   const hintCount = {};        // how many hints were already shown for each challenge
 
-  const challenge = () => CHALLENGES[challengeId];
+  const challenge = () => challenges.find((c) => c.id === challengeId);
+  const challengesOf = (key) => challenges.filter((c) => c.language === LANGUAGES[key].name);
   const codeKey = () => (mode === 'free' ? 'free' : challengeId) + ':' + lang;
-  const starter = () => (mode === 'free' ? FREE_STARTER[lang] : challenge().starter[lang]);
+  const starter = () => (mode === 'free' ? FREE_STARTER[lang] : challenge().starterCode || '');
+  const plain = (text) => String(text || '').replace(/`|\*\*/g, '');   // text without `code` and **bold** marks
 
 
   /* ---------- 4. Editor ---------- */
@@ -187,7 +125,7 @@
     // One regex finds all the "interesting" pieces. Everything else stays plain.
     const regex = lang === 'python'
       ? /(?<com>#.*)|(?<str>"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(?<num>\b\d+(?:\.\d+)?\b)|(?<word>[A-Za-z_]\w*)/g
-      : /(?<com>\/\/.*)|(?<pre>#\s*include)|(?<str>"(?:[^"\\\n]|\\.)*")|(?<num>\b\d+(?:\.\d+)?\b)|(?<word>[A-Za-z_]\w*)/g;
+      : /(?<com>\/\/.*)|(?<pre>#\s*include)|(?<str>"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|(?<num>\b\d+(?:\.\d+)?\b)|(?<word>[A-Za-z_]\w*)/g;
 
     let out = '';
     let last = 0; // where the previous match ended
@@ -255,48 +193,25 @@
     }
   });
 
-  // Puts the right code in the editor: the student's saved code, or the starter
+  // Puts the right code in the editor: what was typed here, the last submission, or the starter
   function loadCode() {
-    const saved = savedCode[codeKey()];
+    const saved = savedCode[codeKey()] ?? (mode === 'practice' ? challenge().lastCode ?? undefined : undefined);
     el.codeEditor.value = saved !== undefined ? saved : starter();
-    el.fileName.textContent = lang === 'python' ? 'main.py' : 'main.cpp';
+    el.fileName.textContent = LANGUAGES[lang].file;
     el.codeEditor.scrollTop = 0;
     el.codeEditor.scrollLeft = 0;
     refreshEditor();
   }
 
 
-  /* ---------- 5. Demo checking (the code is never executed) ---------- */
+  /* ---------- 5. C++ demo output (the code is never executed) ---------- */
 
-  // Removes comments so a TODO comment can't fool our pattern check
-  function stripComments(code) {
-    return lang === 'python'
-      ? code.replace(/#.*$/gm, '')
-      : code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-  }
-
-  // Practice mode: does the code look like a correct solution?
-  function looksCorrect(code) {
-    return challenge().solution.test(stripComments(code));
-  }
-
-  // Free play: finds the text inside simple print("...") or cout << "..." lines
+  // Finds the text inside simple cout << "..." lines
   function demoOutput(code) {
-    const clean = stripComments(code);
-    const lines = [];
-
-    if (lang === 'python') {
-      for (const m of clean.matchAll(/^print\(\s*(?:"([^"]*)"|'([^']*)')\s*\)/gm)) {
-        lines.push(m[1] !== undefined ? m[1] : m[2]);
-      }
-    } else {
-      clean.split('\n').forEach((line) => {
-        if (!line.includes('cout')) return;
-        const parts = [...line.matchAll(/"([^"]*)"/g)].map((m) => m[1]);
-        if (parts.length) lines.push(parts.join(''));
-      });
-    }
-    return lines;
+    return code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').split('\n')
+      .filter((line) => line.includes('cout'))
+      .map((line) => [...line.matchAll(/"([^"]*)"/g)].map((m) => m[1]).join(''))
+      .filter(Boolean);
   }
 
 
@@ -324,18 +239,22 @@
     el.consoleExit.className = 'console-exit fc' + (exitClass ? ' ' + exitClass : '');
   }
 
-  // Draws the test list. results = null (not run) or [true, false, ...]
+  // Draws the test list. results = null (not run) or a Map of test id -> passed.
+  // Hidden tests are only checked by Submit, so they stay "Not run" before that.
   function showTests(results) {
     if (mode !== 'practice') return;
     el.testList.textContent = '';
 
-    challenge().tests.forEach((test, i) => {
+    challenge().tests.forEach((test) => {
       // Default look = "not run yet"
       let cls = 'idle', icon = 'radio_button_unchecked', status = 'Not run';
-      if (results) {
-        cls = results[i] ? 'pass' : 'fail';
-        icon = results[i] ? 'check_circle' : 'cancel';
-        status = results[i] ? 'Passed' : 'Failed';
+      if (results?.has(test.id)) {
+        const passed = results.get(test.id);
+        cls = passed ? 'pass' : 'fail';
+        icon = passed ? 'check_circle' : 'cancel';
+        status = passed ? 'Passed' : 'Failed';
+      } else if (test.hidden) {
+        status = 'On submit';
       }
 
       // Build one row: icon | name | expected | status
@@ -343,8 +262,8 @@
       li.className = 'test ' + cls;
       [
         ['material-symbols-outlined test-icon', icon],
-        ['test-name fc', test.name],
-        ['test-expected fc', 'Expected: ' + test.expected],
+        ['test-name fc', test.hidden ? 'Hidden test' : test.input],
+        ['test-expected fc', test.hidden ? '' : 'Expected: ' + test.expected],
         ['test-status fc', status]
       ].forEach(([className, text]) => {
         const span = document.createElement('span');
@@ -357,18 +276,18 @@
 
     // The small pill next to the "Test cases" title
     if (results) {
-      const passed = results.filter(Boolean).length;
-      el.testSummary.textContent = passed + '/' + results.length + ' passed';
-      el.testSummary.className = 'pill ' + (passed === results.length ? 'pass' : 'fail');
+      const passed = [...results.values()].filter(Boolean).length;
+      el.testSummary.textContent = passed + '/' + results.size + ' passed';
+      el.testSummary.className = 'pill ' + (passed === results.size ? 'pass' : 'fail');
     } else {
-      el.testSummary.textContent = 'Not run yet';
-      el.testSummary.className = 'pill';
+      el.testSummary.textContent = challenge().solved ? 'Solved' : 'Not run yet';
+      el.testSummary.className = 'pill' + (challenge().solved ? ' pass' : '');
     }
   }
 
   // Puts output, tests and feedback back to "nothing run yet"
   function clearOutput() {
-    showConsole([['>>> Press “Run code” to see a demo result.']], 'stdout • idle', '—', '');
+    showConsole([['>>> Press “Run code” to see the result.']], 'stdout • idle', '—', '');
     showTests(null);
     setFeedback('info', 'Code feedback', 'Run your code and I will give you a hint or explain any error.');
     lastResult = null;
@@ -377,57 +296,99 @@
 
   /* ---------- 7. Run / Submit / Reset ---------- */
 
-  function run(isSubmit) {
+  async function run(isSubmit) {
     if (busy) return; // ignore clicks while a run is already happening
     busy = true;
     el.runBtn.classList.add('is-running');
     el.runBtn.innerHTML = 'Running…';
-    showConsole([['Running (demo)…', 'out-muted']], 'stdout • running (demo)', '…', '');
+    const status = (text) => showConsole([[text, 'out-muted']], 'stdout • running', '…', '');
+    status('Running…');
 
-    // Wait a moment so it feels like real code is running
-    setTimeout(() => {
-      const code = el.codeEditor.value;
+    try {
+      if (lang === 'cpp') runDemo();
+      else if (mode === 'practice') await runTests(isSubmit, status);
+      else await runFree(status);
+    } catch (err) {
+      showConsole([[err.message, 'out-err']], 'stdout', 'Error', 'err');
+      setFeedback('error', 'Something went wrong', err.message);
+    }
 
-      if (mode === 'practice') {
-        const ok = looksCorrect(code);
-        const tests = challenge().tests;
-        // Demo rule: a good-looking solution passes everything, otherwise everything fails
-        const results = tests.map(() => ok);
-        const passed = ok ? tests.length : 0;
-        lastResult = ok ? 'ok' : 'fail';
+    // Put the Run button back to normal
+    el.runBtn.classList.remove('is-running');
+    el.runBtn.innerHTML = RUN_HTML;
+    busy = false;
+  }
 
-        const lines = [['[demo] Simulated result. Your code was not executed.', 'out-muted']];
-        tests.forEach((t, i) => {
-          lines.push(ok
-            ? ['✓ Test ' + (i + 1) + ': ' + t.name + ' passed', 'out-ok']
-            : ['✗ Test ' + (i + 1) + ': ' + t.name + ' failed', 'out-err']);
-        });
-        lines.push([passed + '/' + tests.length + ' tests passed (demo)', ok ? 'out-ok' : 'out-err']);
+  // What the program printed, and its error if there was one
+  function outputLines({ output, error }) {
+    const lines = output ? output.split('\n').map((line) => [line || ' ']) : [];
+    if (error) lines.push([error, 'out-err']);
+    return lines;
+  }
 
-        showConsole(lines, 'stdout • demo', 'Demo: ' + passed + '/' + tests.length + ' passed', ok ? 'ok' : 'err');
-        showTests(results);
+  function runDemo() {
+    const output = demoOutput(el.codeEditor.value);
+    const lines = [['[demo] C++ cannot run in the browser. Showing the text from your cout lines.', 'out-muted']];
+    if (output.length) output.forEach((text) => lines.push([text]));
+    else lines.push(['(No cout line with text found, so there is nothing to show.)', 'out-muted']);
+    showConsole(lines, 'stdout • demo', 'Demo', '');
+    setFeedback('info', 'Demo output', 'C++ code is not executed here. Choose Python or JavaScript to run real code.');
+    lastResult = 'ok';
+  }
 
-        if (ok && isSubmit) setFeedback('success', 'Challenge solved (demo)', 'All test cases pass. +20 XP (demo value). Pick the next challenge from the list above.');
-        else if (ok) setFeedback('success', 'Looking good', 'Your code looks right. Press Submit to finish this challenge.');
-        else setFeedback('hint', 'Hint', 'Something is missing. Check the challenge text again, or ask me for a hint.');
+  async function runFree(onStatus) {
+    const result = await codeRunner.run({ language: LANGUAGES[lang].name, code: el.codeEditor.value, onStatus });
+    const lines = outputLines(result);
+    if (!lines.length) lines.push(['(The code ran, but it printed nothing.)', 'out-muted']);
+    showConsole(lines, 'stdout', result.error ? 'Error' : 'Finished', result.error ? 'err' : 'ok');
+    lastResult = result.error || 'ok';
+    if (result.error) setFeedback('error', 'Your code has an error', result.error);
+    else setFeedback('success', 'It works', 'Your code ran without errors.');
+  }
 
-      } else {
-        // Free play: just show the text from the print lines
-        const output = demoOutput(code);
-        const lines = [['[demo] Your code was not executed. Showing the text from your print / cout lines.', 'out-muted']];
-        if (output.length) output.forEach((text) => lines.push([text]));
-        else lines.push(['(No print or cout line found, so there is nothing to show.)', 'out-muted']);
+  async function runTests(isSubmit, onStatus) {
+    const current = challenge();
+    const code = el.codeEditor.value;
+    const tests = isSubmit ? current.tests : current.tests.filter((t) => !t.hidden);
+    const result = await codeRunner.run({ language: current.language, code, calls: tests.map((t) => t.input), onStatus });
+    const outputs = tests.map((t, i) => ({ testId: t.id, ...result.results[i] }));
 
-        showConsole(lines, 'stdout • demo', 'Demo', '');
-        setFeedback('info', 'Demo output', 'This is a demo: your code was not executed. Real execution will be added later.');
-        lastResult = 'free';
+    // Run checks the visible tests here. Submit lets the server decide about all of them.
+    let reward = null;
+    let passed = new Map(tests.map((t, i) => [t.id, outputs[i].output === t.expected]));
+    if (isSubmit) {
+      reward = await api.post('/playground/challenges/' + current.id + '/submissions', {
+        code, outputs: outputs.map(({ testId, output }) => ({ testId, output: output ?? null }))
+      });
+      passed = new Map(reward.results.map((r) => [r.testId, r.passed]));
+    }
+
+    const lines = outputLines(result);
+    tests.forEach((t, i) => {
+      const name = 'Test ' + (i + 1) + (t.hidden ? ' (hidden)' : ': ' + t.input);
+      if (passed.get(t.id)) lines.push(['✓ ' + name + ' passed', 'out-ok']);
+      else {
+        const got = outputs[i].error || (outputs[i].output === undefined || outputs[i].output === null ? 'no result' : outputs[i].output);
+        lines.push(['✗ ' + name + ' failed' + (t.hidden || result.error ? '' : '. Expected: ' + t.expected + '  Got: ' + got), 'out-err']);
       }
+    });
+    const count = [...passed.values()].filter(Boolean).length;
+    const ok = count === tests.length;
+    showConsole(lines, 'stdout', count + '/' + tests.length + ' passed', ok ? 'ok' : 'err');
+    showTests(passed);
+    lastResult = ok ? 'ok' : result.error || outputs.map((o) => o.error).find(Boolean) || 'fail';
 
-      // Put the Run button back to normal
-      el.runBtn.classList.remove('is-running');
-      el.runBtn.innerHTML = RUN_HTML;
-      busy = false;
-    }, 700);
+    if (ok && isSubmit) {
+      current.solved = true;
+      current.lastCode = code;
+      fillChallengeList();
+      const extra = reward.achievements.map((a) => ' Achievement earned: ' + a.title + '.').join('')
+        + (reward.pathFinished ? ' You reached the summit! Your certificate is on the Progress page.' : '');
+      setFeedback('success', 'Challenge solved', (reward.xp ? '+' + reward.xp + ' XP.' : 'You solved this one before, so there is no new XP.') + extra + ' Pick the next challenge from the list above.');
+      if (reward.xp) api.fillHeader();
+    } else if (ok) setFeedback('success', 'Looking good', 'The visible tests pass. Press Submit to check the hidden tests and finish this challenge.');
+    else if (lastResult !== 'fail') setFeedback('error', 'Your code has an error', lastResult);
+    else setFeedback('hint', 'Not there yet', 'Compare the expected result with what your function returns, or ask me for a hint.');
   }
 
   el.runBtn.addEventListener('click', () => run(false));
@@ -444,15 +405,42 @@
 
   /* ---------- 8. Switching mode, language, challenge ---------- */
 
+  // Fills the list with the challenges of the chosen language
+  function fillChallengeList() {
+    el.challengeSelect.innerHTML = challengesOf(lang).map((c, i) =>
+      '<option value="' + c.id + '">' + (i + 1) + '. ' + api.escapeHtml(c.title) + (c.solved ? ' ✓' : '') + '</option>').join('');
+    if (challengeId) el.challengeSelect.value = challengeId;
+  }
+
   // Fills the challenge card (title, difficulty, text, examples)
   function showChallenge() {
     const c = challenge();
     el.challengeTitle.textContent = c.title;
-    el.challengeDifficulty.textContent = c.difficulty.charAt(0).toUpperCase() + c.difficulty.slice(1);
+    el.challengeDifficulty.textContent = c.difficulty.charAt(0).toUpperCase() + c.difficulty.slice(1) + ' · ' + c.xp + ' XP';
     el.challengeDifficulty.className = 'pill difficulty ' + c.difficulty;
-    el.challengeText.innerHTML = c.text; // our own text, safe to use as HTML
-    el.exampleInput.textContent = c.exampleInput;
-    el.exampleOutput.textContent = c.exampleOutput;
+    el.challengeText.innerHTML = api.formatText(c.instructions).replace(/<code>/g, '<code class="inline">');
+    el.exampleInput.textContent = c.exampleInput || '';
+    el.exampleOutput.textContent = c.exampleOutput || '';
+  }
+
+  function setMode(next) {
+    mode = next;
+    el.workspace.dataset.mode = mode;           // CSS hides/shows the practice-only parts
+    el.modeTabs.querySelectorAll('.tab').forEach((t) => {
+      t.classList.toggle('active', t.dataset.mode === mode);
+      t.setAttribute('aria-selected', String(t.dataset.mode === mode));
+    });
+  }
+
+  // Opens a language. A language without challenges can only be used in Free play.
+  function setLanguage(next) {
+    lang = next;
+    el.languageSelect.value = lang;
+    const list = challengesOf(lang);
+    if (!list.length) { setMode('free'); return; }
+    if (challenge()?.language !== LANGUAGES[lang].name) challengeId = list.find((c) => !c.solved)?.id ?? list[0].id;
+    fillChallengeList();
+    showChallenge();
   }
 
   // Practice / Free play tabs
@@ -461,12 +449,12 @@
     if (!tab || tab.dataset.mode === mode) return;
 
     savedCode[codeKey()] = el.codeEditor.value; // save the current code first
-    mode = tab.dataset.mode;
-    el.workspace.dataset.mode = mode;           // CSS hides/shows the practice-only parts
-    el.modeTabs.querySelectorAll('.tab').forEach((t) => {
-      t.classList.toggle('active', t === tab);
-      t.setAttribute('aria-selected', String(t === tab));
-    });
+    setMode(tab.dataset.mode);
+    if (mode === 'practice') {
+      const ready = [lang, 'python', 'javascript'].find((key) => challengesOf(key).length);
+      if (!ready) setMode('free');
+      else setLanguage(ready);
+    }
     loadCode();
     clearOutput();
   });
@@ -474,15 +462,17 @@
   // Language dropdown
   el.languageSelect.addEventListener('change', () => {
     savedCode[codeKey()] = el.codeEditor.value; // save under the OLD language first
-    lang = el.languageSelect.value;
+    const wasPractice = mode === 'practice';
+    setLanguage(el.languageSelect.value);
     loadCode();
     clearOutput();
+    if (wasPractice && mode === 'free') setFeedback('info', 'Free play', 'There are no ' + LANGUAGES[lang].name + ' challenges yet, so you are in Free play.');
   });
 
   // Challenge dropdown
   el.challengeSelect.addEventListener('change', () => {
     savedCode[codeKey()] = el.codeEditor.value;
-    challengeId = el.challengeSelect.value;
+    challengeId = Number(el.challengeSelect.value);
     showChallenge();
     loadCode();
     clearOutput();
@@ -508,7 +498,8 @@
     if (mode !== 'practice') {
       return 'Work in small steps: write one line, press Run code, and read the output before adding more.';
     }
-    const hints = challenge().hints;
+    const hints = challenge().hints.map(plain);
+    if (!hints.length) return 'Read the challenge again and start with the example input.';
     const n = hintCount[challengeId] || 0;
     const hint = hints[Math.min(n, hints.length - 1)];
     hintCount[challengeId] = n + 1;
@@ -518,7 +509,8 @@
 
   function explainError() {
     if (lastResult === null) return 'Press Run code first, then I can explain what happened.';
-    if (lastResult === 'ok') return 'Nothing is wrong, all the demo tests passed.';
+    if (lastResult === 'ok') return 'Nothing is wrong, your last run had no problems.';
+    if (lastResult !== 'fail') return 'Python and JavaScript tell you the line and the problem. The last run said: ' + lastResult;
     return 'The tests did not pass. Re-read the challenge, then check that your function returns a value instead of only printing it.';
   }
 
@@ -553,7 +545,19 @@
   // (if this file fails to load, the editor still works, just without colors)
   el.codeEditor.closest('.editor-body').classList.add('highlight-on');
 
-  showChallenge();
-  loadCode();
-  clearOutput();
+  api.get('/playground/challenges').then((data) => {
+    challenges = data.challenges;
+    const asked = challenges.find((c) => c.id === Number(new URLSearchParams(location.search).get('challenge')));
+    const name = asked ? asked.language : data.language;
+    if (asked) challengeId = asked.id;
+    setLanguage(Object.keys(LANGUAGES).find((key) => LANGUAGES[key].name === name) || 'javascript');
+    loadCode();
+    clearOutput();
+  }).catch((err) => {
+    // Free play works without the server
+    setMode('free');
+    loadCode();
+    clearOutput();
+    setFeedback('error', 'Challenges could not be loaded', err.message);
+  });
 })();

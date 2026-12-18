@@ -7,6 +7,9 @@
   <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
   <!-- Load order: variables, global, components, then this page's css -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=block">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/components.css">
@@ -33,14 +36,10 @@
 
       <div class="header-actions">
         <div class="stat-pill" title="Streak and XP">
-          <span><span class="material-symbols-outlined text-tertiary">local_fire_department</span>14d</span>
-          <span><span class="material-symbols-outlined text-secondary">bolt</span>3,450 XP</span>
+          <span><span class="material-symbols-outlined text-tertiary">local_fire_department</span>0d</span>
+          <span><span class="material-symbols-outlined text-secondary">bolt</span>0 XP</span>
         </div>
         <span class="header-divider"></span>
-        <a class="ic" href="progress.html#activityTitle" title="Notifications" aria-label="Notifications">
-          <span class="material-symbols-outlined">notifications</span>
-          <span class="notif-dot"></span>
-        </a>
         <button class="ic" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">
           <span class="material-symbols-outlined">light_mode</span>
         </button>
@@ -53,7 +52,7 @@
     <section class="section">
       <div class="container">
 
-        <!-- Page title, level, progress bar etc. go here -->
+        <p class="text-muted" id="rmIntro" role="status"></p>
 
         <div class="rm-scroll">
           <div class="rm-scene" id="rmScene">
@@ -135,7 +134,8 @@
     </div>
   </footer>
 
-  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+<script src="../js/common.js"></script>
   <script src="../js/levelBadge.js"></script>
 
   <!-- Fills the header (name, avatar letter, streak) with the same mock user as the Dashboard.

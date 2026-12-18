@@ -6,6 +6,9 @@
   <title>Playground · Code Everest</title>
   <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=block">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/components.css">
@@ -36,14 +39,10 @@
 
       <div class="header-actions">
         <div class="stat-pill" title="Streak and XP">
-          <span><span class="material-symbols-outlined text-tertiary">local_fire_department</span>14d</span>
-          <span><span class="material-symbols-outlined text-secondary">bolt</span>3,450 XP</span>
+          <span><span class="material-symbols-outlined text-tertiary">local_fire_department</span>0d</span>
+          <span><span class="material-symbols-outlined text-secondary">bolt</span>0 XP</span>
         </div>
         <span class="header-divider"></span>
-        <a class="ic" href="progress.html#activityTitle" title="Notifications" aria-label="Notifications">
-          <span class="material-symbols-outlined">notifications</span>
-          <span class="notif-dot"></span>
-        </a>
         <button class="ic" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">
           <span class="material-symbols-outlined">light_mode</span>
         </button>
@@ -65,9 +64,6 @@
         </div>
 
         <div class="pg-head-actions">
-          <span class="pill pill-tertiary demo-badge" title="Code is not really executed yet">
-            <span class="material-symbols-outlined">science</span> Demo results
-          </span>
 
           <!-- Mode switch: JS toggles data-mode on #workspace -->
           <div class="tabs" id="modeTabs" role="tablist" aria-label="Playground mode">
@@ -87,30 +83,23 @@
           <article class="card challenge practice-only" id="challengeCard">
             <div class="challenge-top">
               <div class="challenge-title-row">
-                <h2 class="card-title" id="challengeTitle">Greet the user</h2>
-                <span class="pill difficulty easy" id="challengeDifficulty">Easy</span>
+                <h2 class="card-title" id="challengeTitle"></h2>
+                <span class="pill difficulty easy" id="challengeDifficulty"></span>
               </div>
               <label class="sr-only" for="challengeSelect">Choose a challenge</label>
-              <select class="select" id="challengeSelect">
-                <option value="greet">1. Greet the user</option>
-                <option value="sum">2. Sum of a list</option>
-                <option value="even">3. Even or odd</option>
-              </select>
+              <select class="select" id="challengeSelect"></select>
             </div>
 
-            <p class="card-text" id="challengeText">
-              Write a function <code class="inline">greet(name)</code> that returns the text
-              <code class="inline">"Hello, "</code> followed by the name.
-            </p>
+            <p class="card-text" id="challengeText"></p>
 
             <div class="examples">
               <div class="example">
                 <span class="example-label">Example input</span>
-                <code class="example-code" id="exampleInput">greet("World")</code>
+                <code class="example-code" id="exampleInput"></code>
               </div>
               <div class="example">
                 <span class="example-label">Example output</span>
-                <code class="example-code" id="exampleOutput">Hello, World</code>
+                <code class="example-code" id="exampleOutput"></code>
               </div>
             </div>
           </article>
@@ -128,7 +117,8 @@
                 <label class="sr-only" for="languageSelect">Programming language</label>
                 <select class="select" id="languageSelect">
                   <option value="python">Python</option>
-                  <option value="cpp">C++</option>
+                  <option value="javascript">JavaScript</option>
+                  <option value="cpp">C++ (demo)</option>
                 </select>
 
                 <button class="btn btn-secondary btn-sm" type="button" id="resetBtn">
@@ -161,7 +151,7 @@
               <span class="console-meta fc" id="consoleMeta">stdout • idle</span>
               <span class="console-exit fc" id="consoleExit">—</span>
             </div>
-            <div class="console-body fc" id="consoleOutput" aria-live="polite">&gt;&gt;&gt; Press “Run code” to see a demo result.</div>
+            <div class="console-body fc" id="consoleOutput" aria-live="polite">&gt;&gt;&gt; Press “Run code” to see the result.</div>
           </section>
 
           <!-- Test cases (Practice mode only) -->
@@ -170,26 +160,7 @@
               <h3 class="card-title">Test cases</h3>
               <span class="pill" id="testSummary">Not run yet</span>
             </div>
-            <ul class="test-list" id="testList">
-              <li class="test idle">
-                <span class="material-symbols-outlined test-icon">radio_button_unchecked</span>
-                <span class="test-name fc">greet("World")</span>
-                <span class="test-expected fc">Expected: Hello, World</span>
-                <span class="test-status fc">Not run</span>
-              </li>
-              <li class="test idle">
-                <span class="material-symbols-outlined test-icon">radio_button_unchecked</span>
-                <span class="test-name fc">greet("Sam")</span>
-                <span class="test-expected fc">Expected: Hello, Sam</span>
-                <span class="test-status fc">Not run</span>
-              </li>
-              <li class="test idle">
-                <span class="material-symbols-outlined test-icon">radio_button_unchecked</span>
-                <span class="test-name fc">greet("")</span>
-                <span class="test-expected fc">Expected: Hello, </span>
-                <span class="test-status fc">Not run</span>
-              </li>
-            </ul>
+            <ul class="test-list" id="testList"></ul>
           </section>
 
         </div>
@@ -244,7 +215,9 @@
   </main>
 
   <!-- JavaScript goes last so the elements above exist when it runs -->
-  <script src="../js/common.js"></script>
+  <script src="../js/api.js"></script>
+<script src="../js/common.js"></script>
+  <script src="../js/code-runner.js"></script>
   <script src="../js/playground.js"></script>
 </body>
 </html>

@@ -6,6 +6,9 @@
   <title>Admin dashboard · Code Everest</title>
   <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=block">
   <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/global.css" />
   <link rel="stylesheet" href="../css/components.css" />
@@ -27,7 +30,7 @@
       </a>
 
       <nav class="admin-nav">
-        <div class="admin-nav-group">
+        <div class="admin-nav-group admin-only">
           <h2>Overview</h2>
           <ul>
             <li class="admin-only">
@@ -65,7 +68,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true">route</span>Learning paths
               </a>
             </li>
-            <li>
+            <li class="admin-only">
               <a class="admin-link" href="approvals.html">
                 <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Review queue
               </a>
@@ -86,12 +89,7 @@
               </a>
             </li>
             <li>
-              <button class="admin-link" type="button" id="resetDemo">
-                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>Reset demo data
-              </button>
-            </li>
-            <li>
-              <a class="admin-link" href="login.html">
+              <a class="admin-link" href="login.html" data-logout>
                 <span class="material-symbols-outlined" aria-hidden="true">logout</span>Log out
               </a>
             </li>
@@ -118,23 +116,19 @@
 
         <div class="admin-topbar-actions">
           <div class="role-select-wrap">
-            <label class="sr-only" for="roleSwitch">Demo role</label>
-            <select class="select select-role" id="roleSwitch">
-              <option value="admin">Demo: Administrator</option>
-              <option value="author">Demo: Content Author</option>
-            </select>
+            <span class="role-tag" id="roleName"></span>
           </div>
 
           <button class="ic" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">
             <span class="icon material-symbols-outlined">light_mode</span>
           </button>
 
-          <a class="ic" href="approvals.html" aria-label="Notifications">
+          <a class="ic admin-only" href="approvals.html" title="Review queue" aria-label="Review queue">
             <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
-            <span class="notif-dot" aria-hidden="true"></span>
+            <span class="notif-dot" id="waitingDot" aria-hidden="true" hidden></span>
           </a>
 
-          <div class="avatar" aria-label="Logged in as Karim Fathy">KF</div>
+          <div class="avatar" id="adminAvatar"></div>
         </div>
       </header>
 
@@ -152,10 +146,9 @@
               <button class="tab" type="button" data-range="30" aria-pressed="false">30 days</button>
               <button class="tab" type="button" data-range="90" aria-pressed="false">90 days</button>
             </div>
-            <button class="btn btn-secondary btn-sm admin-only" type="button"
-                    data-report="platform-summary" data-format="PDF">
-              <span class="material-symbols-outlined" aria-hidden="true">download</span>Export
-            </button>
+            <a class="btn btn-secondary btn-sm" href="reports.html">
+              <span class="material-symbols-outlined" aria-hidden="true">download</span>Reports
+            </a>
           </div>
         </div>
 
@@ -165,10 +158,8 @@
               <span class="stat-label">Total users</span>
               <span class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">group</span></span>
             </div>
-            <p class="stat-value">2,486</p>
-            <span class="delta up">
-              <span class="material-symbols-outlined" aria-hidden="true">trending_up</span>+12% this month
-            </span>
+            <p class="stat-value" id="statUsers">–</p>
+            <span class="delta" id="statUsersNote"></span>
           </article>
 
           <article class="card stat-card">
@@ -176,10 +167,8 @@
               <span class="stat-label">Active today</span>
               <span class="icon-tile info"><span class="material-symbols-outlined" aria-hidden="true">bolt</span></span>
             </div>
-            <p class="stat-value">318</p>
-            <span class="delta up">
-              <span class="material-symbols-outlined" aria-hidden="true">trending_up</span>+4% vs yesterday
-            </span>
+            <p class="stat-value" id="statActive">–</p>
+            <span class="delta" id="statActiveNote"></span>
           </article>
 
           <article class="card stat-card">
@@ -187,10 +176,8 @@
               <span class="stat-label">Lessons completed</span>
               <span class="icon-tile success"><span class="material-symbols-outlined" aria-hidden="true">school</span></span>
             </div>
-            <p class="stat-value">14,902</p>
-            <span class="delta up">
-              <span class="material-symbols-outlined" aria-hidden="true">trending_up</span>+9% this month
-            </span>
+            <p class="stat-value" id="statLessons">–</p>
+            <span class="delta" id="statLessonsNote"></span>
           </article>
 
           <article class="card stat-card">
@@ -198,10 +185,8 @@
               <span class="stat-label">Quiz pass rate</span>
               <span class="icon-tile warn"><span class="material-symbols-outlined" aria-hidden="true">quiz</span></span>
             </div>
-            <p class="stat-value">74%</p>
-            <span class="delta down">
-              <span class="material-symbols-outlined" aria-hidden="true">trending_down</span>-2% this month
-            </span>
+            <p class="stat-value" id="statPass">–</p>
+            <span class="delta" id="statPassNote"></span>
           </article>
         </section>
 
@@ -210,12 +195,12 @@
             <div class="panel-head">
               <div>
                 <h2 class="card-title" id="activityTitle">Daily active learners</h2>
-                <p class="panel-sub">Students active each day this week</p>
+                <p class="panel-sub">Learners who studied on each of the last 7 days</p>
               </div>
-              <span class="pill">This week</span>
+              <span class="pill">Last 7 days</span>
             </div>
             <div class="bar-chart" id="activityChart" role="img"
-                 aria-label="Bar chart of daily active learners this week"></div>
+                 aria-label="Daily active learners"></div>
             <div class="bar-labels" id="activityLabels" aria-hidden="true"></div>
           </article>
 
@@ -241,8 +226,7 @@
               <select class="select" id="statusFilter">
                 <option value="all">All statuses</option>
                 <option value="active">Active</option>
-                <option value="pending">Pending</option>
-                <option value="suspended">Suspended</option>
+                <option value="inactive">Inactive</option>
               </select>
             </div>
           </div>
@@ -278,7 +262,7 @@
             <div class="panel-head">
               <div>
                 <h2 class="card-title" id="reportsTitle">Reports</h2>
-                <p class="panel-sub">Export authorized reports</p>
+                <p class="panel-sub">CSV files for the period chosen at the top</p>
               </div>
             </div>
 
@@ -291,9 +275,7 @@
                 </div>
                 <div class="report-actions">
                   <button class="btn btn-secondary btn-sm" type="button"
-                          data-report="learner-progress" data-format="CSV">CSV</button>
-                  <button class="btn btn-secondary btn-sm" type="button"
-                          data-report="learner-progress" data-format="PDF">PDF</button>
+                          data-report="progress">CSV</button>
                 </div>
               </div>
 
@@ -305,9 +287,7 @@
                 </div>
                 <div class="report-actions">
                   <button class="btn btn-secondary btn-sm" type="button"
-                          data-report="quiz-results" data-format="CSV">CSV</button>
-                  <button class="btn btn-secondary btn-sm" type="button"
-                          data-report="quiz-results" data-format="PDF">PDF</button>
+                          data-report="quiz">CSV</button>
                 </div>
               </div>
 
@@ -319,7 +299,7 @@
                 </div>
                 <div class="report-actions">
                   <button class="btn btn-secondary btn-sm" type="button"
-                          data-report="content-status" data-format="CSV">CSV</button>
+                          data-report="content">CSV</button>
                 </div>
               </div>
             </div>
@@ -332,6 +312,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="../js/api.js" defer></script>
   <script src="../js/common.js" defer></script>
   <script src="../js/admin.js" defer></script>
 </body>

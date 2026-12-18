@@ -7,6 +7,9 @@
   <title>Getting started · Code Everest</title>
   <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=block">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/components.css">
@@ -57,12 +60,7 @@
       </div>
       <div class="stack gap-2">
         <span class="fh">Which language do you want to start with?</span>
-        <div class="chips-row">
-          <button type="button" class="chip" data-group="langs" data-value="Python">Python</button>
-          <button type="button" class="chip" data-group="langs" data-value="JavaScript">JavaScript</button>
-          <button type="button" class="chip" data-group="langs" data-value="C++">C++</button>
-          <button type="button" class="chip" data-group="langs" data-value="HTML & CSS">HTML &amp; CSS</button>
-        </div>
+        <div class="chips-row" id="langChips"><span class="text-muted">Loading the languages…</span></div>
       </div>
     </section>
 
@@ -121,6 +119,7 @@
   </div>
 </main>
 
+<script src="../js/api.js"></script>
 <script src="../js/common.js"></script>
 <script src="../js/onboarding.js"></script>
 </body>

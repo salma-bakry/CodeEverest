@@ -13,6 +13,9 @@
     } catch (e) {}
   </script>
 
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=block">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/components.css">
@@ -63,7 +66,7 @@
         <div class="side-in">
           <div class="side-head">
             <div class="srow"><span class="eyebrow">Course</span></div>
-            <h2 class="h aurora">Python Roadmap</h2>
+            <h2 class="h aurora" id="courseTitle">Lessons</h2>
             <div class="bar"><i id="bar"></i></div>
             <div class="bar-txt"><span id="barL"></span><span id="barR"></span></div>
             <label class="search">
@@ -105,6 +108,7 @@
     </div>
   </div>
 
+  <script src="../js/api.js"></script>
   <script>
     /* ==========================================================
        1. HELPERS & STORAGE
@@ -154,380 +158,16 @@
     /* ==========================================================
        3. PROGRESS STATE
        ========================================================== */
-    const done   = new Set(load('ce-done', [0, 1, 2, 3])); // completed lesson indexes
-    const ch     = new Set(load('ce-ch', []));
-    const grades = load('ce-grades', {});                   // best quiz % per lesson
-    const gradeOf = i => grades[i] ?? 100;
-    const state  = { cur: 0, done };
+    const L = [];                        // lessons in path order: { id, t, d, q, u, done, grade, questions }
+    const UNITS = [];                    // unit titles
+    const me = { xp: 0, streak: 0 };
+    const state = { cur: 0 };            // index of the open lesson
 
-    const nextOpen = () => {
-      for (let i = 0; i < L.length; i++) if (!done.has(i)) return i;
-      return -1;
-    };
+    const doneCount = () => L.filter(l => l.done).length;
+    const nextOpen = () => L.findIndex(l => !l.done);
 
     // decorative mountain used in hero banners
     const peaks = '<svg viewBox="0 0 120 70"><path d="M0 70 38 12l20 30 10-14 52 42z" fill="rgb(52 211 153)"/><path d="M38 12 27 32l8 5 4-5 5 6 8-5z" fill="#fff" opacity=".8"/></svg>';
-
-    /* ==========================================================
-       4. COURSE CONTENT
-       Each lesson: [title, summary, example code, explanation, exercise]
-       ========================================================== */
-    const UNITS = [
-      ['Unit 1 · Python Basics', [
-        ['Hello, Python', 'Use print() to show output on the screen.',
-          'print("Hello, Everest!")',
-          'A function is a named action. <code>print()</code> takes whatever you put inside the parentheses and shows it on screen. Text must sit inside quotes so Python reads it as a string, not as a command.',
-          'Change the message to your name and run it.'],
-        ['Variables', 'Variables are names that store values.',
-          'peak = "Everest"\nheight = 8849\nprint(peak, height)',
-          'A variable is a label pointing at a value. Use <code>=</code> to assign, then reuse the name anywhere. Names are case-sensitive and cannot start with a digit.',
-          'Add a variable for your age and print it too.'],
-        ['Data types', 'Core types: int, float, str and bool.',
-          'print(type(3), type(3.5), type("hi"), type(True))',
-          'Every value has a type: <code>int</code> for whole numbers, <code>float</code> for decimals, <code>str</code> for text and <code>bool</code> for True or False. <code>type()</code> tells you which you have.',
-          'Print type(None) and type([1, 2]).'],
-        ['Operators', 'Arithmetic and comparison operators.',
-          'print(7 // 2, 7 % 2, 2 ** 5)',
-          '<code>//</code> divides and rounds down, <code>%</code> gives the remainder and <code>**</code> raises to a power. Comparisons like <code>==</code> and <code>&gt;</code> return True or False.',
-          'Predict 10 // 3 and 10 % 3 before running.']
-      ]],
-
-      ['Unit 2 · Control Flow', [
-        ['If / else', 'Branch your code based on conditions.',
-          'altitude = 5300\nif altitude > 5000:\n    print("High camp")\nelse:\n    print("Base area")',
-          'Python runs the indented block under the first true condition. Indentation is syntax: four spaces mark what belongs inside. Add <code>elif</code> for extra branches.',
-          'Add an elif for altitude above 8000 that prints "Summit zone".'],
-        ['Loops', 'Repeat work with for and while.',
-          'for camp in range(1, 5):\n    print("Camp", camp)',
-          'A <code>for</code> loop visits each item in a sequence. <code>range(1, 5)</code> yields 1 to 4, stopping before 5. A <code>while</code> loop repeats as long as its condition stays true.',
-          'Count down from 4 to 1 with range(4, 0, -1).'],
-        ['Break & continue', 'Skip or stop a loop early.',
-          'for n in range(10):\n    if n == 3:\n        continue\n    if n == 6:\n        break\n    print(n)',
-          '<code>continue</code> jumps to the next round; <code>break</code> leaves the loop entirely. Use them to ignore unwanted items or to stop once you found what you needed.',
-          'Make the loop skip every even number.']
-      ]],
-
-      ['Unit 3 · Functions', [
-        ['Defining functions', 'Package reusable logic with def.',
-          'def greet(name):\n    return "Hi, " + name\n\nprint(greet("Ada"))',
-          '<code>def</code> names a reusable block. Parameters are inputs and <code>return</code> hands a value back. Call the function with parentheses and arguments.',
-          'Write shout(text) that returns text.upper().'],
-        ['Arguments & returns', 'Default arguments and return values.',
-          'def climb(m, step=100):\n    return m + step\n\nprint(climb(5000))',
-          'A default value makes an argument optional. Callers can pass by position or by name, like <code>climb(5000, step=250)</code>.',
-          'Call climb with step=250.'],
-        ['Scope & lambdas', 'Local vs global names and tiny functions.',
-          'double = lambda x: x * 2\nprint(double(21))',
-          'Names created inside a function are local and vanish when it ends. A <code>lambda</code> is a one-line anonymous function, handy for short throwaway logic.',
-          'Write a lambda that adds 10 to x.']
-      ]],
-
-      ['Unit 4 · Data Structures', [
-        ['Lists', 'Ordered, changeable collections.',
-          'camps = ["Base", "Camp 1", "Camp 2"]\ncamps.append("Camp 3")\nprint(camps)',
-          'Lists keep order and can change. Index from 0, use <code>append</code> to add, and negative indexes count from the end: <code>camps[-1]</code> is the last item.',
-          'Print camps[-1] and len(camps).'],
-        ['Dicts & sets', 'Key-value maps and unique collections.',
-          'peak = {"name": "Everest", "m": 8849}\nprint(peak["name"])',
-          'A dict maps keys to values for fast lookup by name. A set stores unique items only, so duplicates vanish.',
-          'Add a "country" key and print it.'],
-        ['Comprehensions', 'Build lists in one expressive line.',
-          'squares = [n * n for n in range(5)]\nprint(squares)',
-          '<code>[expr for x in items]</code> builds a list in one line. Add an <code>if</code> to filter, like <code>[n for n in range(10) if n % 2 == 0]</code>.',
-          'Build a list of cubes from 0 to 5.']
-      ]],
-
-      ['Unit 5 · Object-Oriented', [
-        ['Classes & objects', 'Bundle data and behavior together.',
-          'class Climber:\n    def __init__(self, name):\n        self.name = name\n\nprint(Climber("Ada").name)',
-          'A class is a blueprint; an object is one instance made from it. <code>__init__</code> runs on creation and <code>self</code> refers to that instance.',
-          'Add a method climb() that prints the name and "is climbing".'],
-        ['Inheritance', 'Reuse and extend existing classes.',
-          'class Guide(Climber):\n    pass',
-          'A subclass receives everything from its parent, then adds or overrides. Write <code>class Guide(Climber)</code> to inherit and use <code>super()</code> to call the parent.',
-          'Give Guide a role attribute using super().__init__.']
-      ]],
-
-      ['Unit 6 · Files & Errors', [
-        ['Reading files', 'Open, read and close files safely.',
-          'with open("notes.txt") as f:\n    print(f.read())',
-          '<code>with</code> closes the file for you, even when errors happen. <code>read()</code> returns everything; looping over <code>f</code> gives one line at a time.',
-          'Loop over f and print each line with .strip().'],
-        ['Exceptions', 'Handle errors with try / except.',
-          'try:\n    int("abc")\nexcept ValueError:\n    print("Not a number")',
-          '<code>try</code> runs risky code and <code>except</code> catches a specific error so the program keeps going. Catch narrow errors, not everything.',
-          'Add an else: block that prints "ok" on success.']
-      ]],
-
-      ['Unit 7 · Summit', [
-        ['Modules & pip', 'Import code and install packages.',
-          'import math\nprint(math.sqrt(81))',
-          '<code>import</code> loads someone else’s code. The standard library ships with Python; <code>pip install</code> fetches third-party packages.',
-          'Import random and print random.randint(1, 6).'],
-        ['Final project', 'Combine everything in one program.',
-          '# Build your summit project here\n',
-          'Combine variables, loops, functions and a class into one small program, such as a climb tracker. Plan first, build small and run often.',
-          'Build a Climber class that stores camps in a list and prints progress.']
-      ]]
-    ];
-
-    // flatten UNITS into one list of lessons (L)
-    const L = [];
-    UNITS.forEach((u, ui) =>
-      u[1].forEach(l => L.push({ u: ui, t: l[0], d: l[1], c: l[2], x: l[3], q: l[4] }))
-    );
-
-    /* ==========================================================
-       5. QUESTION BANKS
-       ========================================================== */
-
-    // One "core" question per lesson: [question, options, correctIndex, explanation]
-    const QUIZ = [
-      ["What does print('Hello') do?", ["Shows Hello on the screen", "Saves Hello to a file", "Deletes Hello", "Asks the user for input"], 0, "print() sends its argument to the output."],
-      ["Which line stores 8849 in a variable named height?", ["8849 = height", "height = 8849", "height == 8849", "set height 8849"], 1, "Assignment puts the name on the left of a single =."],
-      ["What is type(3.5)?", ["int", "str", "float", "bool"], 2, "Numbers with a decimal point are floats."],
-      ["What does 7 // 2 give?", ["3.5", "3", "4", "1"], 1, "Floor division drops the fraction, so 7 // 2 is 3."],
-      ["Which keyword adds an extra branch between if and else?", ["elseif", "otherwise", "elif", "switch"], 2, "Python spells it elif."],
-      ["What does range(1, 5) produce?", ["1, 2, 3, 4, 5", "1, 2, 3, 4", "0, 1, 2, 3, 4", "2, 3, 4, 5"], 1, "The start is included and the stop is excluded."],
-      ["What does continue do inside a loop?", ["Stops the whole loop", "Skips to the next round", "Restarts the program", "Exits the function"], 1, "continue abandons only the current round."],
-      ["What does a function return when it has no return statement?", ["0", "An empty string", "None", "An error"], 2, "Without return, Python gives back None."],
-      ["Given def climb(m, step=100), what does climb(5000) return?", ["5000", "5100", "100", "An error"], 1, "The default step of 100 is added to 5000."],
-      ["Where is a variable created inside a function visible?", ["Everywhere", "Only inside that function", "Only in other functions", "In every module"], 1, "Names assigned inside a function are local."],
-      ["What is camps[-1]?", ["The first item", "The last item", "An error", "The list length"], 1, "Negative indexes count from the end."],
-      ["How do you read the value for key name from the dict peak?", ["peak.name", "peak('name')", "peak['name']", "peak{name}"], 2, "Dicts are indexed with square brackets and the key."],
-      ["What does [n * n for n in range(3)] give?", ["[0, 1, 4]", "[1, 4, 9]", "[0, 1, 2]", "[0, 2, 4]"], 0, "n takes 0, 1, 2 and each is squared."],
-      ["What does self refer to inside a method?", ["The class itself", "The current object", "The parent class", "The module"], 1, "self is the specific object the method was called on."],
-      ["Which line makes Guide inherit from Climber?", ["class Guide(Climber):", "class Guide < Climber:", "class Guide extends Climber:", "Guide = Climber()"], 0, "The parent goes in parentheses after the class name."],
-      ["Why use with open(...) when working with files?", ["It makes the file faster", "It closes the file automatically", "It encrypts the file", "It creates the file twice"], 1, "with closes the file even if an error occurs."],
-      ["Which block runs only when the try block raised an error?", ["else", "finally", "except", "continue"], 2, "except handles the error; else runs on success."],
-      ["What does pip install do?", ["Imports a module", "Downloads and installs a package", "Runs a script", "Deletes a package"], 1, "pip fetches packages from PyPI."],
-      ["What is the best approach for a larger program?", ["Write it all at once", "Build and test in small steps", "Skip planning", "Avoid functions"], 1, "Small tested steps make bugs easy to find."]
-    ];
-
-    // Extra questions per lesson.
-    // Each entry: [ [topic1, topic2, topic3], [ [difficulty, topicIndex, question, options, correctIndex, explanation], ... ] ]
-    const QB = [
-      // 0 · Hello, Python
-      [["print()", "Strings", "Errors"], [
-        [0, 1, "Which is a valid string literal?", ["Hello", "'Hello'", "(Hello)", "<Hello>"], 1, "Strings are wrapped in quotes."],
-        [1, 0, "What does print('a', 'b') display?", ["ab", "a b", "a,b", "'a' 'b'"], 1, "print separates its arguments with a space."],
-        [1, 2, "Which call raises a NameError?", ["print('Hi')", "print(Hi)", "print('Hi', 'Yo')", "print()"], 1, "Without quotes, Hi is treated as a variable name that does not exist."],
-        [2, 2, "Why does Print('x') fail?", ["Python is case-sensitive", "The quotes are wrong", "A colon is missing", "x is undefined"], 0, "The function is spelled print in lowercase."],
-        [2, 1, "What does print('5' + '5') show?", ["10", "55", "Error", "5 5"], 1, "Adding two strings joins them."]
-      ]],
-      // 1 · Variables
-      [["Assignment", "Naming", "Reassigning"], [
-        [0, 1, "Which is a valid variable name?", ["2peak", "peak-height", "peak_height", "class"], 2, "Names use letters, digits and underscores, and cannot start with a digit or be a keyword."],
-        [1, 2, "After x = 5 and then x = x + 2, what is x?", ["5", "2", "7", "Error"], 2, "The right side is evaluated first, then x is rebound to 7."],
-        [1, 1, "Which name follows Python style?", ["SummitHeight", "summit_height", "summit-height", "summit height"], 1, "PEP 8 prefers lowercase words joined by underscores."],
-        [2, 0, "After a = 3, b = a, a = 10, what does print(b) show?", ["10", "3", "13", "Error"], 1, "b still points at 3; rebinding a does not change b."],
-        [2, 2, "What happens if you print a name that was never assigned?", ["It prints None", "It prints 0", "NameError", "It prints the name"], 2, "Using an undefined name raises NameError."]
-      ]],
-      // 2 · Data types
-      [["Numbers", "Strings & bools", "Conversion"], [
-        [0, 1, "Which values are booleans?", ["'True' and 'False'", "True and False", "1 and 0 only", "yes and no"], 1, "Booleans are the capitalized keywords True and False."],
-        [1, 2, "What does int('42') return?", ["'42'", "42", "42.0", "An error"], 1, "int() converts a numeric string to an integer."],
-        [1, 0, "What is type(7 / 2)?", ["int", "float", "str", "bool"], 1, "The / operator always returns a float."],
-        [2, 2, "What does '5' + 5 do?", ["Gives 10", "Gives '55'", "Raises TypeError", "Gives 5"], 2, "Strings and numbers cannot be added directly."],
-        [2, 1, "Which value counts as false in an if?", ["'0'", "[0]", "[]", "'False'"], 2, "Empty collections are falsy; non-empty strings and lists are truthy."]
-      ]],
-      // 3 · Operators
-      [["Arithmetic", "Comparison", "Logic"], [
-        [0, 0, "What is 2 ** 3?", ["6", "8", "5", "9"], 1, "** raises a number to a power."],
-        [1, 0, "What is 10 % 4?", ["2", "2.5", "1", "4"], 0, "The remainder of 10 divided by 4 is 2."],
-        [1, 1, "What does 3 == 3.0 return?", ["True", "False", "Error", "None"], 0, "Python compares numeric values, so they are equal."],
-        [2, 2, "What is True or False and False?", ["True", "False", "Error", "None"], 0, "and binds tighter: False and False is False, then True or False is True."],
-        [2, 0, "What is -7 // 2?", ["-3", "-4", "3", "-3.5"], 1, "Floor division rounds toward negative infinity."]
-      ]],
-      // 4 · If / else
-      [["Branches", "Conditions", "Indentation"], [
-        [0, 2, "What marks the code inside an if block?", ["Curly braces", "Indentation", "end if", "Parentheses"], 1, "Python uses indentation to group code."],
-        [1, 0, "With x = 5, what prints? if x > 5: print('a') elif x == 5: print('b') else: print('c')", ["a", "b", "c", "Nothing"], 1, "x > 5 is false and x == 5 is true, so b prints."],
-        [1, 1, "Which condition checks that n is between 1 and 10 inclusive?", ["1 <= n <= 10", "1 < n > 10", "n in 1, 10", "n = 1..10"], 0, "Python allows chained comparisons."],
-        [2, 0, "For n = 15, what prints? if n % 3 == 0: print('A') elif n % 5 == 0: print('B')", ["A", "B", "A and B", "Nothing"], 0, "Only the first true branch runs."],
-        [2, 2, "What happens if the body under an if is not indented?", ["It runs anyway", "IndentationError", "It is skipped", "Python guesses"], 1, "Python raises an IndentationError."]
-      ]],
-      // 5 · Loops
-      [["range()", "for loops", "while loops"], [
-        [0, 1, "How many times does for i in range(3) run?", ["2", "3", "4", "0"], 1, "range(3) yields 0, 1 and 2."],
-        [1, 0, "What is the last value produced by range(2, 10, 3)?", ["10", "9", "8", "7"], 2, "The values are 2, 5 and 8."],
-        [1, 2, "What ends a while loop?", ["Its condition becoming false", "The first print", "Indentation", "The word continue"], 0, "It repeats while its condition stays true."],
-        [2, 2, "After i = 0 and while i < 3: i += 1, what is i?", ["2", "3", "0", "It never ends"], 1, "The loop stops once i reaches 3."],
-        [2, 0, "What does list(range(5, 0, -2)) give?", ["[5, 3, 1]", "[5, 4, 3]", "[4, 2, 0]", "[]"], 0, "It counts down from 5 by 2 and stops before 0."]
-      ]],
-      // 6 · Break & continue
-      [["continue", "break", "Tracing loops"], [
-        [0, 1, "What does break do?", ["Skips one round", "Exits the loop", "Restarts the loop", "Ends the program"], 1, "break leaves the nearest loop immediately."],
-        [1, 2, "What shows? for n in range(4): if n == 2: continue; print(n)", ["0 1 2 3", "0 1 3", "0 1", "2 3"], 1, "The value 2 is skipped."],
-        [1, 1, "In nested loops, break exits...", ["Both loops", "The inner loop only", "The program", "Neither loop"], 1, "break only exits the nearest enclosing loop."],
-        [2, 2, "What shows? for n in range(5): if n == 3: break; print(n)", ["0 1 2", "0 1 2 3", "3 4", "0 1 2 4"], 0, "The loop stops at 3 before printing it."],
-        [2, 1, "When does a for loop's else clause run?", ["Always", "Only if no break happened", "Only after a break", "Never"], 1, "Loop else runs when the loop finishes without break."]
-      ]],
-      // 7 · Defining functions
-      [["return", "def & call", "Design"], [
-        [0, 1, "How do you call a function named greet?", ["greet", "greet()", "call greet", "def greet"], 1, "Parentheses call the function."],
-        [1, 0, "With def f(): return 5, what does print(f()) show?", ["f", "5", "None", "An error"], 1, "The returned value is printed."],
-        [1, 2, "Why return a value instead of printing inside a function?", ["It is required", "The caller can reuse it", "It runs faster", "print is banned"], 1, "A returned value can be stored, printed or combined by the caller."],
-        [2, 1, "What does print(greet) show when greet is a function?", ["Hi", "A function object", "None", "An error"], 1, "Without parentheses you refer to the function itself."],
-        [2, 0, "With def f(x): x * 2, what does print(f(3)) show?", ["6", "3", "None", "An error"], 2, "There is no return statement, so the result is None."]
-      ]],
-      // 8 · Arguments & returns
-      [["Defaults", "Keyword args", "Return values"], [
-        [0, 1, "Which call passes step by name?", ["climb(5000, 250)", "climb(5000, step=250)", "climb(step, 5000)", "climb[5000]"], 1, "Keyword arguments use name=value."],
-        [1, 0, "Which definition is valid?", ["def f(a=1, b):", "def f(a, b=1):", "def f(a b=1):", "def f(=a):"], 1, "Parameters with defaults must come after those without."],
-        [1, 2, "What does return 1, 2 give back?", ["Two separate values", "A tuple (1, 2)", "A list [1, 2]", "Only 1"], 1, "Multiple returned values come back as a tuple."],
-        [2, 0, "Why avoid def f(items=[])?", ["It is a syntax error", "The default list is shared between calls", "It is slower", "Lists cannot be defaults"], 1, "The default is created once, when the function is defined."],
-        [2, 1, "What does *args collect?", ["Keyword arguments", "Extra positional arguments", "Default values", "Return values"], 1, "*args gathers extra positional arguments into a tuple."]
-      ]],
-      // 9 · Scope & lambdas
-      [["Scope", "Lambdas", "LEGB lookup"], [
-        [0, 1, "What is lambda x: x + 1?", ["A loop", "A small anonymous function", "A class", "A module"], 1, "lambda creates a one-expression function."],
-        [1, 1, "What does (lambda x: x * 2)(4) return?", ["4", "8", "An error", "None"], 1, "The lambda doubles 4."],
-        [1, 0, "After def f(): y = 1 and calling f(), what does print(y) do?", ["Prints 1", "Raises NameError", "Prints None", "Prints 0"], 1, "y is local to f and does not exist outside it."],
-        [2, 2, "In the LEGB rule, what does G stand for?", ["Generic", "Global", "Group", "Getter"], 1, "The order is Local, Enclosing, Global, Built-in."],
-        [2, 0, "What prints? x = 1, then def f(): x = 2, then f(), then print(x)", ["1", "2", "None", "An error"], 0, "Assigning inside f creates a new local x."]
-      ]],
-      // 10 · Lists
-      [["Indexing", "Methods", "Copying"], [
-        [0, 1, "Which method adds an item to the end of a list?", ["add", "append", "push", "insert_end"], 1, "append adds to the end."],
-        [1, 0, "What is [10, 20, 30][1:3]?", ["[10, 20]", "[20, 30]", "[20]", "[10, 20, 30]"], 1, "Slices include the start index and exclude the stop index."],
-        [1, 1, "What does x = [3, 1, 2].sort() store in x?", ["[1, 2, 3]", "[3, 1, 2]", "None", "An error"], 2, "sort() works in place and returns None."],
-        [2, 2, "After b = a (a is a list), b.append(1) changes...", ["Only b", "Both a and b", "Neither", "Raises an error"], 1, "Both names point at the same list."],
-        [2, 0, "What does len([[1, 2], [3]]) return?", ["3", "2", "1", "An error"], 1, "The list has two items, each of them a list."]
-      ]],
-      // 11 · Dicts & sets
-      [["Dicts", "Sets", "Lookups"], [
-        [0, 1, "What is set([1, 1, 2])?", ["{1, 1, 2}", "{1, 2}", "[1, 2]", "An error"], 1, "Sets drop duplicates."],
-        [1, 2, "What does peak.get('x', 0) return when x is missing?", ["KeyError", "None", "0", "'x'"], 2, "get returns the fallback value instead of raising an error."],
-        [1, 0, "Which can be dictionary keys?", ["Lists", "Strings and numbers", "Only strings", "Nothing"], 1, "Keys must be unchangeable types."],
-        [2, 1, "What does {} create?", ["An empty set", "An empty dict", "An empty list", "An error"], 1, "Use set() to make an empty set."],
-        [2, 2, "What does peak['missing'] raise?", ["IndexError", "KeyError", "NameError", "ValueError"], 1, "A missing dictionary key raises KeyError."]
-      ]],
-      // 12 · Comprehensions
-      [["Building lists", "Filtering", "Readability"], [
-        [0, 1, "What does [n for n in range(6) if n % 2 == 0] give?", ["[0, 2, 4]", "[1, 3, 5]", "[0, 1, 2]", "[2, 4, 6]"], 0, "The if keeps only even numbers."],
-        [1, 0, "[x + 1 for x in items] is equivalent to...", ["A loop that appends x + 1", "A loop that sums items", "A dictionary", "A filter"], 0, "A comprehension is a compact loop that builds a list."],
-        [1, 2, "A comprehension with nested loops and many conditions is best...", ["Kept as it is", "Rewritten as a regular loop", "Turned into a lambda", "Deleted"], 1, "Readability beats cleverness."],
-        [2, 0, "What does {n: n * n for n in range(3)} produce?", ["{0: 0, 1: 1, 2: 4}", "[0, 1, 4]", "{0, 1, 4}", "An error"], 0, "This is a dictionary comprehension."],
-        [2, 2, "What does (n for n in range(3)) create?", ["A list", "A tuple", "A generator", "A set"], 2, "Round brackets create a generator expression."]
-      ]],
-      // 13 · Classes & objects
-      [["self", "Classes & objects", "Methods"], [
-        [0, 1, "What does Climber('Ada') create?", ["A class", "An object", "A module", "A function"], 1, "Calling a class builds an instance of it."],
-        [1, 2, "Which method runs automatically when an object is created?", ["__start__", "__init__", "__make__", "create"], 1, "__init__ is the initializer."],
-        [1, 2, "How do you call the method climb on an object ada?", ["climb(ada)", "ada.climb()", "ada->climb()", "Climber.climb"], 1, "Use dot syntax on the object."],
-        [2, 1, "If a and b come from one class, does changing a.name change b.name?", ["Yes", "No", "Only for strings", "Only inside __init__"], 1, "Each object keeps its own attributes."],
-        [2, 2, "What does __str__ control?", ["How the object prints", "How it is deleted", "Its class", "Its memory address"], 0, "print() uses __str__ to display an object."]
-      ]],
-      // 14 · Inheritance
-      [["Parent & child", "super()", "Overriding"], [
-        [0, 2, "A child method with the same name as the parent's method...", ["Causes an error", "Overrides it", "Is ignored", "Merges both"], 1, "The child's version replaces the parent's for child objects."],
-        [1, 1, "Why call super().__init__(name) in a child class?", ["To run the parent's setup", "To delete the parent", "To copy the class", "It is required syntax"], 0, "It initializes the attributes the parent defines."],
-        [1, 0, "Which relationship does inheritance model?", ["has a", "is a", "uses a", "owns a"], 1, "A guide is a climber."],
-        [2, 0, "If Guide inherits Climber, isinstance(guide, Climber) is...", ["True", "False", "An error", "Depends on the name"], 0, "Instances of a child class also count as the parent type."],
-        [2, 1, "If a child __init__ forgets super().__init__...", ["Parent attributes may be missing", "It always works", "Python calls it twice", "A SyntaxError occurs"], 0, "The parent's setup never runs."]
-      ]],
-      // 15 · Reading files
-      [["with statement", "Reading", "Modes & errors"], [
-        [0, 1, "Which reads a file one line at a time?", ["f.read()", "for line in f", "f.all()", "f.load()"], 1, "Looping over the file avoids loading everything."],
-        [1, 2, "Which mode appends to a file?", ["'r'", "'w'", "'a'", "'x'"], 2, "'a' means append."],
-        [1, 2, "Opening a missing file for reading raises...", ["ValueError", "FileNotFoundError", "KeyError", "NameError"], 1, "The file cannot be found."],
-        [2, 1, "What does line.strip() remove?", ["All spaces", "Whitespace and the newline at the ends", "Digits", "Quotes"], 1, "It trims leading and trailing whitespace."],
-        [2, 2, "What does mode 'w' do to an existing file?", ["Appends to it", "Overwrites it", "Reads it", "Refuses to open"], 1, "Writing mode truncates the file first."]
-      ]],
-      // 16 · Exceptions
-      [["except", "Raising", "finally & else"], [
-        [0, 2, "Which block always runs?", ["else", "finally", "except", "try only"], 1, "finally runs whether or not an error happened."],
-        [1, 0, "Why catch a specific error type?", ["It is faster", "A bare except hides bugs", "It is required", "It looks nicer"], 1, "Specific handlers avoid hiding unrelated problems."],
-        [1, 2, "When does the else block after except run?", ["On any error", "Only when no error occurred", "Always", "Never"], 1, "else runs when the try block finished cleanly."],
-        [2, 1, "Which line raises your own error?", ["throw ValueError('x')", "raise ValueError('x')", "error ValueError('x')", "except ValueError('x')"], 1, "Python uses the raise keyword."],
-        [2, 0, "What does int('abc') raise?", ["TypeError", "ValueError", "KeyError", "NameError"], 1, "The string cannot be converted to an integer."]
-      ]],
-      // 17 · Modules & pip
-      [["pip", "import", "Environments"], [
-        [0, 1, "What does import math do?", ["Installs math", "Loads the math module", "Deletes math", "Runs pip"], 1, "It makes the module's contents available."],
-        [1, 1, "Which line imports only sqrt from math?", ["import sqrt", "from math import sqrt", "math.sqrt import", "use math.sqrt"], 1, "from module import name."],
-        [1, 2, "Why use a virtual environment?", ["Faster code", "To keep project dependencies separate", "Python requires it", "To hide code"], 1, "Each project gets its own packages."],
-        [2, 1, "A file named random.py in your project may...", ["Speed up imports", "Break import random", "Be ignored", "Be required"], 1, "Your file shadows the standard-library module."],
-        [2, 0, "Where does pip download packages from by default?", ["GitHub issues", "PyPI", "Your desktop", "A random server"], 1, "PyPI is the public package index."]
-      ]],
-      // 18 · Final project
-      [["Building", "Planning", "Debugging"], [
-        [0, 1, "What should you do before coding a larger program?", ["Plan the data and actions", "Write everything at once", "Skip testing", "Delete comments"], 0, "A short plan saves hours."],
-        [1, 2, "Where does a traceback show the cause of an error?", ["In the last lines", "Nowhere", "Only at the first import", "Only in logs"], 0, "Read it from the bottom up."],
-        [1, 0, "After a method works, a good next step is to...", ["Test it, then add the next piece", "Rewrite it", "Delete it", "Ignore it"], 0, "Small tested steps keep bugs easy to find."],
-        [2, 2, "If you are stuck, a good strategy is to...", ["Shrink the problem", "Copy randomly", "Add more code", "Give up"], 0, "Make the smallest piece work, then grow it."],
-        [2, 1, "What makes a program easier to maintain?", ["Clear names and small functions", "Very long functions", "One-letter names", "No docstrings"], 0, "Readable structure helps future you."]
-      ]]
-    ];
-
-    /* ==========================================================
-       6. QUIZ GENERATION
-       ========================================================== */
-
-    // all questions for lesson i (core question + 5 extras), normalized to objects
-    function bankFor(i) {
-      const topics = QB[i][0];
-      const e = QUIZ[i];
-      return [[0, 0, e[0], e[1], e[2], e[3]], ...QB[i][1]].map(a => ({
-        d: a[0],            // difficulty 0-2
-        t: topics[a[1]],    // topic label
-        q: a[2],            // question text
-        o: a[3],            // options
-        c: a[4],            // correct option index
-        x: a[5]             // explanation
-      }));
-    }
-
-    // Fisher-Yates shuffle (returns a copy)
-    const shuf = a => {
-      a = a.slice();
-      for (let i = a.length; i > 1;) {
-        const j = Math.random() * i-- | 0;
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    };
-
-    /*
-     * Build a quiz for lesson i.
-     *   diff : 0 easy / 1 medium / 2 hard
-     *   n    : number of questions
-     *   weak : optional list of weak topic labels (practice mode)
-     *   seen : set of question texts already shown (avoid repeats)
-     */
-    function pickQuiz(i, diff, n, weak, seen) {
-      const own = shuf(bankFor(i));
-
-      // review questions from other lessons, closest lessons / difficulty first
-      let extra = [];
-      for (let j = 0; j < 19; j++) {
-        if (j !== i) bankFor(j).forEach(q => extra.push({ ...q, t: 'Review · ' + L[j].t, j }));
-      }
-      extra = shuf(extra).sort((a, b) =>
-        Math.abs(a.j - i) - Math.abs(b.j - i) ||
-        Math.abs(a.d - diff) - Math.abs(b.d - diff)
-      );
-
-      let pool;
-      if (weak) {
-        // practice mode: only weak topics, unseen questions first
-        const weakSet = new Set(weak);
-        pool = own.concat(extra)
-          .filter(q => weakSet.has(q.t))
-          .sort((a, b) => seen.has(a.q) - seen.has(b.q));
-      } else {
-        pool = own
-          .sort((a, b) => Math.abs(a.d - diff) - Math.abs(b.d - diff))
-          .concat(extra);
-      }
-
-      // take n, shuffle, and shuffle each question's options too
-      return shuf(pool.slice(0, Math.min(n, pool.length))).map(q => {
-        const order = shuf(q.o.map((_, k) => k));
-        return { ...q, o: order.map(k => q.o[k]), c: order.indexOf(q.c) };
-      });
-    }
 
     /* ==========================================================
        7. CONFETTI
@@ -584,10 +224,9 @@
        8. QUIZ SESSION STATE
        ========================================================== */
     const qset = load('ce-qset', {});           // saved difficulty / question count
-    const qxp  = new Set(load('ce-qxp', []));   // questions that already paid out XP
 
     const MAXQ = 10;  // max questions per quiz
-    const OWN  = 6;   // questions available from the current lesson
+    const own = () => L[qs.i].questions;   // questions available from the current lesson
 
     const qs = {
       i: 0,                    // lesson index
@@ -598,7 +237,7 @@
       ans: [],                 // chosen option per question
       timer: 0,
       practice: false,         // weak-points practice round?
-      seen: new Set(),
+      attemptId: 0,            // the quiz on the server
       weak: []
     };
 
@@ -627,11 +266,11 @@
       if (note) note.textContent = noteText();
     }
 
-    const noteText = () => qs.n > OWN
-      ? `${OWN} from this lesson + ${qs.n - OWN} review question${qs.n - OWN === 1 ? '' : 's'} from other lessons.`
+    const noteText = () => qs.n > own()
+      ? `${own()} from this lesson + ${qs.n - own()} review question${qs.n - own() === 1 ? '' : 's'} from other lessons.`
       : 'All questions come from this lesson.';
 
-    const dash = i => 'lesson.html?lesson=' + i;
+    const dash = i => 'lesson.html?lesson=' + L[i].id;
 
     const backBtn = () =>
       `<a class="btn btn-secondary" href="${dash(qs.i)}" style="align-self:flex-start"><span class="icon">arrow_back</span>Back to lesson</a>`;
@@ -649,13 +288,13 @@
        ========================================================== */
     function qSetup() {
       const i = qs.i;
-      const best = done.has(i) ? ' Your best grade so far: ' + gradeOf(i) + '%.' : '';
+      const best = L[i].grade !== null ? ' Your best grade so far: ' + L[i].grade + '%.' : '';
 
       qRender(
         backBtn() +
         qhero(
           `Quiz · Lesson ${i + 1} of ${L.length}`,
-          L[i].t,
+          esc(L[i].t),
           'Choose how hard you want it and how many questions. We will build a quiz just for you.' + best
         ) +
 
@@ -690,7 +329,7 @@
     /* ==========================================================
        10. SCREEN 2 · LOADING (radar animation)
        ========================================================== */
-    function qLoad(subtitle, after) {
+    function qLoad(subtitle, request, after) {
       qRender(`
         <div class="qload">
           <div class="radar">
@@ -752,40 +391,55 @@
           <p class="qstat" id="qstat">Reading the lesson…</p>
         </div>`);
 
-      // fake progress: 28 ticks x 100ms ≈ 2.8s, then run `after`
+      // The bar slows down and waits until the questions are ready (at least half a second), then runs `after`
       const steps = ['Reading the lesson…', 'Choosing questions that fit you…', 'Mixing up the answers…', 'Almost ready…'];
       let t = 0;
+      let ready = false;
+      request.catch(() => {}).then(() => { ready = true; });
       clearInterval(qs.timer);
       qs.timer = setInterval(() => {
         const bar = $('#qp');
         if (!bar) { clearInterval(qs.timer); return; }
 
         t++;
-        const pct = Math.min(100, t * 100 / 28);
+        const pct = 95 * (1 - Math.exp(-t / 5));
         bar.style.width = pct + '%';
         $('#qstat').textContent = steps[Math.min(3, Math.floor(pct / 26))];
 
-        if (t >= 28) { clearInterval(qs.timer); after(); }
+        if (t >= 5 && ready) { clearInterval(qs.timer); after(); }
       }, 100);
     }
 
     // start a normal quiz (weak = null) or a weak-points practice round
     function qStart(weak) {
       qs.practice = !!weak;
-      if (!weak) qs.seen = new Set();
 
       const subtitle = weak
         ? 'Targeting your weak points: ' + weak.join(', ')
         : DIFF[qs.diff][0] + ' · ' + qs.n + ' questions · ' + L[qs.i].t;
 
-      qLoad(subtitle, () => {
-        qs.list = pickQuiz(qs.i, qs.diff, qs.n, weak, qs.seen);
-        qs.list.forEach(q => qs.seen.add(q.q));
-        qs.k = 0;
-        qs.ans = [];
-        qs.t0 = Date.now();
-        qs.xp = 0;
-        qQuestion();
+      // The server chooses the questions. The correct answers stay there until a question is answered.
+      const request = api.post('/learning/quizzes', weak
+        ? { practiceOf: qs.attemptId, count: qs.n }
+        : { lessonId: L[qs.i].id, difficulty: qs.diff, count: qs.n });
+
+      qLoad(subtitle, request, async () => {
+        try {
+          const quiz = await request;
+          qs.attemptId = quiz.attemptId;
+          qs.list = quiz.questions.map(q => ({
+            id: q.id, q: q.text, t: q.topic,
+            o: q.options.map(o => o.text), ids: q.options.map(o => o.id),
+            c: -1, x: ''         // correct option and explanation, known after answering
+          }));
+          qs.k = 0;
+          qs.ans = [];
+          qs.t0 = Date.now();
+          qQuestion();
+        } catch (err) {
+          qSetup();
+          toast(err.message, 'error');
+        }
       });
     }
 
@@ -823,12 +477,14 @@
     /* ==========================================================
        12. SCREEN 4 · RESULTS
        ========================================================== */
-    function qResults() {
+    async function qResults() {
+      let result;
+      try { result = await api.post(`/learning/quizzes/${qs.attemptId}/finish`); }
+      catch (err) { toast(err.message, 'error'); return; }
+
       const list = qs.list;
       const i = qs.i;
-      const ok = list.filter((q, j) => qs.ans[j] === q.c).length;
-      const pct = Math.round(ok / list.length * 100);
-      const pass = pct >= 60;
+      const { score: pct, passed: pass, correct: ok, earnedXp: earned } = result;
 
       // elapsed time m:ss
       const secs = Math.max(1, Math.round((Date.now() - (qs.t0 || Date.now())) / 1000));
@@ -848,36 +504,24 @@
       const weak   = rows.filter(r => r.p < 67);
       qs.weak = weak.map(r => r.t);
 
-      // save grade / XP / completion (not for practice rounds)
-      const xpBefore = xpNow();
-      if (!qs.practice) {
-        const prior = grades[i] ?? 0;
-        grades[i] = Math.max(prior, pct);
-        if (pass && !done.has(i)) addXp(40);
-        if (pct === 100 && prior < 100) addXp(10);
-        store.set('ce-grades', JSON.stringify(grades));
+      // The server saved the grade, the XP and the completed lesson
+      const { previousGrade, bestGrade } = result;
+      L[i].grade = bestGrade;
+      L[i].done = L[i].done || pass;
+      if (result.bonusXp > 0) toast('Lesson bonus +' + result.bonusXp + ' XP', 'bolt');
+      result.achievements.forEach((a, n) => setTimeout(() => toast('Achievement earned: ' + a.title, a.icon), 1500 * (n + 1)));
+      refreshStats();
 
-        if (pass) {
-          done.add(i);
-          store.set('ce-done', JSON.stringify([...done]));
-          if (done.size === L.length && !store.get('ce-cert')) store.set('ce-celebrate', '1');
-        }
-      }
-      const bonus = xpNow() - xpBefore;
-      const earned = (qs.xp || 0) + bonus;
-      if (bonus > 0) toast('Lesson bonus +' + bonus + ' XP', 'bolt');
-
-      touchDay();
       renderSide();
-      if (pct === 100) confetti(90);
+      if (pct === 100 || result.pathFinished) confetti(90);
 
       // copy
       const msg = pct >= 90 ? 'Outstanding!' : pct >= 75 ? 'Great job!' : pct >= 60 ? 'Nice work!' : 'Keep climbing!';
-      const note = qs.practice
-        ? 'Practice round: your grade stays the same.'
-        : pass
-          ? 'Passed — this lesson is checked off ✓'
-          : 'You need 60% to check this lesson off. You can try again.';
+      const best = previousGrade === null ? `Your grade: ${bestGrade}%.`
+        : bestGrade > previousGrade ? `New best grade: ${bestGrade}%.`
+        : `Your best grade is still ${bestGrade}%.`;
+      const note = best + (pass ? ' Passed — this lesson is checked off ✓'
+        : L[i].done ? '' : ' You need 60% to check this lesson off. You can try again.');
 
       const stat = r => r.p >= 67 ? ['Strong', 'ok'] : r.p >= 34 ? ['Developing', 'mid'] : ['Needs work', 'bad'];
 
@@ -989,6 +633,12 @@
             <div><h3>What's your next move?</h3><p class="nxt-sub">${sub}</p></div>
           </div>
           <div class="ncards">
+            ${result.pathFinished ? `
+              <a class="ncard hot" href="lesson.html?certificate=1">
+                <span class="icon nc-ic">workspace_premium</span>
+                <div class="nc-t"><b>You reached the summit!</b><small>View your certificate</small></div>
+                <span class="icon nc-go">arrow_forward</span>
+              </a>` : ''}
             ${weak.length ? `
               <button class="ncard hot" id="qweak" type="button">
                 <span class="icon nc-ic">target</span>
@@ -1035,7 +685,7 @@
     /* ==========================================================
        13. QUIZ EVENT HANDLING (one delegated listener)
        ========================================================== */
-    $('#app').addEventListener('click', e => {
+    $('#app').addEventListener('click', async e => {
       const t = e.target;
 
       // "Show choices" for a single reviewed question
@@ -1109,24 +759,31 @@
       const q = qs.list[qs.k];
       const k = +opt.dataset.k;
       qs.ans[qs.k] = k;
+      const options = $$('#app .qopt');
+      options.forEach(o => { o.disabled = true; });
 
-      $$('#app .qopt').forEach((o, j) => {
-        o.disabled = true;
-        if (j === q.c) o.classList.add('right');
-      });
+      let result;
+      try {
+        result = await api.post(`/learning/quizzes/${qs.attemptId}/answers`, { questionId: q.id, optionId: q.ids[k] });
+      } catch (err) {
+        // Not saved: let the student choose again
+        qs.ans[qs.k] = undefined;
+        options.forEach(o => { o.disabled = false; });
+        $('#qfb').textContent = err.message;
+        return;
+      }
+      q.c = q.ids.indexOf(result.correctOptionId);
+      q.x = result.explanation || '';
+      options[q.c]?.classList.add('right');
       if (k !== q.c) opt.classList.add('wrong');
 
-      // award XP once per question (3 / 5 / 8 by difficulty)
+      // XP is paid once per question
       let gain = '';
-      if (k === q.c && !qxp.has(q.q)) {
-        const pts = [3, 5, 8][q.d];
-        qxp.add(q.q);
-        store.set('ce-qxp', JSON.stringify([...qxp]));
-        addXp(pts);
-        qs.xp += pts;
-        toast('+' + pts + ' XP', 'bolt');
+      if (result.xp) {
+        me.xp += result.xp;
+        toast('+' + result.xp + ' XP', 'bolt');
         popXp();
-        gain = ' +' + pts + ' XP.';
+        gain = ' +' + result.xp + ' XP.';
       }
 
       $('#qfb').textContent = (k === q.c ? '✓ Correct!' + gain + ' ' : '✗ Not quite. ') + q.x;
@@ -1143,51 +800,14 @@
        ========================================================== */
     const LV = ['Trailhead', 'Base Camp', 'Camp I', 'Camp II', 'Camp III', 'Summit Ridge', 'Summit'];
 
-    // date key like "2026-10-23", offset = days ago
-    const dkey = (offset = 0) => {
-      const d = new Date();
-      d.setDate(d.getDate() - offset);
-      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    };
-
-    const loadDays = () => {
-      try { return new Set(JSON.parse(store.get('ce-days')) || []); }
-      catch (e) { return new Set(); }
-    };
-
-    // mark today as an active day (keeps the last 60)
-    function touchDay() {
-      const days = loadDays();
-      if (days.has(dkey())) return;
-      days.add(dkey());
-      store.set('ce-days', JSON.stringify([...days].sort().slice(-60)));
+    // reads XP and streak again after something changed
+    function refreshStats() {
+      api.get('/auth/me').then(({ xp, streak }) => { Object.assign(me, { xp, streak }); renderSide(); }).catch(() => {});
     }
-
-    // consecutive active days ending today (or yesterday)
-    function streakNow() {
-      const days = loadDays();
-      let offset = days.has(dkey()) ? 0 : 1;
-      let n = 0;
-      while (days.has(dkey(offset))) { n++; offset++; }
-      return n;
-    }
-
-    function xpNow() {
-      const v = store.get('ce-xp');
-      if (v === null || v === '' || isNaN(+v)) {
-        const x = state.done.size * 40 + ch.size * 20; // first run: derive from progress
-        store.set('ce-xp', String(x));
-        return x;
-      }
-      return +v;
-    }
-
-    const addXp = n => store.set('ce-xp', String(xpNow() + n));
 
     function renderStats() {
-      const xp = xpNow();
+      const { xp, streak } = me;
       const level = Math.floor(xp / 200) + 1;
-      const streak = streakNow();
       const xpBadge = $('#xpB');
       const streakBadge = $('#stB');
 
@@ -1221,7 +841,7 @@
         el.className = 'toast';
         document.body.appendChild(el);
       }
-      el.innerHTML = `<span class="icon" style="color:rgb(var(--c-brand))">${icon || 'check_circle'}</span>${message}`;
+      el.innerHTML = `<span class="icon" style="color:rgb(var(--c-brand))">${icon || 'check_circle'}</span>${esc(message)}`;
       el.classList.add('show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
@@ -1235,17 +855,16 @@
     let query = '';
 
     // does a lesson match the search text?
-    const hit = (l, q) => (l.t + ' ' + l.d + ' ' + l.q + ' ' + l.x).toLowerCase().includes(q);
+    const hit = (l, q) => (l.t + ' ' + l.d + ' ' + l.q).toLowerCase().includes(q);
 
     function renderSide() {
-      store.set('ce-last', state.cur);
       renderStats();
 
       const q = query.trim().toLowerCase();
 
       $('#units').innerHTML = UNITS.map((u, ui) => {
         const idx  = L.map((l, i) => l.u === ui ? i : -1).filter(i => i >= 0);  // lessons in this unit
-        const dn   = idx.filter(i => state.done.has(i)).length;                 // completed count
+        const dn   = idx.filter(i => L[i].done).length;                 // completed count
         const show = q ? idx.filter(i => hit(L[i], q)) : idx;                   // after search filter
 
         if (!show.length) return '';
@@ -1254,15 +873,15 @@
         const icon = dn === idx.length ? 'task_alt' : 'folder_open';
 
         const lessons = show.map(i => {
-          const isDone = state.done.has(i);
+          const isDone = L[i].done;
           const isCur  = i === state.cur;
           const ic = isDone ? 'check_circle' : isCur ? 'play_circle' : 'radio_button_unchecked';
-          return `<button class="les ${isCur ? 'cur' : ''} ${isDone ? 'done' : ''}" data-i="${i}"><span class="icon">${ic}</span>${L[i].t}</button>`;
+          return `<button class="les ${isCur ? 'cur' : ''} ${isDone ? 'done' : ''}" data-i="${i}"><span class="icon">${ic}</span>${esc(L[i].t)}</button>`;
         }).join('');
 
         return `<details class="unit" ${open}>
           <summary>
-            <span class="icon">${icon}</span>${u[0]}
+            <span class="icon">${icon}</span>${esc(u)}
             <span class="cnt">${dn}/${idx.length}</span>
             <span class="icon chev">expand_more</span>
           </summary>
@@ -1271,16 +890,16 @@
       }).join('') || '<p class="muted nores">No lessons match your search.</p>';
 
       // overall progress
-      const n = state.done.size;
+      const n = doneCount();
       $('#bar').style.width = n / L.length * 100 + '%';
-      $('#barL').textContent = n + ' / ' + L.length + ' lessons · ' + xpNow() + ' XP';
+      $('#barL').textContent = n + ' / ' + L.length + ' lessons · ' + me.xp + ' XP';
       $('#barR').textContent = Math.round(n / L.length * 100) + '%';
 
       // prev / resume / next buttons
       $('#prev').disabled = state.cur === 0;
       const open = nextOpen();
       $('#resume').innerHTML = open < 0
-        ? '<span class="icon">emoji_events</span>View certificate'
+        ? '<span class="icon">landscape</span>Open roadmap'
         : `<span class="icon">play_arrow</span>Continue · Lesson ${open + 1}`;
       $('#next').innerHTML = state.cur === L.length - 1
         ? 'Finish<span class="icon">flag</span>'
@@ -1298,7 +917,7 @@
     });
 
     $('#prev').onclick = () => go(state.cur - 1);
-    $('#next').onclick = () => go(Math.min(state.cur + 1, L.length - 1));
+    $('#next').onclick = () => { if (state.cur < L.length - 1) go(state.cur + 1); else location.href = 'roadmap.html'; };
 
     // open / close the sidebar (remembered between visits)
     const body = $('#body');
@@ -1312,12 +931,12 @@
 
     $('#resume').onclick = () => {
       const o = nextOpen();
-      go(o < 0 ? 0 : o);
+      if (o < 0) location.href = 'roadmap.html'; else go(o);
     };
 
     // "Reset progress" needs two clicks within 3 seconds
     let resetTimer = 0;
-    $('#rstAll').onclick = e => {
+    $('#rstAll').onclick = async e => {
       const btn = e.currentTarget;
 
       if (!btn.dataset.arm) {
@@ -1331,34 +950,39 @@
         return;
       }
 
-      store.set('ce-done', '[]');
-      store.set('ce-ch', '[]');
-      store.set('ce-grades', '{}');
-      store.set('ce-cert', '');
-      store.set('ce-last', '0');
-      store.set('ce-xp', '0');
-      store.set('ce-qxp', '[]');
-      location.href = dash(0);
+      try { await api.post('/learning/reset'); location.href = dash(0); }
+      catch (err) { toast(err.message, 'error'); }
     };
 
     /* ==========================================================
        16. INIT
        ========================================================== */
-    {
-      // lesson comes from ?lesson=N, or the last visited lesson
-      const param = new URLSearchParams(location.search).get('lesson');
-      const last  = store.get('ce-last');
+    (async () => {
+      let course;
+      try { course = await api.get('/learning/path'); }
+      catch (err) { qRender(`<p class="muted">${esc(err.message)}</p>`); return; }
 
-      qs.i = Math.max(0, Math.min(18, param !== null && param !== '' && !isNaN(+param) ? +param : (+last || 0)));
-      state.cur = qs.i;
+      course.units.forEach((unit, u) => {
+        UNITS.push(unit.title);
+        unit.lessons.forEach(l => L.push({
+          id: l.id, t: l.title, d: l.summary || '', q: l.task || '', u,
+          done: l.done, grade: l.grade, questions: l.questionCount
+        }));
+      });
+      if (!L.length) { location.href = 'lesson.html'; return; }   // that page explains "coming soon"
+      Object.assign(me, { xp: course.xp, streak: course.streak });
 
+      // lesson comes from ?lesson=ID, or the last visited lesson
+      const wanted = +new URLSearchParams(location.search).get('lesson') || course.lastLessonId;
+      qs.i = state.cur = Math.max(0, L.findIndex(l => l.id === wanted));
+      if (!L[qs.i].questions) { location.href = dash(qs.i); return; }   // this lesson has no quiz
+
+      $('#courseTitle').textContent = course.path.title;
       document.title = 'Quiz · ' + L[qs.i].t + ' · Code Everest';
-      $('#qUnit').textContent = UNITS[L[qs.i].u][0].split(' · ')[0];
-
-      touchDay();
+      $('#qUnit').textContent = UNITS[L[qs.i].u].split(' · ')[0];
       renderSide();
       qSetup();
-    }
+    })();
   </script>
 </body>
 

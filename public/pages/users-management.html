@@ -6,6 +6,9 @@
   <title>Users and permissions · Code Everest</title>
   <script>try { if (localStorage.getItem('sx-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}</script>
 
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=block">
   <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/global.css" />
   <link rel="stylesheet" href="../css/components.css" />
@@ -26,7 +29,7 @@
       </a>
 
       <nav class="admin-nav">
-        <div class="admin-nav-group">
+        <div class="admin-nav-group admin-only">
           <h2>Overview</h2>
           <ul>
             <li class="admin-only">
@@ -64,7 +67,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true">route</span>Learning paths
               </a>
             </li>
-            <li>
+            <li class="admin-only">
               <a class="admin-link" href="approvals.html">
                 <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Review queue
               </a>
@@ -85,12 +88,7 @@
               </a>
             </li>
             <li>
-              <button class="admin-link" type="button" id="resetDemo">
-                <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>Reset demo data
-              </button>
-            </li>
-            <li>
-              <a class="admin-link" href="login.html">
+              <a class="admin-link" href="login.html" data-logout>
                 <span class="material-symbols-outlined" aria-hidden="true">logout</span>Log out
               </a>
             </li>
@@ -116,32 +114,23 @@
 
         <div class="admin-topbar-actions">
           <div class="role-select-wrap">
-            <label class="sr-only" for="roleSwitch">Demo role</label>
-            <select class="select select-role" id="roleSwitch">
-              <option value="admin">Demo: Administrator</option>
-              <option value="author">Demo: Content Author</option>
-            </select>
+            <span class="role-tag" id="roleName"></span>
           </div>
 
           <button class="ic" id="theme" type="button" title="Toggle theme" aria-label="Toggle theme">
             <span class="icon material-symbols-outlined">light_mode</span>
           </button>
 
-          <a class="ic" href="approvals.html" aria-label="Notifications">
+          <a class="ic admin-only" href="approvals.html" title="Review queue" aria-label="Review queue">
             <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
-            <span class="notif-dot" aria-hidden="true"></span>
+            <span class="notif-dot" id="waitingDot" aria-hidden="true" hidden></span>
           </a>
 
-          <div class="avatar" aria-label="Logged in as Karim Fathy">KF</div>
+          <div class="avatar" id="adminAvatar"></div>
         </div>
       </header>
 
       <div class="admin-content">
-
-        <div class="notice author-only" role="note">
-          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
-          <p>Users and permissions are only available to Administrators. Switch the demo role to Administrator to view this page.</p>
-        </div>
 
         <section class="page-stack admin-only" aria-label="Users and permissions">
 
@@ -169,21 +158,21 @@
                   <span class="stat-label">Administrators</span>
                   <span class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span></span>
                 </div>
-                <p class="stat-value" data-role-count="Administrator">0</p>
+                <p class="stat-value" data-role-count="administrator">0</p>
               </article>
               <article class="card stat-card">
                 <div class="stat-top">
                   <span class="stat-label">Content Authors</span>
                   <span class="icon-tile info"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span></span>
                 </div>
-                <p class="stat-value" data-role-count="Content Author">0</p>
+                <p class="stat-value" data-role-count="content_author">0</p>
               </article>
               <article class="card stat-card">
                 <div class="stat-top">
                   <span class="stat-label">Students</span>
                   <span class="icon-tile success"><span class="material-symbols-outlined" aria-hidden="true">school</span></span>
                 </div>
-                <p class="stat-value" data-role-count="Student">0</p>
+                <p class="stat-value" data-role-count="student">0</p>
               </article>
             </section>
 
@@ -198,19 +187,18 @@
                   <select class="select" id="statusFilter">
                     <option value="all">All statuses</option>
                     <option value="active">Active</option>
-                    <option value="pending">Pending</option>
-                    <option value="suspended">Suspended</option>
+                    <option value="inactive">Inactive</option>
                   </select>
                   <label class="sr-only" for="roleFilter">Filter by role</label>
                   <select class="select" id="roleFilter">
                     <option value="all">All roles</option>
-                    <option value="Student">Student</option>
-                    <option value="Content Author">Content Author</option>
-                    <option value="Administrator">Administrator</option>
+                    <option value="student">Student</option>
+                    <option value="content_author">Content Author</option>
+                    <option value="administrator">Administrator</option>
                   </select>
-                  <button class="btn btn-secondary btn-sm" type="button" data-report="users" data-format="CSV">
+                  <a class="btn btn-secondary btn-sm" href="/api/admin/reports/export.csv">
                     <span class="material-symbols-outlined" aria-hidden="true">download</span>CSV
-                  </button>
+                  </a>
                   <button class="btn btn-primary btn-sm" type="button" id="newUserBtn">
                     <span class="material-symbols-outlined" aria-hidden="true">person_add</span>New account
                   </button>
@@ -231,6 +219,7 @@
                   <tbody id="usersBody"></tbody>
                 </table>
               </div>
+              <div class="step-footer" id="userPager" hidden></div>
             </article>
           </section>
 
@@ -241,7 +230,7 @@
               <div class="panel-head">
                 <div>
                   <h2 class="card-title" id="permTitle">Access permissions</h2>
-                  <p class="panel-sub">Tick what each role can do. Rights marked “Required” cannot be removed. Saved in this browser (demo).</p>
+                  <p class="panel-sub">Tick what each role can do. Boxes that are off cannot be changed.</p>
                 </div>
               </div>
 
@@ -287,25 +276,31 @@
       </div>
 
       <form id="userForm" class="form-grid" novalidate>
-        <div class="field" id="fNameField">
+        <div class="field" data-field="fullName">
           <label for="fName">Full name</label>
           <input class="input input-field" id="fName" type="text" autocomplete="off" />
           <span class="field-error"></span>
         </div>
 
-        <div class="field" id="fEmailField">
+        <div class="field" data-field="email">
           <label for="fEmail">Email</label>
           <input class="input input-field" id="fEmail" type="email" autocomplete="off" />
           <span class="field-error"></span>
         </div>
 
+        <div class="field" data-field="password">
+          <label for="fPassword" id="fPasswordLabel">Password</label>
+          <input class="input input-field" id="fPassword" type="password" autocomplete="new-password" />
+          <span class="field-error"></span>
+        </div>
+
         <div class="form-grid two">
-          <div class="field" id="fRoleField">
+          <div class="field" data-field="role">
             <label for="fRole">Role</label>
             <select class="select" id="fRole">
-              <option value="Student">Student</option>
-              <option value="Content Author">Content Author</option>
-              <option value="Administrator">Administrator</option>
+              <option value="student">Student</option>
+              <option value="content_author">Content Author</option>
+              <option value="administrator">Administrator</option>
             </select>
             <span class="field-error"></span>
           </div>
@@ -314,13 +309,13 @@
             <label for="fStatus">Status</label>
             <select class="select" id="fStatus">
               <option value="active">Active</option>
-              <option value="pending">Pending</option>
-              <option value="suspended">Suspended</option>
+                    <option value="inactive">Inactive</option>
             </select>
           </div>
         </div>
 
         <div class="modal-foot">
+          <button class="btn btn-secondary btn-sm" type="button" id="deleteUserBtn" hidden>Delete account</button>
           <button class="btn btn-secondary btn-sm" type="button" data-close-modal>Cancel</button>
           <button class="btn btn-primary btn-sm" type="submit">Save account</button>
         </div>
@@ -330,6 +325,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="../js/api.js" defer></script>
   <script src="../js/common.js" defer></script>
   <script src="../js/admin.js" defer></script>
 </body>
